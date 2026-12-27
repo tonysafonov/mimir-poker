@@ -9,6 +9,7 @@ const LINKS = [
   { href: '#parity', label: tr('Stats', 'Статистика') },
   { href: '#migrate', label: tr('Switch', 'Переезд') },
   { href: '#tour', label: tr('Live demo', 'Демо') },
+  { href: '#feedback', label: tr('Feedback', 'Обратная связь') },
   { href: '#local', label: tr('Open source', 'Открытый код') },
 ];
 

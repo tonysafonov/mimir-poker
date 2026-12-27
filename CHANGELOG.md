@@ -10,6 +10,11 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
 
 ### Privacy and data sources
 
+- Site operators can enable feedback in English and Russian. The optional email is for replies only.
+
+- Older shared hand links show the site image if the custom preview cannot render.
+- Website operators can enable cookie-free counts for the landing page and live demo.
+  The shared hand viewer and desktop app stay outside website analytics.
 - The [English](frontend/landing/public/privacy.html) and [Russian](frontend/landing/public/privacy-ru.html)
   notices explain local storage, sharing, optional feedback and external services.
 - Removed the subscription savings estimate. Desktop startup no longer reads or writes

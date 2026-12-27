@@ -1,14 +1,17 @@
 /**
  * Global fetch interceptor for the landing page.
- * Intercepts all /api/* requests and returns mock data.
+ * Mocks app data. Only configured services can make external or same-origin API calls.
  * Must be imported before any React code.
  */
 
+import { FEEDBACK_ENDPOINT } from '@/lib/community';
+import { umamiEndpoint } from '../analytics';
 import { mockGraphResponse, mockFilterOptions, mockBreakdown } from './graph-data';
 import { mockHeroStats, mockDriftResponse } from './stats-data';
 import { mockHandListResponse, mockHandDetails, mockTagDefs } from './hands-data';
 
 const originalFetch = window.fetch.bind(window);
+const analytics = umamiEndpoint(import.meta.env.VITE_UMAMI_ORIGIN);
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -121,6 +124,15 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Res
     : input instanceof URL
       ? input
       : new URL(input.url, window.location.origin);
+
+  // Only the external Umami endpoint may bypass the API mocks for analytics.
+  if (url.href === analytics && init?.method === 'POST') return originalFetch(input, init);
+
+  // Live Demo uses its own interceptor and always refuses feedback.
+  if (url.href === FEEDBACK_ENDPOINT && init?.method === 'POST' &&
+      import.meta.env.VITE_SITE_FEEDBACK === 'true' && url.origin === window.location.origin) {
+    return originalFetch(input, init);
+  }
 
   if (url.pathname.startsWith('/api')) {
     // Small delay to simulate network

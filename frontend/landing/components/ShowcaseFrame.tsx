@@ -87,7 +87,7 @@ export default function ShowcaseFrame({ screen, still, alt, height = 860, captio
             <div className="min-w-0 max-w-3xl text-sm text-muted-foreground">{caption}</div>
             <div className="flex items-center gap-2">
               {canFull && (
-                <button type="button" onClick={toggleFull} className={toolClass}>
+                <button type="button" onClick={toggleFull} data-demo-screen={screen} className={toolClass}>
                   <Maximize2 className="size-4 text-highlight" aria-hidden />
                   {tr('Full screen', 'На весь экран')}
                 </button>

@@ -76,7 +76,7 @@ export function feedbackBody(
   const body: FeedbackRequest = { message: draft.message.trim(), source, lang, elapsed_ms: Math.round(elapsedMs) };
   const email = draft.email.trim();
   if (email) body.email = email;
-  const attachment = draft.attach && cleanTech(tech);
+  const attachment = source === 'app' && draft.attach && cleanTech(tech);
   if (attachment) body.tech = attachment;
   if (draft.website) body.website = draft.website;
   return body;

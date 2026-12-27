@@ -1,0 +1,31 @@
+name: Public site monitor
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+    inputs:
+      simulate_failure:
+        type: boolean
+        description: Fail offline to test Actions notifications
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  monitor:
+    if: github.repository == 'tonysafonov/mimir-poker'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Check the public site
+        if: ${{ !inputs.simulate_failure }}
+        run: python3 scripts/monitor_site.py
+      - name: Test the failure notification offline
+        if: inputs.simulate_failure
+        run: python3 scripts/monitor_site.py --simulate-failure

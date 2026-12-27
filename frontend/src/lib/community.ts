@@ -13,8 +13,7 @@ import { LANDING_ORIGIN } from './hand-codec';
 export const TELEGRAM_CHANNEL_URL: string | null = 'https://t.me/mimirpoker';
 /** Public invite for the project's discussion chat. The feedback bot only delivers form submissions. */
 export const TELEGRAM_CHAT_URL: string | null = 'https://t.me/+Qa8bvxyCk2VkMWY6';
-/** GitHub Discussions (Q&A, ideas). Null until Discussions are turned on for the repo. */
-export const DISCUSSIONS_URL: string | null = null;
+export const DISCUSSIONS_URL = `${REPO_URL}/discussions`;
 
 export const ISSUES_URL = `${REPO_URL}/issues`;
 /** The bug report form (.github/ISSUE_TEMPLATE/1-bug.yml). */
@@ -25,7 +24,7 @@ export const FEEDBACK_PAGE_URL = `${LANDING_ORIGIN}/#feedback`;
 
 /**
  * The app calls the Vercel function (frontend/api/feedback.ts) across origins.
- * The website links to the community. The demo intercepts feedback requests locally.
+ * The website can enable the same form without diagnostics. The demo intercepts feedback requests locally.
  */
 export const FEEDBACK_ENDPOINT = `${LANDING_ORIGIN}/api/feedback`;
 

@@ -31,6 +31,57 @@ retention settings of a particular hosting account or Telegram chat.
    analytics setting or external integration. Keep an effective date and
    previous versions of the notices for deployments already operated.
 
+## Optional website analytics
+
+Leave both analytics variables unset until the operator has reviewed
+consent requirements in each region, retention, access and deletion. The
+website has no analytics consent prompt. If prior consent is required,
+keep collection off until the deployment can enforce that choice.
+Review the Umami host, reverse proxy, logs, database and backups. An HTTP
+request exposes the IP address and browser headers. Check the deployed
+version's session grouping and location processing. Publish those details
+and actual retention periods in both notices before enabling collection.
+
+1. Create a website for `mimirpoker.com` in the operator's self-hosted Umami.
+   Use a dedicated HTTPS origin. Allow cross-origin JSON POSTs and preflight
+   from `https://mimirpoker.com` to `/api/send` without redirects or credentials.
+   Keep dashboard access private.
+2. Supply `VITE_UMAMI_ORIGIN=https://stats.example.org` (replace with the
+   actual origin, no path) and `VITE_UMAMI_WEBSITE_ID` (the site's public UUID)
+   in the production environment for `npm run build:landing` in `frontend/`.
+   Both values are public. Never use an API token. Removing either and
+   rebuilding disables collection. For an immediate stop block the endpoint
+   too, since older pages can stay open.
+3. Check the [client](../../frontend/landing/analytics.ts) against Umami's
+   [HTTP API](https://docs.umami.is/docs/api/sending-stats) and
+   [server processing](https://github.com/umami-software/umami/blob/master/src/app/api/send/route.ts) before upgrading.
+   No tracker script, cookies, stored identifiers or automatic URL collection
+   are needed. Only the top page sends requests. The desktop app, local builds
+   served on localhost, previews, shared hand viewer and browsers signalling
+   Do Not Track or Global Privacy Control send none.
+4. Use [synthetic tests](../../frontend/tests/landing-analytics.test.ts) and a
+   browser with intercepted requests to check both languages. Verify one
+   pageview per document, a fixed path (`/`, `/ru` or `/demo.html`), page
+   language and a referral category in `tag` (direct, internal, GitHub,
+   Telegram, search or other). A missing referrer counts as direct.
+   No request may include a Referer header, raw link, query, fragment,
+   page title, hand, form field or visitor identifier.
+
+| Event | How to verify it |
+| --- | --- |
+| `demo_open` | Open the standalone demo, select a live tour tab, enter full-screen mode or interact inside the live frame. Scrolling, lazy loading and phone screenshots must stay silent. |
+| `demo_first_action` | Click inside the demo or use an activation key on a control. Selecting a tour tab outside the frame is separate. |
+| `demo_stats`, `demo_spots`, `demo_replayer` | Visit each screen or open a full replay. Hover previews do not count. Each demo event counts at most once per top-level document, including frame reloads. |
+| `click_github`, `click_telegram`, `click_download` | Click project links. Direct GitHub release links to recognised installer or archive names count as download clicks only. The source alpha has no installer links. A click provides no evidence of a completed download, installation or unique user. |
+
+## Optional website feedback
+
+The website form uses the existing feedback endpoint only when built with
+`VITE_SITE_FEEDBACK=true`. It has no diagnostic fields. Verify that the reply
+email is optional, does not create a subscription and never enters analytics.
+Check the endpoint credentials separately and confirm that the live demo
+still blocks submissions.
+
 ## Data flow checks
 
 | Flow | Check against the deployment |
@@ -47,7 +98,7 @@ Acknowledge through the private channel. Identify the affected service and
 time period using the least information needed. Never ask for the full
 database, a real hand URL, credentials or a public reproduction. Verify the
 request proportionately. Check the destination chat, host logs and drains,
-issues and stored copies that the operator controls. Record the decision,
+analytics records, issues and stored copies that the operator controls. Record the decision,
 what was deleted, remaining lawful retention, the response and any follow-up
 with providers. Restrict access to the case log itself.
 

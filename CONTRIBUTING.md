@@ -137,7 +137,7 @@ removed. See the [room restrictions](README.md#using-mimir-poker-with-ggpoker).
 
 ## Pull requests
 
-- Target the branch containing this alpha. Keep each pull request focused on one change.
+- Target `main`. Follow the [maintainer workflow](docs/MAINTAINING.md) for required checks. Keep each pull request focused on one change.
 - Add or update tests. For a parser fix use a fictional example under
   `backend/tests/fixtures/<site>/`. For a frontend model add a test in `frontend/tests/`.
 - Describe what changed for the user and how you checked it. Show UI changes with a screenshot of fictional data.

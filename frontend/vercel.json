@@ -2,6 +2,11 @@
   "buildCommand": "npm run build:landing",
   "outputDirectory": "dist-landing",
   "framework": null,
+  "functions": {
+    "api/og-image.ts": {
+      "includeFiles": "node_modules/@resvg/resvg-js-linux-*/**"
+    }
+  },
   "redirects": [
     {
       "source": "/:path*",
