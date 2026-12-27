@@ -1,6 +1,7 @@
 import { MessageSquare } from 'lucide-react';
 import { IconChip, Panel } from '@/components/ui/panel';
 import CommunityLinks, { type CommunityLabels } from '@/components/feedback/CommunityLinks';
+import { LANDING_ORIGIN } from '@/lib/hand-codec';
 import SiteFeedback from './SiteFeedback';
 import { tr } from '../i18n';
 
@@ -30,7 +31,7 @@ export default function CommunitySection() {
           </div>
         </div>
         <Panel as="div" padded={false} className="self-start p-6 lg:col-span-7">
-          {import.meta.env.VITE_SITE_FEEDBACK === 'true' && <SiteFeedback />}
+          {import.meta.env.VITE_SITE_FEEDBACK === 'true' && window.location.origin === LANDING_ORIGIN && <SiteFeedback />}
           <CommunityLinks labels={siteLabels()} className="-mx-2" />
         </Panel>
       </div>
