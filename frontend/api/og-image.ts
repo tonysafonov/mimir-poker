@@ -1,6 +1,4 @@
 import type { VercelRequest, VercelResponse } from './_vercel.js';
-import satori from 'satori';
-import { Resvg } from '@resvg/resvg-js';
 import { inflateRawSync } from 'node:zlib';
 
 // ── Satori element helper (replaces JSX) ────────────────────────────
@@ -38,9 +36,9 @@ function decodeHandData(encoded: string): OgHandData | null {
   try {
     const padded = encoded.replace(/-/g, '+').replace(/_/g, '/');
     const compressed = Buffer.from(padded, 'base64');
-    const json = inflateRawSync(compressed).toString('utf-8');
+    const json = inflateRawSync(compressed, { maxOutputLength: 256 * 1024 }).toString('utf-8');
     const c = JSON.parse(json);
-    if (c.v !== 1) return null;
+    if (c.v !== 1 || !Array.isArray(c.p) || c.p.length > 10) return null;
 
     // Fold detection: actionIndex 0 = fold
     const foldedSet = new Set<number>();
@@ -116,7 +114,10 @@ let fontCache: ArrayBuffer | null = null;
 
 async function loadFont(): Promise<ArrayBuffer> {
   if (fontCache) return fontCache;
-  const res = await fetch('https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf');
+  const res = await fetch('https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf', {
+    signal: AbortSignal.timeout(4000),
+  });
+  if (!res.ok) throw new Error('Font unavailable');
   fontCache = await res.arrayBuffer();
   return fontCache;
 }
@@ -296,8 +297,8 @@ function buildImage(hand: OgHandData): SatoriNode {
 // ── Handler ─────────────────────────────────────────────────────────
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  const d = req.query.d as string | undefined;
-  if (!d) {
+  const d = req.query.d;
+  if (!d || typeof d !== 'string') {
     res.status(400).json({ error: 'Missing d parameter' });
     return;
   }
@@ -308,18 +309,34 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
 
-  const fontData = await loadFont();
-
-  const svg = await satori(buildImage(hand) as React.ReactNode, {
-    width: 1200,
-    height: 630,
-    fonts: [{ name: 'Inter', data: fontData, weight: 600, style: 'normal' as const }],
-  });
-
-  const resvg = new Resvg(svg, { fitTo: { mode: 'width' as const, value: 1200 } });
-  const png = resvg.render().asPng();
+  // Validate first. Missing native bindings must not break the whole function at startup.
+  let stage = 'renderer import';
+  let png: Buffer;
+  try {
+    const [{ default: satori }, { default: resvg }] = await Promise.all([
+      import('satori'), import('@resvg/resvg-js'),
+    ]);
+    stage = 'font';
+    const fontData = await loadFont();
+    stage = 'layout';
+    const svg = await satori(buildImage(hand) as React.ReactNode, {
+      width: 1200,
+      height: 630,
+      fonts: [{ name: 'Inter', data: fontData, weight: 600, style: 'normal' }],
+    });
+    stage = 'rasterization';
+    png = new resvg.Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng();
+  } catch {
+    // Never log the hand, raw renderer errors, or query string. Let a later request recover.
+    fontCache = null;
+    console.error('Hand preview unavailable during', stage);
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Location', '/og.png');
+    res.status(302).end();
+    return;
+  }
 
   res.setHeader('Content-Type', 'image/png');
   res.setHeader('Cache-Control', 'public, s-maxage=604800');
-  res.status(200).send(Buffer.from(png));
+  res.status(200).send(png);
 }

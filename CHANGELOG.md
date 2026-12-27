@@ -10,6 +10,7 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
 
 ### Privacy and data sources
 
+- Older shared hand links show the site image if the custom preview cannot render.
 - The [English](frontend/landing/public/privacy.html) and [Russian](frontend/landing/public/privacy-ru.html)
   notices explain local storage, sharing, optional feedback and external services.
 - Removed the subscription savings estimate. Desktop startup no longer reads or writes
