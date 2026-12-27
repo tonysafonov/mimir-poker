@@ -4,19 +4,47 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    groups:
+      desktop:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: npm
     directory: /frontend
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # Type-check against the Node major used by the build and test jobs.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    groups:
+      # The React client and persistence adapter must share one query-core.
+      react-query:
+        patterns: ["@tanstack/react-query*"]
+      tailwind:
+        patterns: ["tailwindcss", "@tailwindcss/*"]
+        update-types: ["minor", "patch"]
+      frontend:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: pip
     directory: /backend
     schedule:
       interval: weekly
+    groups:
+      # Review database and Arrow changes separately on the comparison fixtures.
+      python:
+        patterns: ["*"]
+        exclude-patterns: ["duckdb", "pyarrow"]
+        update-types: ["minor", "patch"]

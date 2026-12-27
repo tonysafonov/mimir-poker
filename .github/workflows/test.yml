@@ -30,13 +30,21 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.12.17"
           enable-cache: true
           cache-dependency-glob: |
             backend/requirements-build.lock
             backend/requirements-dev.txt
+
+      # Dependabot updates requirements.txt without regenerating the release lock.
+      # Catch incompatible pins or missing hashes before running the full suite.
+      - name: Check the Python release lock
+        working-directory: backend
+        run: |
+          uv pip compile requirements-build.in --universal --python-version 3.12 --generate-hashes -o requirements-build.lock
+          git diff --exit-code -- requirements-build.lock
 
       # Same environment as `make setup`: backend/.venv with the release lock + the test tools
       - name: Install Python dependencies
@@ -55,7 +63,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
