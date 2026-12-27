@@ -41,6 +41,7 @@ export default function TourSection() {
                 key={s.path}
                 type="button"
                 role="tab"
+                data-demo-screen={s.path}
                 aria-selected={i === active}
                 aria-controls="tour-panel"
                 onClick={() => setActive(i)}
