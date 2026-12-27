@@ -1,15 +1,15 @@
 # The minimum FastAPI version follows the tested build lock.
 fastapi>=0.142.1
-uvicorn>=0.54.0
+uvicorn>=0.58.0
 # 2.0: the code also runs on 1.5 (app/duck.py), but a database file opened by 2.0 is converted to the
 # 2.0 storage format once (app/storage_format.py), which no 1.x can read: no going back to <2.
 duckdb>=2.0,<3
 pydantic>=2.0.0
-python-multipart>=0.0.32
+python-multipart>=0.0.37
 eval7>=0.1.11
 # <26: pyarrow 26 refuses to import next to an installed NumPy 1.x (e.g. pulled in by an older
 # pandas in a shared environment). The release lock pins 25.0.1, which works with NumPy 1 and 2.
 pyarrow>=25.0.1,<26
 # IANA time zones for app/clock.py (zoneinfo): Windows has no system zone database, and the
 # frozen build must not depend on the machine's.
-tzdata>=2024.1
+tzdata>=2026.6
