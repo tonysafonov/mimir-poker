@@ -24,6 +24,12 @@
    pending or failed check becomes green on the PR head and the bot records the
    signature on `cla-signatures`. Never sign for someone or merge that branch.
    A green check from an allowlisted bot only tests the exemption.
+   If GitHub blocks the CLA trigger before a job starts, check the
+   [event policy](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target).
+   Scope the exception to `.github/workflows/cla.yml` and its two events,
+   `pull_request_target` and `issue_comment`. Review changes to this trusted
+   workflow separately. It must never execute code from the pull request.
+   A new commit on the PR triggers a fresh check after a policy change.
 
 ## Website and feedback
 
