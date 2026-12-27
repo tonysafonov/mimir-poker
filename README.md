@@ -2,6 +2,8 @@
 
 **English** · [Русский](README.ru.md)
 
+**[Live Demo](https://mimirpoker.com/demo.html)** · Try Mimir Poker in your browser with fictional hands. No installation required.
+
 Mimir Poker is an open-source poker tracker for reviewing sessions on your computer.
 Pick a stat like **3-Bet**, see how often you had the opportunity, then replay the hands
 that counted. Compare results across stakes and see how opponents respond to your bets.
