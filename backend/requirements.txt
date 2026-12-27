@@ -12,4 +12,4 @@ eval7>=0.1.11
 pyarrow>=25.0.1,<26
 # IANA time zones for app/clock.py (zoneinfo): Windows has no system zone database, and the
 # frozen build must not depend on the machine's.
-tzdata>=2024.1
+tzdata>=2026.6
