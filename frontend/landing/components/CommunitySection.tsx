@@ -1,6 +1,7 @@
 import { MessageSquare } from 'lucide-react';
 import { IconChip, Panel } from '@/components/ui/panel';
 import CommunityLinks, { type CommunityLabels } from '@/components/feedback/CommunityLinks';
+import SiteFeedback from './SiteFeedback';
 import { tr } from '../i18n';
 
 function siteLabels(): CommunityLabels {
@@ -29,6 +30,7 @@ export default function CommunitySection() {
           </div>
         </div>
         <Panel as="div" padded={false} className="self-start p-6 lg:col-span-7">
+          {import.meta.env.VITE_SITE_FEEDBACK === 'true' && <SiteFeedback />}
           <CommunityLinks labels={siteLabels()} className="-mx-2" />
         </Panel>
       </div>

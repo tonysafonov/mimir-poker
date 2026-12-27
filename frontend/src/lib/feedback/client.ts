@@ -31,6 +31,8 @@ export async function sendFeedback(
       headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
       body: JSON.stringify(body),
       credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      signal: AbortSignal.timeout(15_000),
     });
   } catch {
     return { ok: false, error: 'network' };

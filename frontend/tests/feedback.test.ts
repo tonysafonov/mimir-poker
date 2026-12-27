@@ -287,3 +287,48 @@ test('the Telegram message: sender, message, reply address, technical info; with
   const long = telegramText({ message: 'x'.repeat(5000), source: 'site', lang: 'en' }, 'site');
   assert.equal(long.length, 4096);
 });
+
+test('site feedback never includes diagnostics, even if supplied by a modified client', () => {
+  const tech = { app_version: '0.1.0', hands: 1234 };
+  const body = feedbackBody({ ...DRAFT, email: '' }, 'site', 'ru', tech, 6000);
+  assert.equal(body.tech, undefined);
+  assert.equal(body.email, undefined);
+  const result = parseFeedback({ ...body, tech });
+  assert.equal(result.kind, 'ok');
+  if (result.kind === 'ok') assert.deepEqual(result.feedback, { message: DRAFT.message.trim(), source: 'site', lang: 'ru' });
+});
+
+test('the feedback relay reports a missing configuration or failed delivery and accepts a successful response', async (t) => {
+  const seen: { init?: RequestInit } = {};
+  const relay = t.mock.method(globalThis, 'fetch', fakeFetch(200, { ok: true }, seen));
+  const env = process.env;
+  t.after(() => { process.env = env; });
+  process.env = { ...env };
+  delete process.env.TELEGRAM_CHAT_ID;
+  delete process.env.TELEGRAM_BOT_TOKEN;
+  t.mock.method(console, 'error', () => {});
+  const req = {
+    method: 'POST', headers: { origin: 'https://mimirpoker.com' },
+    body: JSON.stringify(feedbackBody({ ...DRAFT, email: '' }, 'site', 'ru', null, 6000)),
+  } as VercelRequest;
+  let status = 0;
+  const res = {
+    setHeader() { return this; },
+    status(code: number) { status = code; return this; },
+    json() { return this; },
+  } as unknown as VercelResponse;
+  await handleFeedback(req, res);
+  assert.equal(status, 503);
+  assert.equal(relay.mock.callCount(), 0);
+  process.env.TELEGRAM_BOT_TOKEN = 'test';
+  process.env.TELEGRAM_CHAT_ID = 'synthetic';
+  await handleFeedback(req, res);
+  assert.equal(status, 200);
+  const payload = JSON.parse(String(seen.init?.body));
+  assert.equal(payload.chat_id, 'synthetic');
+  assert.ok(payload.text.includes(DRAFT.message.trim()));
+  assert.equal(payload.link_preview_options.is_disabled, true);
+  relay.mock.mockImplementation(fakeFetch(403, { ok: false }));
+  await handleFeedback(req, res);
+  assert.equal(status, 503);
+});

@@ -69,14 +69,13 @@ function TechPreview({ tech, labels }: { tech: FeedbackTech; labels: FeedbackCop
 export default function FeedbackForm({
   copy, source, lang, tech, autoFocus, className,
 }: {
-  copy: FeedbackCopy;
-  source: FeedbackSource;
   lang: 'en' | 'ru';
-  /** The preview and checkbox are hidden if no technical details are available. */
-  tech: FeedbackTech | null;
   autoFocus?: boolean;
   className?: string;
-}) {
+} & (
+  | { source: 'app'; copy: FeedbackCopy; tech: FeedbackTech | null }
+  | { source: 'site'; copy: Omit<FeedbackCopy, 'attach' | 'attachHint' | 'showSent' | 'techLabels'>; tech: null }
+)) {
   const id = useId();
   const [draft, setDraft] = useState<Draft>(() => drafts.get(source) ?? EMPTY);
   const [state, setState] = useState<'editing' | 'sending' | 'sent'>('editing');
@@ -98,7 +97,7 @@ export default function FeedbackForm({
     setDraft((d) => ({ ...d, ...patch }));
     setError(null);
   };
-  const hasTech = tech !== null && Object.keys(tech).length > 0;
+  const hasTech = source === 'app' && tech !== null && Object.keys(tech).length > 0;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -173,7 +172,7 @@ export default function FeedbackForm({
         <input id={`${id}-website`} name="website" type="text" tabIndex={-1} autoComplete="off" value={draft.website} onChange={(e) => update({ website: e.target.value })} />
       </div>
 
-      {hasTech && (
+      {hasTech && source === 'app' && (
         <div className="flex flex-col gap-1.5">
           <div className="flex items-start gap-2">
             <Checkbox

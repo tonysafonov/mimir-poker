@@ -58,7 +58,7 @@ export function parseFeedback(body: unknown): Parsed {
 
   const feedback: FeedbackRequest = { message, source: b.source, lang };
   if (email) feedback.email = email;
-  const tech = cleanTech(b.tech);
+  const tech = b.source === 'app' ? cleanTech(b.tech) : null;
   if (tech) feedback.tech = tech;
   return { kind: 'ok', feedback };
 }
