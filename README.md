@@ -128,6 +128,11 @@ Imports and analysis use a local DuckDB database. The browser or Electron profil
 
 New share links require the matching version of the website. Until it is deployed, test with the local landing page. Avoid sharing sensitive hands even with names removed.
 
+The website can count visits and interactions with the demo through a self-hosted Umami instance.
+This is off by default. The website tracker skips the shared hand viewer and never runs in the
+desktop app. The optional website feedback form accepts an email for a reply only and includes
+no diagnostics. If delivery is unavailable, use [GitHub Discussions](https://github.com/tonysafonov/mimir-poker/discussions) for public questions.
+
 ## Help and feedback
 
 - Use the [GitHub issue forms](https://github.com/tonysafonov/mimir-poker/issues/new/choose) for bugs and questions. Use fictional examples only. Keep real hands, databases and private details out of reports.
