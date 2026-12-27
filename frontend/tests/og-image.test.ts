@@ -72,3 +72,19 @@ test('parallel legacy previews render offline with packaged fonts and WASM', asy
   assert.equal(result.body.readUInt32BE(20), 630);
   assert.ok(result.body.length > 1000 && result.body.length < 4_000_000);
 });
+
+test('the deployed preview includes the files loaded at runtime by the text and image engines', async () => {
+  const { matchesGlob } = await import('node:path');
+  const root = new URL('../', import.meta.url);
+  const config = JSON.parse(await fs.readFile(new URL('vercel.json', root), 'utf8'));
+  const pattern = config.functions['api/og-image.ts'].includeFiles;
+  for (const asset of [
+    'harfbuzzjs/hb.wasm', 'harfbuzzjs/hb-subset.wasm', 'satori/yoga.wasm',
+    '@resvg/resvg-wasm/index_bg.wasm', '@fontsource/inter/files/inter-latin-600-normal.woff',
+    '@fontsource/inter/files/inter-cyrillic-600-normal.woff',
+  ]) {
+    const path = 'node_modules/' + asset;
+    assert.ok(matchesGlob(path, pattern), path);
+    await fs.access(new URL(path, root));
+  }
+});

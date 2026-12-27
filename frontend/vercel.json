@@ -4,7 +4,7 @@
   "framework": null,
   "functions": {
     "api/og-image.ts": {
-      "includeFiles": "node_modules/{@resvg/resvg-wasm/index_bg.wasm,@fontsource/inter/files/inter-*-600-normal.woff,@fontsource/inter/LICENSE}"
+      "includeFiles": "node_modules/{harfbuzzjs/*.wasm,harfbuzzjs/LICENSE,satori/yoga.wasm,@resvg/resvg-wasm/index_bg.wasm,@fontsource/inter/files/inter-*-600-normal.woff,@fontsource/inter/LICENSE}"
     }
   },
   "redirects": [
