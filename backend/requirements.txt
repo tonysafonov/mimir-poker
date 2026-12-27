@@ -5,7 +5,7 @@ uvicorn>=0.54.0
 # 2.0 storage format once (app/storage_format.py), which no 1.x can read: no going back to <2.
 duckdb>=2.0,<3
 pydantic>=2.0.0
-python-multipart>=0.0.32
+python-multipart>=0.0.37
 eval7>=0.1.11
 # <26: pyarrow 26 refuses to import next to an installed NumPy 1.x (e.g. pulled in by an older
 # pandas in a shared environment). The release lock pins 25.0.1, which works with NumPy 1 and 2.
