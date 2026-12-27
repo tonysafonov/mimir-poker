@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import './index.css';
 import LandingApp from './LandingApp';
+import { startAnalytics } from './analytics';
 import SharedHandPage from './components/SharedHandPage';
 
 // LandingApp's showcase components use their own MemoryRouters internally
@@ -27,6 +28,8 @@ function App() {
 
   return <LandingApp />;
 }
+
+startAnalytics();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

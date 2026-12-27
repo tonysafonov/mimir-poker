@@ -4,11 +4,13 @@
  * Must be imported before any React code.
  */
 
+import { umamiEndpoint } from '../analytics';
 import { mockGraphResponse, mockFilterOptions, mockBreakdown } from './graph-data';
 import { mockHeroStats, mockDriftResponse } from './stats-data';
 import { mockHandListResponse, mockHandDetails, mockTagDefs } from './hands-data';
 
 const originalFetch = window.fetch.bind(window);
+const analytics = umamiEndpoint(import.meta.env.VITE_UMAMI_ORIGIN);
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -121,6 +123,9 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Res
     : input instanceof URL
       ? input
       : new URL(input.url, window.location.origin);
+
+  // Only the external Umami endpoint may bypass the API mocks for analytics.
+  if (url.href === analytics && init?.method === 'POST') return originalFetch(input, init);
 
   if (url.pathname.startsWith('/api')) {
     // Small delay to simulate network

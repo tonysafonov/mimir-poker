@@ -3,8 +3,10 @@ import { Component, StrictMode, useEffect, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import App from '@/App';
+import { startAnalytics } from '../analytics';
 import { GO_MESSAGE, MISS_MESSAGE, ROUTE_MESSAGE, TOUR } from './messages';
 
+const recordRoute = startAnalytics();
 const START = new URLSearchParams(window.location.search).get('screen') ?? TOUR[0].path;
 
 function DemoRouter({ children }: { children: ReactNode }) {
@@ -26,6 +28,7 @@ function TourBridge() {
   }, [navigate]);
 
   useEffect(() => {
+    recordRoute?.(pathname);
     if (window.parent !== window) window.parent.postMessage({ type: ROUTE_MESSAGE, path: pathname }, window.location.origin);
   }, [pathname]);
 

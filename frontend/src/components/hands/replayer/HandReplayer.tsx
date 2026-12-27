@@ -86,7 +86,7 @@ export default function HandReplayer({
   const caption = eventCaption(current.event, format);
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2" data-full-replayer={quick ? undefined : ''}>
       {(hand.rit_boards > 1 || hand.is_cashout) && (
         <div className="flex gap-2">
           {hand.rit_boards > 1 && (

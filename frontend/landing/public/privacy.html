@@ -52,7 +52,16 @@
 
     <h2 id="sharing">The website and shared hands</h2>
     <p>Vercel hosts mimirpoker.com. Requests expose your IP address, requested path, query and browser headers to
-      the host. The site serves its own fonts. The demo uses fictional data and disables feedback.
+      the host. The site serves its own fonts. The demo uses fictional data and disables feedback.</p>
+    <p>When the operator enables self-hosted Umami, the site counts visits to the landing page and the live demo,
+      demo opens and first actions, visits to Stats, Spots and the replayer, and clicks to GitHub, Telegram
+      and downloads. This helps us see how people find the project and which features they try.
+      Scrolling past the embedded demo does not count as using it.</p>
+    <p>The site sends a fixed page label, the page language, a broad referral category and, for actions,
+      a predefined event name. The analytics server also receives your IP address and browser headers.
+      Umami can use these to group events into visits and estimate the visitor’s region.
+      Analytics uses no cookies and sends no full URLs, referring addresses, hand data or form contents.
+      It stays off on shared hand pages, in the desktop app and when the browser signals Do Not Track or Global Privacy Control.</p>
     <p><strong>Share hand</strong> puts a link on your clipboard locally. The link contains a compressed hand.
       Anyone with it can recover stakes, positions, stacks, known cards, bets and results. All names, including yours,
       are replaced by default. You can include them. Even without names, someone may recognise the hand.
@@ -68,14 +77,17 @@
     </ul>
 
     <h2 id="feedback">What happens when you send feedback</h2>
-    <p>The app keeps unsent drafts in memory. When you press <strong>Send</strong>, the feedback service on
+    <p>You can send feedback in the app and, when the form is enabled, on the website.
+      Unsent drafts stay in memory. When you press <strong>Send</strong>, the feedback service on
       Vercel receives your message, optional reply email, source, language and time spent filling in the form.
       It checks for spam and limits submissions by IP address in memory. The ten-minute counting window
       does not set a deletion deadline for the address or hosting logs.</p>
     <p>When configured, a Telegram bot forwards accepted messages, source, language, any email and attached diagnostics to the
       developer’s Telegram chat for review, troubleshooting and replies. The bot omits your IP address and form
       duration. Use fictional examples. Leave out names, real hands and file paths.</p>
-    <p><strong>Attach technical info</strong> is unchecked each time you open the form. You can preview the app version, system, processor
+    <p>The website form omits diagnostics. An email address is optional and used only to reply.
+      Sending feedback does not subscribe you to updates.</p>
+    <p>In the app, <strong>Attach technical info</strong> is unchecked each time you open the form. You can preview the app version, system, processor
       architecture, language, cash and tournament hand counts, database count, screen and up to ten recent error codes
       before sending. The app does not attach your hand histories.</p>
 
@@ -89,7 +101,7 @@
       public and remain in Git history and forks.</p>
 
     <h2 id="requests">Retention and privacy requests</h2>
-    <p>The project code sets no automatic deletion deadline for Telegram feedback or CLA records.
+    <p>The project code sets no automatic deletion deadline for analytics, Telegram feedback or CLA records.
       Vercel, Telegram and GitHub have their own retention practices. Messages in the community chat are visible
       to other members.</p>
     <p>To ask the maintainer, Anton Safonov, for access, correction or deletion, use <strong>Feedback</strong> in the app.
