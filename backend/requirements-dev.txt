@@ -4,4 +4,4 @@ pytest>=9.0
 pytest-xdist>=3.8
 pytest-testmon>=2.1
 # fastapi.testclient.TestClient runs on httpx
-httpx>=0.28
+httpx>=0.29.0
