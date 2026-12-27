@@ -1,4 +1,6 @@
 import type { VercelRequest, VercelResponse } from './_vercel.js';
+import fs from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { inflateRawSync } from 'node:zlib';
 
 // ── Satori element helper (replaces JSX) ────────────────────────────
@@ -108,19 +110,22 @@ function cardBox(card: string | null, w: number, ht: number, fs: number, r: numb
   }, rank);
 }
 
-// ── Font ────────────────────────────────────────────────────────────
-
-let fontCache: ArrayBuffer | null = null;
-
-async function loadFont(): Promise<ArrayBuffer> {
-  if (fontCache) return fontCache;
-  const res = await fetch('https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYMZg.ttf', {
-    signal: AbortSignal.timeout(4000),
-  });
-  if (!res.ok) throw new Error('Font unavailable');
-  fontCache = await res.arrayBuffer();
-  return fontCache;
+// Share a single initialization across concurrent requests on a warm instance.
+// Load fonts first so missing assets never leave a partially initialized WASM module.
+async function loadRenderer() {
+  const resolve = createRequire(import.meta.url).resolve;
+  const [{ default: satori }, { Resvg, initWasm }, latin, cyrillic, wasm] = await Promise.all([
+    import('satori'),
+    import('@resvg/resvg-wasm'),
+    fs.readFile(resolve('@fontsource/inter/files/inter-latin-600-normal.woff')),
+    fs.readFile(resolve('@fontsource/inter/files/inter-cyrillic-600-normal.woff')),
+    fs.readFile(resolve('@resvg/resvg-wasm/index_bg.wasm')),
+  ]);
+  await initWasm(new Uint8Array(wasm));
+  return { satori, Resvg, latin, cyrillic };
 }
+
+let renderer: ReturnType<typeof loadRenderer> | undefined;
 
 // ── Money formatting ────────────────────────────────────────────────
 
@@ -255,7 +260,7 @@ function buildImage(hand: OgHandData): SatoriNode {
   return h('div', {
     position: 'relative', display: 'flex',
     width: 1200, height: 630,
-    backgroundColor: '#050c14', fontFamily: 'Inter', color: '#fbfaf4',
+    backgroundColor: '#050c14', fontFamily: 'Inter, Inter Cyrillic', color: '#fbfaf4',
   },
 
     // Felt oval
@@ -310,25 +315,37 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   // Validate first. Missing native bindings must not break the whole function at startup.
-  let stage = 'renderer import';
+  let stage = 'initialization';
   let png: Buffer;
   try {
-    const [{ default: satori }, { default: resvg }] = await Promise.all([
-      import('satori'), import('@resvg/resvg-js'),
-    ]);
-    stage = 'font';
-    const fontData = await loadFont();
+    renderer ??= loadRenderer().catch(error => {
+      renderer = undefined;
+      throw error;
+    });
+    const { satori, Resvg, latin, cyrillic } = await renderer;
     stage = 'layout';
     const svg = await satori(buildImage(hand) as React.ReactNode, {
       width: 1200,
       height: 630,
-      fonts: [{ name: 'Inter', data: fontData, weight: 600, style: 'normal' }],
+      fonts: [
+        { name: 'Inter', data: latin, weight: 600, style: 'normal' },
+        { name: 'Inter Cyrillic', data: cyrillic, weight: 600, style: 'normal' },
+      ],
     });
     stage = 'rasterization';
-    png = new resvg.Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng();
+    const rasterizer = new Resvg(svg);
+    try {
+      const image = rasterizer.render();
+      try {
+        png = Buffer.from(image.asPng());
+      } finally {
+        image.free();
+      }
+    } finally {
+      rasterizer.free();
+    }
   } catch {
     // Never log the hand, raw renderer errors, or query string. Let a later request recover.
-    fontCache = null;
     console.error('Hand preview unavailable during', stage);
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Location', '/og.png');

@@ -36,8 +36,9 @@ npm dependencies installed. It produces two groups of files.
   identify the exact font and CSS archives. The frontend lockfile pins Lucide
   icons and other npm dependencies.
 * The [shared-hand preview service](../../frontend/api/og-image.ts) renders
-  PNGs with Satori and resvg. It fetches Inter from Google Fonts server-side.
-  That font is outside the Vite bundles and has no local copy or checksum.
+  PNGs with Satori and `@resvg/resvg-wasm`. The function bundles Latin and Cyrillic
+  Inter 600 WOFF files from `@fontsource/inter` and its SIL OFL 1.1 license.
+  The frontend lockfile pins both packages. Native resvg remains a build tool for brand art.
 
 ## Fictional hands and previews
 

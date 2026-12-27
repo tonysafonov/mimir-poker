@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
+import fs from 'node:fs/promises';
 import { test } from 'node:test';
 import type { VercelRequest, VercelResponse } from '../api/_vercel.js';
 import image from '../api/og-image.ts';
@@ -48,25 +47,25 @@ test('a fragment sends no hand to the server and bad image requests fail before 
 });
 
 test('a renderer outage falls back temporarily without logging the hand', async (t) => {
-  t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 503 }));
+  t.mock.method(fs, 'readFile', async () => { throw new Error('Missing local assets'); });
   const log = t.mock.method(console, 'error', () => {});
   const result = await invoke(image, d);
   assert.equal(result.status, 302);
   assert.equal(result.headers.get('location'), '/og.png');
   assert.equal(result.headers.get('cache-control'), 'no-store');
-  assert.deepEqual(log.mock.calls[0].arguments, ['Hand preview unavailable during', 'font']);
+  assert.deepEqual(log.mock.calls[0].arguments, ['Hand preview unavailable during', 'initialization']);
 });
 
-test('a valid legacy hand renders a 1200x630 PNG offline using the native renderer', async (t) => {
-  // The locked HarfBuzz package ships an OFL font fixture. Only replace the remote font.
-  const require = createRequire(import.meta.url);
-  const font = await readFile(require.resolve('harfbuzzjs/test/fonts/noto/NotoSans-Regular.ttf'));
-  t.mock.method(globalThis, 'fetch', async () => new Response(font));
+test('parallel legacy previews render offline with packaged fonts and WASM', async (t) => {
+  const network = t.mock.method(globalThis, 'fetch', () => { throw new Error('Unexpected network request'); });
   const html = (await invoke(preview, d)).body.toString();
   assert.ok(html.includes('NL10 | A♠ K♥'));
   assert.ok(html.includes('https://mimirpoker.com/api/og-image?d=' + d));
-  const result = await invoke(image, d);
+  const [result, second] = await Promise.all([invoke(image, d), invoke(image, d)]);
+  assert.equal(network.mock.callCount(), 0);
   assert.equal(result.status, 200);
+  assert.equal(second.status, 200);
+  assert.deepEqual(second.body, result.body);
   assert.equal(result.headers.get('content-type'), 'image/png');
   assert.equal(result.body.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
   assert.equal(result.body.readUInt32BE(16), 1200);
