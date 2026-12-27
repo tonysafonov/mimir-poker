@@ -1,0 +1,87 @@
+Winamax Poker - Tournament "Freezeout 5€" buyIn: 4.50€ + 0.50€ level: 5 - HandId: #1234567890-12-1622570400 - Holdem no limit (25/100/200) - 2021/06/01 18:00:00 UTC
+Table: 'Freezeout 5€(456789123)#004' 6-max (real money) Seat #1 is the button
+Seat 1: Alpha (10000)
+Seat 2: Hero (8000)
+Seat 3: Bravo (2000)
+*** ANTE/BLINDS ***
+Alpha posts ante 25
+Hero posts ante 25
+Bravo posts ante 25
+Hero posts small blind 100
+Bravo posts big blind 200
+Dealt to Hero [Ah Kh]
+*** PRE-FLOP *** 
+Alpha folds
+Hero raises 300 to 500
+Bravo raises 1475 to 1975 and is all-in
+Hero calls 1475
+*** FLOP *** [2c 7d 9h]
+*** TURN *** [2c 7d 9h][Js]
+*** RIVER *** [2c 7d 9h Js][3s]
+*** SHOW DOWN ***
+Hero shows [Ah Kh] (High card : Ace)
+Bravo shows [Qc Qd] (One pair : Queens)
+Bravo collected 4025 from pot
+*** SUMMARY ***
+Total pot 4025 | No rake
+Board: [2c 7d 9h Js 3s]
+Seat 2: Hero (small blind) showed [Ah Kh] and lost with High card : Ace
+Seat 3: Bravo (big blind) showed [Qc Qd] and won 4025 with One pair : Queens
+
+
+
+Winamax Poker - Tournament "KO Hunter" buyIn: 2€ + 2€ + 0.50€ level: 12 - HandId: #2234567890-40-1622660000 - Holdem no limit (100/400/800) - 2021/06/02 19:00:00 UTC
+Table: 'KO Hunter(556677889)#012' 8-max (real money) Seat #3 is the button
+Seat 3: Hero (30000, 3€ bounty)
+Seat 6: Victim (5000, 1€ bounty)
+*** ANTE/BLINDS ***
+Hero posts ante 100
+Victim posts ante 100
+Hero posts small blind 400
+Victim posts big blind 800
+Dealt to Hero [As Ad]
+*** PRE-FLOP *** 
+Hero raises 800 to 1600
+Victim raises 3300 to 4900 and is all-in
+Hero calls 3300
+*** FLOP *** [2c 7d 9h]
+*** TURN *** [2c 7d 9h][Js]
+*** RIVER *** [2c 7d 9h Js][3s]
+*** SHOW DOWN ***
+Hero shows [As Ad] (One pair : Aces)
+Victim shows [Kc Kd] (One pair : Kings)
+Hero collected 10000 from pot
+Victim finished the tournament in 25th place and received 1.50€
+*** SUMMARY ***
+Total pot 10000 | No rake
+Board: [2c 7d 9h Js 3s]
+Seat 3: Hero (button) (small blind) showed [As Ad] and won 10000 with One pair : Aces
+Seat 6: Victim (big blind) showed [Kc Kd] and lost with One pair : Kings
+
+
+
+Winamax Poker - Tournament "Expresso Nitro" buyIn: 0.95€ + 0.05€ level: 3 - HandId: #3234567890-7-1622750000 - Holdem no limit (20/40) - 2021/06/03 20:00:00 UTC
+Table: 'Expresso Nitro(778899001)#0' 3-max (real money) Seat #1 is the button
+Seat 1: Hero (950)
+Seat 2: Last (50)
+*** ANTE/BLINDS ***
+Hero posts small blind 20
+Last posts big blind 40
+Dealt to Hero [Ks Kd]
+*** PRE-FLOP *** 
+Hero raises 40 to 80
+Last calls 10 and is all-in
+*** FLOP *** [2c 7d 9h]
+*** TURN *** [2c 7d 9h][Js]
+*** RIVER *** [2c 7d 9h Js][3s]
+*** SHOW DOWN ***
+Hero shows [Ks Kd] (One pair : Kings)
+Last shows [8c 4d] (High card : Jack)
+Hero collected 130 from pot
+Last finished the tournament in 2nd place
+Hero wins the tournament and receives 2.85€
+*** SUMMARY ***
+Total pot 130 | No rake
+Board: [2c 7d 9h Js 3s]
+Seat 1: Hero (button) (small blind) showed [Ks Kd] and won 130 with One pair : Kings
+Seat 2: Last (big blind) showed [8c 4d] and lost with High card : Jack

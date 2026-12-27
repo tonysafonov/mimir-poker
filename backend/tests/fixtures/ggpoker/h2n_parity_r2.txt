@@ -1,0 +1,142 @@
+Poker Hand #RC9600000105: Hold'em No Limit ($0.02/$0.05) - 2024/04/10 03:05:00
+Table 'RushAndCash105' 6-max Seat #1 is the button
+Seat 1: Bluff ($40 in chips)
+Seat 2: Birch ($6 in chips)
+Seat 3: Hero ($15 in chips)
+Seat 4: Sage ($15 in chips)
+Birch: posts small blind $0.02
+Hero: posts big blind $0.05
+*** HOLE CARDS ***
+Dealt to Hero [9c 3s]
+Sage: folds
+Bluff: raises $0.1 to $0.15
+Birch: raises $0.6 to $0.75
+Hero: folds
+Bluff: raises $39.25 to $40 and is all-in
+Birch: calls $5.25 and is all-in
+Uncalled bet ($34) returned to Bluff
+Bluff: shows [As Ad]
+Birch: shows [Kc Kd]
+*** FLOP *** [2s 7h Qh]
+*** TURN *** [2s 7h Qh] [Jc]
+*** RIVER *** [2s 7h Qh Jc] [6s]
+*** SHOWDOWN ***
+Bluff collected $11.75 from pot
+*** SUMMARY ***
+Total pot $12.05 | Rake $0.3 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [2s 7h Qh Jc 6s]
+Seat 1: Bluff (button) showed [As Ad] and won ($11.75)
+Seat 2: Birch (small blind) showed [Kc Kd] and lost
+Seat 3: Hero (big blind) folded before Flop
+Seat 4: Sage folded before Flop
+
+
+Poker Hand #RC9600000202: Hold'em No Limit ($0.02/$0.05) - 2024/04/19 12:02:00
+Table 'RushAndCash202' 6-max Seat #1 is the button
+Seat 1: Elm ($30 in chips)
+Seat 2: Bay ($15 in chips)
+Seat 3: Hero ($15 in chips)
+Seat 4: Rose ($30 in chips)
+Seat 5: Rock ($15 in chips)
+Bay: posts small blind $0.02
+Hero: posts big blind $0.05
+*** HOLE CARDS ***
+Dealt to Hero [7d 3d]
+Rose: raises $0.1 to $0.15
+Rock: folds
+Elm: raises $0.45 to $0.6
+Bay: folds
+Hero: folds
+Rose: raises $29.4 to $30 and is all-in
+Elm: calls $29.4 and is all-in
+Elm: shows [Qc Qd]
+Rose: shows [Kh Ks]
+*** FLOP *** [Kd Qh 6c]
+*** TURN *** [Kd Qh 6c] [3s]
+*** RIVER *** [Kd Qh 6c 3s] [5h]
+*** SHOWDOWN ***
+Rose collected $59.32 from pot
+*** SUMMARY ***
+Total pot $60.07 | Rake $0.75 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [Kd Qh 6c 3s 5h]
+Seat 1: Elm (button) showed [Qc Qd] and lost
+Seat 2: Bay (small blind) folded before Flop
+Seat 3: Hero (big blind) folded before Flop
+Seat 4: Rose showed [Kh Ks] and won ($59.32)
+Seat 5: Rock folded before Flop
+
+
+Poker Hand #RC9600000203: Hold'em No Limit ($0.02/$0.05) - 2024/04/19 12:03:00
+Table 'RushAndCash203' 6-max Seat #1 is the button
+Seat 1: Reed ($28 in chips)
+Seat 2: Hero ($15 in chips)
+Seat 3: Stone ($26 in chips)
+Hero: posts small blind $0.02
+Stone: posts big blind $0.05
+*** HOLE CARDS ***
+Dealt to Hero [7c 4h]
+Reed: raises $27.95 to $28 and is all-in
+Hero: folds
+Stone: calls $25.95 and is all-in
+Uncalled bet ($2) returned to Reed
+Reed: shows [As Qs]
+Stone: shows [Jh Js]
+*** FLOP *** [4s Jc 8h]
+*** TURN *** [4s Jc 8h] [6h]
+*** RIVER *** [4s Jc 8h 6h] [2d]
+*** SHOWDOWN ***
+Stone collected $51.32 from pot
+*** SUMMARY ***
+Total pot $52.02 | Rake $0.7 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [4s Jc 8h 6h 2d]
+Seat 1: Reed (button) showed [As Qs] and lost
+Seat 2: Hero (small blind) folded before Flop
+Seat 3: Stone (big blind) showed [Jh Js] and won ($51.32)
+
+
+Poker Hand #RC9600000204: Hold'em No Limit ($0.05/$0.1) - 2024/04/19 12:04:00
+Table 'RushAndCash204' 6-max Seat #1 is the button
+Seat 1: Cove ($15 in chips)
+Seat 2: Aspen ($15 in chips)
+Seat 3: Lake ($15 in chips)
+Seat 4: Hero ($15 in chips)
+Aspen: posts small blind $0.05
+Lake: posts big blind $2.1
+*** HOLE CARDS ***
+Dealt to Hero [5c 8s]
+Hero: folds
+Cove: folds
+Aspen: folds
+Uncalled bet ($2.05) returned to Lake
+*** SHOWDOWN ***
+Lake collected $0.1 from pot
+*** SUMMARY ***
+Total pot $0.1 | Rake $0 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Seat 1: Cove (button) folded before Flop
+Seat 2: Aspen (small blind) folded before Flop
+Seat 3: Lake (big blind) collected ($0.1)
+Seat 4: Hero folded before Flop
+
+
+Poker Hand #RC9600000205: Hold'em No Limit ($0.05/$0.1) - 2024/04/19 12:05:00
+Table 'RushAndCash205' 6-max Seat #1 is the button
+Seat 1: Fern ($15 in chips)
+Seat 2: Maple ($15 in chips)
+Seat 3: Pine ($15 in chips)
+Seat 4: Hero ($15 in chips)
+Maple: posts small blind $0.15
+Pine: posts big blind $0.2
+*** HOLE CARDS ***
+Dealt to Hero [7c 3c]
+Hero: folds
+Fern: folds
+Maple: folds
+Uncalled bet ($0.05) returned to Pine
+*** SHOWDOWN ***
+Pine collected $0.3 from pot
+*** SUMMARY ***
+Total pot $0.3 | Rake $0 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Seat 1: Fern (button) folded before Flop
+Seat 2: Maple (small blind) folded before Flop
+Seat 3: Pine (big blind) collected ($0.3)
+Seat 4: Hero folded before Flop

@@ -1,0 +1,6 @@
+The Microsoft Visual C++ runtime libraries (msvcp140*.dll, vcruntime140*.dll) come with a
+Python package's Windows wheel (pyarrow) and are redistributed as Microsoft permits for the
+Visual C++ Redistributable files listed in the Visual Studio redistribution terms:
+https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution
+
+Copyright (c) Microsoft Corporation. All rights reserved.

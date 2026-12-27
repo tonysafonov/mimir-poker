@@ -1,0 +1,37 @@
+PokerStars Hand #920000000002:  Hold'em No Limit ($0.05/$0.10 USD) - 2022/04/05 12:00:00 ET
+Table 'Test Table' 6-max Seat #3 is the button
+Seat 1: Player1 ($5.10 in chips)
+Seat 2: Player2 ($9 in chips)
+Seat 3: Player3 ($8 in chips)
+Seat 4: Player4 ($7 in chips)
+Seat 5: Player5 ($6 in chips)
+Player1: posts the ante $0.10
+Player2: posts the ante $0.10
+Player3: posts the ante $0.10
+Player4: posts the ante $0.10
+Player5: posts the ante $0.10
+Player4: posts small blind $0.05
+Player5: posts big blind $0.10
+*** HOLE CARDS ***
+Player1: raises $0.40 to $0.50
+Player2: folds
+Player3: folds
+Player4: folds
+Player5: calls $0.40
+*** FLOP *** [Js 7c 4c]
+Player5: bets $0.80
+Player1: raises $3.70 to $4.50 and is all-in
+Player5: calls $3.70
+*** TURN *** [Js 7c 4c] [2h]
+*** RIVER *** [Js 7c 4c 2h] [9s]
+*** SHOW DOWN ***
+Player5: shows [Jc Qc]
+Player1: shows [7d 7h]
+Player1 collected $9.65 from pot
+*** SUMMARY ***
+Total pot $10.55 | Rake $0.90
+Seat 1: Player1 showed [7d 7h] and won ($9.65)
+Seat 2: Player2 folded before Flop
+Seat 3: Player3 (button) folded before Flop
+Seat 4: Player4 (small blind) folded before Flop
+Seat 5: Player5 (big blind) showed [Jc Qc] and lost

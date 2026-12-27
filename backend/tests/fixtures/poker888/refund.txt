@@ -1,0 +1,47 @@
+***** 888poker Hand History for Game 930000000003 *****
+$0.50/$1 Blinds No Limit Holdem - *** 05 04 2022 13:03:00
+Table Test 6 Max (Real Money)
+Seat 4 is the button
+Total number of players : 4
+Seat 1: Player1 ( $90 )
+Seat 2: Player2 ( $100 )
+Seat 3: Player3 ( $110 )
+Seat 4: Player4 ( $120 )
+Player1 posts small blind [$0.50]
+Player2 posts big blind [$1]
+** Dealing down cards **
+Dealt to Player4 [ Ac, Kc ]
+Player3 folds
+Player4 raises [$4]
+Player1 folds
+Player2 calls [$3]
+** Dealing flop ** [ Kd, Th, 8s ]
+Player2 checks
+Player4 bets [$4]
+Player2 calls [$4]
+** Dealing turn ** [ 4d ]
+Player2 checks
+Player4 bets [$7.50]
+Player2 folds
+** Summary **
+Player4 collected [ $16.25 ]
+
+***** 888poker Hand History for Game 930000000004 *****
+$0.50/$1 Blinds No Limit Holdem - *** 05 04 2022 13:04:00
+Table Test 6 Max (Real Money)
+Seat 1 is the button
+Total number of players : 4
+Seat 1: Player1 ( $89.50 )
+Seat 2: Player2 ( $92 )
+Seat 3: Player3 ( $110 )
+Seat 4: Player4 ( $128.25 )
+Player2 posts small blind [$0.50]
+Player3 posts big blind [$1]
+** Dealing down cards **
+Dealt to Player4 [ Qc, Td ]
+Player4 folds
+Player1 folds
+Player2 raises [$2.50]
+Player3 folds
+** Summary **
+Player2 collected [ $2 ]

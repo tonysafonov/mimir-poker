@@ -1,0 +1,25 @@
+﻿***** Hand History for Game 970000000002 *****
+$0.50/$1 USD NL Texas Hold'em - Tuesday, April 05, 13:02:00 EDT 2022
+Table Test 9 Max (Real Money)
+Seat 2 is the button
+Total number of players : 4/9
+Seat 1: Seat One ( $12 USD )
+Seat 2: Player2 ( $10 USD )
+Seat 3: Player3 ( $37 USD )
+Seat 4: Player4 ( $56 USD )
+Player3 posts small blind [$0.50 USD].
+Player4 posts big blind [$1 USD].
+** Dealing down cards **
+Seat One raises [$3 USD]
+Player2 calls [$3 USD]
+Player3 folds
+Player4 folds
+** Dealing Flop ** [ As, 5s, 4c ]
+Seat One is all-In  [$9 USD]
+Player2 is all-In  [$7 USD]
+** Dealing Turn ** [ 3d ]
+** Dealing River ** [ Jh ]
+Seat One shows [ Ad, Ac ]
+Player2 shows [ Ah, Jc ]
+Seat One wins $2 USD from the side pot 1
+Seat One wins $20.50 USD from the main pot

@@ -1,0 +1,18 @@
+Winamax Poker - CashGame - HandId: #9500000-4-1649167200 - Holdem no limit (0.10€/0.25€) - 2022/04/05 14:00:00 UTC
+Table: 'Test' 3-max (real money) Seat #1 is the button
+Seat 1: Player1 (30€)
+Seat 2: Player2 (40€)
+Seat 3: Player3 (50€)
+*** ANTE/BLINDS ***
+Player2 posts small blind 0.10€
+Player3 posts big blind 0.25€
+*** PRE-FLOP ***
+Player1 folds
+Player2 raises 0.50€ to 0.75€
+Player3 folds
+Player2 collected 1€ from pot
+*** SUMMARY ***
+Total pot 1€ | Rake 0€
+Seat 1: Player1 (button) folded
+Seat 2: Player2 (small blind) won 1€
+Seat 3: Player3 (big blind) folded

@@ -1,0 +1,210 @@
+Poker Hand #RC9600000303: Hold'em No Limit ($0.02/$0.05) - 2024/04/19 12:03:00
+Table 'RushAndCash303' 6-max Seat #1 is the button
+Seat 1: Hero ($6 in chips)
+Seat 2: Pond ($15 in chips)
+Seat 3: Mist ($6 in chips)
+Seat 4: Ash ($6 in chips)
+Pond: posts small blind $0.02
+Mist: posts big blind $0.05
+*** HOLE CARDS ***
+Dealt to Hero [Ah Kh]
+Ash: raises $0.1 to $0.15
+Hero: raises $0.45 to $0.6
+Pond: folds
+Mist: raises $5.4 to $6 and is all-in
+Ash: calls $5.85 and is all-in
+Hero: calls $5.4 and is all-in
+Hero: shows [Ah Kh]
+Mist: shows [Qs Qd]
+Ash: shows [6s 6c]
+*** FLOP *** [4h 8d 2c]
+*** TURN *** [4h 8d 2c] [Jh]
+*** RIVER *** [4h 8d 2c Jh] [9s]
+*** SHOWDOWN ***
+Mist collected $17.52 from pot
+*** SUMMARY ***
+Total pot $18.02 | Rake $0.5 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [4h 8d 2c Jh 9s]
+Seat 1: Hero (button) showed [Ah Kh] and lost
+Seat 2: Pond (small blind) folded before Flop
+Seat 3: Mist (big blind) showed [Qs Qd] and won ($17.52)
+Seat 4: Ash showed [6s 6c] and lost
+
+
+Poker Hand #HD9600000402: Hold'em No Limit ($0.02/$0.05) - 2024/04/19 12:02:00
+Table 'Studio402' 6-max Seat #1 is the button
+Seat 1: Reed ($3.5 in chips)
+Seat 2: Hero ($8 in chips)
+Seat 3: Oak ($8 in chips)
+Hero: posts small blind $0.02
+Oak: posts big blind $0.05
+*** HOLE CARDS ***
+Dealt to Hero [As Ac]
+Reed: raises $0.1 to $0.15
+Hero: raises $0.5 to $0.65
+Oak: raises $1.35 to $2
+Reed: raises $1.5 to $3.5 and is all-in
+Hero: raises $4.5 to $8 and is all-in
+Oak: calls $6 and is all-in
+Hero: shows [As Ac]
+Oak: shows [Ts Td]
+Reed: shows [Js Jd]
+*** FLOP *** [6s 9h 4h]
+*** TURN *** [6s 9h 4h] [Kh]
+*** RIVER *** [6s 9h 4h Kh] [2d]
+*** SHOWDOWN ***
+Hero collected $10.23 from pot
+Hero collected $8.77 from pot
+*** SUMMARY ***
+Total pot $19.5 | Rake $0.5 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [6s 9h 4h Kh 2d]
+Seat 1: Reed (button) showed [Js Jd] and lost
+Seat 2: Hero (small blind) showed [As Ac] and won ($19)
+Seat 3: Oak (big blind) showed [Ts Td] and lost
+
+
+Poker Hand #HD9600000403: Hold'em No Limit ($0.02/$0.05) - 2024/04/19 12:03:00
+Table 'Studio403' 6-max Seat #1 is the button
+Seat 1: Hero ($5 in chips)
+Seat 2: Park ($15 in chips)
+Seat 3: Dale ($1.5 in chips)
+Seat 4: Brook ($15 in chips)
+Seat 5: Cedar ($5 in chips)
+Park: posts small blind $0.02
+Dale: posts big blind $0.05
+*** HOLE CARDS ***
+Dealt to Hero [As Jc]
+Brook: calls $0.05
+Cedar: raises $0.25 to $0.3
+Hero: raises $0.5 to $0.8
+Park: folds
+Dale: raises $0.7 to $1.5 and is all-in
+Brook: folds
+Cedar: raises $3.5 to $5 and is all-in
+Hero: calls $4.2 and is all-in
+Hero: shows [As Jc]
+Cedar: shows [Ks Kd]
+Dale: shows [Qs Qd]
+*** FLOP *** [4h 7d Tc]
+*** TURN *** [4h 7d Tc] [6c]
+*** RIVER *** [4h 7d Tc 6c] [9h]
+*** SHOWDOWN ***
+Cedar collected $4.44 from pot
+Cedar collected $6.79 from pot
+*** SUMMARY ***
+Total pot $11.57 | Rake $0.34 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [4h 7d Tc 6c 9h]
+Seat 1: Hero (button) showed [As Jc] and lost
+Seat 2: Park (small blind) folded before Flop
+Seat 3: Dale (big blind) showed [Qs Qd] and lost
+Seat 4: Brook folded before Flop
+Seat 5: Cedar showed [Ks Kd] and won ($11.23)
+
+
+Poker Hand #RC9600000404: Hold'em No Limit ($0.05/$0.1) - 2024/04/19 12:04:00
+Table 'RushAndCash404' 6-max Seat #1 is the button
+Seat 1: Hero ($9 in chips)
+Seat 2: Frost ($7 in chips)
+Seat 3: Bay ($9 in chips)
+Frost: posts small blind $0.05
+Bay: posts big blind $0.1
+*** HOLE CARDS ***
+Dealt to Hero [Qh Qd]
+Hero: raises $0.2 to $0.3
+Frost: raises $0.9 to $1.2
+Bay: raises $7.8 to $9 and is all-in
+Hero: calls $8.7 and is all-in
+Frost: calls $5.8 and is all-in
+Hero: shows [Qh Qd]
+Frost: shows [Ad Ac]
+Bay: shows [Tc Th]
+*** FLOP *** [5d 8h 2s]
+*** TURN *** [5d 8h 2s] [Jc]
+*** RIVER *** [5d 8h 2s Jc] [7d]
+*** SHOWDOWN ***
+Frost collected $20.7 from pot
+Hero collected $3.9 from pot
+*** SUMMARY ***
+Total pot $25 | Rake $0.4 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [5d 8h 2s Jc 7d]
+Seat 1: Hero (button) showed [Qh Qd] and won ($3.9)
+Seat 2: Frost (small blind) showed [Ad Ac] and won ($20.7)
+Seat 3: Bay (big blind) showed [Tc Th] and lost
+
+
+Poker Hand #RC9600000301: Hold'em No Limit ($0.05/$0.1) - 2024/04/19 12:01:00
+Table 'RushAndCash301' 6-max Seat #1 is the button
+Seat 1: Bay ($15 in chips)
+Seat 2: Spruce ($5 in chips)
+Seat 3: Elm ($15 in chips)
+Seat 4: Maple ($8 in chips)
+Seat 5: Hero ($8 in chips)
+Spruce: posts small blind $0.05
+Elm: posts big blind $0.1
+*** HOLE CARDS ***
+Dealt to Hero [Kc Kd]
+Maple: raises $0.2 to $0.3
+Hero: calls $0.3
+Bay: folds
+Spruce: raises $0.8 to $1.1
+Elm: folds
+Maple: calls $0.8
+Hero: raises $6.9 to $8 and is all-in
+Spruce: calls $3.9 and is all-in
+Maple: calls $6.9 and is all-in
+Hero: shows [Kc Kd]
+Maple: shows [Qd Qc]
+Spruce: shows [Ah Ac]
+*** FLOP *** [2s 6h 8d]
+*** TURN *** [2s 6h 8d] [Ts]
+*** RIVER *** [2s 6h 8d Ts] [3h]
+*** SHOWDOWN ***
+Spruce collected $14.8 from pot
+Hero collected $5.9 from pot
+*** SUMMARY ***
+Total pot $21.1 | Rake $0.4 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [2s 6h 8d Ts 3h]
+Seat 1: Bay (button) folded before Flop
+Seat 2: Spruce (small blind) showed [Ah Ac] and won ($14.8)
+Seat 3: Elm (big blind) folded before Flop
+Seat 4: Maple showed [Qd Qc] and lost
+Seat 5: Hero showed [Kc Kd] and won ($5.9)
+
+
+Poker Hand #RC9600000406: Hold'em No Limit ($0.05/$0.1) - 2024/04/19 12:06:00
+Table 'RushAndCash406' 6-max Seat #1 is the button
+Seat 1: Button ($9 in chips)
+Seat 2: Dune ($14 in chips)
+Seat 3: Cedar ($11 in chips)
+Seat 4: Hero ($12 in chips)
+Seat 5: Short ($6 in chips)
+Cash Drop to Pot : total $1
+Dune: posts small blind $0.05
+Cedar: posts big blind $0.1
+*** HOLE CARDS ***
+Dealt to Hero [9s 9c]
+Hero: raises $11.9 to $12 and is all-in
+Short: calls $6 and is all-in
+Button: calls $9 and is all-in
+Dune: folds
+Cedar: folds
+Uncalled bet ($3) returned to Hero
+Hero: shows [9s 9c]
+Short: shows [Ks Kh]
+Button: shows [Jh Js]
+*** FLOP *** [7c 4s 2h]
+*** TURN *** [7c 4s 2h] [8d]
+Short: Pays Cashout Risk ($0.75)
+*** RIVER *** [7c 4s 2h 8d] [3h]
+Short: Pays Cashout Risk ($1.5)
+*** SHOWDOWN ***
+Short collected $18.75 from pot
+Button collected $5.9 from pot
+*** SUMMARY ***
+Total pot $25.15 | Rake $0.34 | Jackpot $0.16 | Bingo $0 | Fortune $0 | Tax $0
+Board [7c 4s 2h 8d 3h]
+Seat 1: Button (button) showed [Jh Js] and won ($5.9)
+Seat 2: Dune (small blind) folded before Flop
+Seat 3: Cedar (big blind) folded before Flop
+Seat 4: Hero showed [9s 9c] and lost
+Seat 5: Short showed [Ks Kh] and won ($18.75)

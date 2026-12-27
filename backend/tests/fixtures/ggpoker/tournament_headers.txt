@@ -1,0 +1,245 @@
+Poker Hand #TM2000000101: Tournament #150000010, Daily Hyper $10 Hold'em No Limit - Level12(1,000/2,000) - 2024/02/01 21:00:00
+Table '7' 6-max Seat #1 is the button
+Seat 1: btnplayer (100,000 in chips)
+Seat 2: sbplayer (100,000 in chips)
+Seat 3: Hero (100,000 in chips)
+sbplayer: posts small blind 1,000
+Hero: posts big blind 2,000
+*** HOLE CARDS ***
+Dealt to btnplayer 
+Dealt to sbplayer 
+Dealt to Hero [9c 4d]
+btnplayer: folds
+sbplayer: folds
+Uncalled bet (1,000) returned to Hero
+*** SHOWDOWN ***
+Hero collected 2,000 from pot
+*** SUMMARY ***
+Total pot 2,000 | Rake 0 | Jackpot 0 | Bingo 0 | Fortune 0 | Tax 0
+Seat 1: btnplayer (button) folded before Flop (didn't bet)
+Seat 2: sbplayer (small blind) folded before Flop
+Seat 3: Hero (big blind) collected (2,000)
+
+
+Poker Hand #TM2000000102: Tournament #150000011, Sunday Turbo Special $25 Hold'em No Limit - Level3(50/100(10)) - 2024/02/01 21:05:00
+Table '7' 6-max Seat #1 is the button
+Seat 1: btnplayer (5,000 in chips)
+Seat 2: sbplayer (5,000 in chips)
+Seat 3: Hero (5,000 in chips)
+btnplayer: posts the ante 10
+sbplayer: posts the ante 10
+Hero: posts the ante 10
+sbplayer: posts small blind 50
+Hero: posts big blind 100
+*** HOLE CARDS ***
+Dealt to btnplayer 
+Dealt to sbplayer 
+Dealt to Hero [9c 4d]
+btnplayer: folds
+sbplayer: folds
+Uncalled bet (50) returned to Hero
+*** SHOWDOWN ***
+Hero collected 130 from pot
+*** SUMMARY ***
+Total pot 130 | Rake 0 | Jackpot 0 | Bingo 0 | Fortune 0 | Tax 0
+Seat 1: btnplayer (button) folded before Flop (didn't bet)
+Seat 2: sbplayer (small blind) folded before Flop
+Seat 3: Hero (big blind) collected (130)
+
+
+Poker Hand #TM2000000103: Tournament #150000012, Daily Main $5.40 Hold'em Bounty Hold'em No Limit - Level1(25/50(5)) - 2024/02/01 21:10:00
+Table '7' 6-max Seat #1 is the button
+Seat 1: btnplayer (2,500 in chips)
+Seat 2: sbplayer (2,500 in chips)
+Seat 3: Hero (2,500 in chips)
+btnplayer: posts the ante 5
+sbplayer: posts the ante 5
+Hero: posts the ante 5
+sbplayer: posts small blind 25
+Hero: posts big blind 50
+*** HOLE CARDS ***
+Dealt to btnplayer 
+Dealt to sbplayer 
+Dealt to Hero [9c 4d]
+btnplayer: folds
+sbplayer: folds
+Uncalled bet (25) returned to Hero
+*** SHOWDOWN ***
+Hero collected 65 from pot
+*** SUMMARY ***
+Total pot 65 | Rake 0 | Jackpot 0 | Bingo 0 | Fortune 0 | Tax 0
+Seat 1: btnplayer (button) folded before Flop (didn't bet)
+Seat 2: sbplayer (small blind) folded before Flop
+Seat 3: Hero (big blind) collected (65)
+
+
+Poker Hand #TM2000000104: Tournament #150000013, T$11 Satellite to Main Event Hold'em No Limit - Level2(30/60) - 2024/02/01 21:15:00
+Table '7' 6-max Seat #1 is the button
+Seat 1: btnplayer (3,000 in chips)
+Seat 2: sbplayer (3,000 in chips)
+Seat 3: Hero (3,000 in chips)
+sbplayer: posts small blind 30
+Hero: posts big blind 60
+*** HOLE CARDS ***
+Dealt to btnplayer 
+Dealt to sbplayer 
+Dealt to Hero [9c 4d]
+btnplayer: folds
+sbplayer: folds
+Uncalled bet (30) returned to Hero
+*** SHOWDOWN ***
+Hero collected 60 from pot
+*** SUMMARY ***
+Total pot 60 | Rake 0 | Jackpot 0 | Bingo 0 | Fortune 0 | Tax 0
+Seat 1: btnplayer (button) folded before Flop (didn't bet)
+Seat 2: sbplayer (small blind) folded before Flop
+Seat 3: Hero (big blind) collected (60)
+
+
+Poker Hand #TM2000000105: Tournament #150000014, $2.50 Mini Saturday Hold'em No Limit - Level7(150/300(40)) - 2024/02/01 21:20:00
+Table '7' 6-max Seat #1 is the button
+Seat 1: btnplayer (15,000 in chips)
+Seat 2: sbplayer (15,000 in chips)
+Seat 3: Hero (15,000 in chips)
+btnplayer: posts the ante 40
+sbplayer: posts the ante 40
+Hero: posts the ante 40
+sbplayer: posts small blind 150
+Hero: posts big blind 300
+*** HOLE CARDS ***
+Dealt to btnplayer 
+Dealt to sbplayer 
+Dealt to Hero [9c 4d]
+btnplayer: folds
+sbplayer: folds
+Uncalled bet (150) returned to Hero
+*** SHOWDOWN ***
+Hero collected 420 from pot
+*** SUMMARY ***
+Total pot 420 | Rake 0 | Jackpot 0 | Bingo 0 | Fortune 0 | Tax 0
+Seat 1: btnplayer (button) folded before Flop (didn't bet)
+Seat 2: sbplayer (small blind) folded before Flop
+Seat 3: Hero (big blind) collected (420)
+
+
+Poker Hand #TM2000000106: Tournament #150000015, $100 Weekly Tournament Hold'em No Limit - Level1(25/50) - 2024/02/01 21:25:00
+Table '7' 6-max Seat #1 is the button
+Seat 1: btnplayer (2,500 in chips)
+Seat 2: sbplayer (2,500 in chips)
+Seat 3: Hero (2,500 in chips)
+sbplayer: posts small blind 25
+Hero: posts big blind 50
+*** HOLE CARDS ***
+Dealt to btnplayer 
+Dealt to sbplayer 
+Dealt to Hero [9c 4d]
+btnplayer: folds
+sbplayer: folds
+Uncalled bet (25) returned to Hero
+*** SHOWDOWN ***
+Hero collected 50 from pot
+*** SUMMARY ***
+Total pot 50 | Rake 0 | Jackpot 0 | Bingo 0 | Fortune 0 | Tax 0
+Seat 1: btnplayer (button) folded before Flop (didn't bet)
+Seat 2: sbplayer (small blind) folded before Flop
+Seat 3: Hero (big blind) collected (50)
+
+
+Poker Hand #TM2000000107: Tournament #150000016, Daily Freeroll $0 Hold'em No Limit - Level1(25/50) - 2024/02/01 21:30:00
+Table '7' 6-max Seat #1 is the button
+Seat 1: btnplayer (2,500 in chips)
+Seat 2: sbplayer (2,500 in chips)
+Seat 3: Hero (2,500 in chips)
+sbplayer: posts small blind 25
+Hero: posts big blind 50
+*** HOLE CARDS ***
+Dealt to btnplayer 
+Dealt to sbplayer 
+Dealt to Hero [9c 4d]
+btnplayer: folds
+sbplayer: folds
+Uncalled bet (25) returned to Hero
+*** SHOWDOWN ***
+Hero collected 50 from pot
+*** SUMMARY ***
+Total pot 50 | Rake 0 | Jackpot 0 | Bingo 0 | Fortune 0 | Tax 0
+Seat 1: btnplayer (button) folded before Flop (didn't bet)
+Seat 2: sbplayer (small blind) folded before Flop
+Seat 3: Hero (big blind) collected (50)
+
+
+Poker Hand #TM2000000108: Tournament #150000017, Shootout $5 Hold'em No Limit - Match Round 2, Level4(100/200(25)) - 2024/02/01 21:35:00
+Table '7' 6-max Seat #1 is the button
+Seat 1: btnplayer (10,000 in chips)
+Seat 2: sbplayer (10,000 in chips)
+Seat 3: Hero (10,000 in chips)
+btnplayer: posts the ante 25
+sbplayer: posts the ante 25
+Hero: posts the ante 25
+sbplayer: posts small blind 100
+Hero: posts big blind 200
+*** HOLE CARDS ***
+Dealt to btnplayer 
+Dealt to sbplayer 
+Dealt to Hero [9c 4d]
+btnplayer: folds
+sbplayer: folds
+Uncalled bet (100) returned to Hero
+*** SHOWDOWN ***
+Hero collected 275 from pot
+*** SUMMARY ***
+Total pot 275 | Rake 0 | Jackpot 0 | Bingo 0 | Fortune 0 | Tax 0
+Seat 1: btnplayer (button) folded before Flop (didn't bet)
+Seat 2: sbplayer (small blind) folded before Flop
+Seat 3: Hero (big blind) collected (275)
+
+
+Poker Hand #TM2000000109: Tournament #150000018, Spin & Gold #3 Hold'em No Limit - Level1(10/20) - 2024/02/01 21:40:00
+Table '7' 3-max Seat #1 is the button
+Seat 1: btnplayer (1,000 in chips)
+Seat 2: sbplayer (1,000 in chips)
+Seat 3: Hero (1,000 in chips)
+sbplayer: posts small blind 10
+Hero: posts big blind 20
+*** HOLE CARDS ***
+Dealt to btnplayer 
+Dealt to sbplayer 
+Dealt to Hero [9c 4d]
+btnplayer: folds
+sbplayer: folds
+Uncalled bet (10) returned to Hero
+*** SHOWDOWN ***
+Hero collected 20 from pot
+*** SUMMARY ***
+Total pot 20 | Rake 0 | Jackpot 0 | Bingo 0 | Fortune 0 | Tax 0
+Seat 1: btnplayer (button) folded before Flop (didn't bet)
+Seat 2: sbplayer (small blind) folded before Flop
+Seat 3: Hero (big blind) collected (20)
+
+
+Poker Hand #TM2000000110: Tournament #150000019, Bounty Hunters $3.20 Day 2, Hold'em No Limit - Level15(1,500/3,000(400)) - 2024/02/01 21:45:00
+Table '7' 6-max Seat #1 is the button
+Seat 1: btnplayer (150,000 in chips)
+Seat 2: sbplayer (150,000 in chips)
+Seat 3: Hero (150,000 in chips)
+btnplayer: posts the ante 400
+sbplayer: posts the ante 400
+Hero: posts the ante 400
+sbplayer: posts small blind 1,500
+Hero: posts big blind 3,000
+*** HOLE CARDS ***
+Dealt to btnplayer 
+Dealt to sbplayer 
+Dealt to Hero [9c 4d]
+btnplayer: folds
+sbplayer: folds
+Uncalled bet (1,500) returned to Hero
+*** SHOWDOWN ***
+Hero collected 4,200 from pot
+*** SUMMARY ***
+Total pot 4,200 | Rake 0 | Jackpot 0 | Bingo 0 | Fortune 0 | Tax 0
+Seat 1: btnplayer (button) folded before Flop (didn't bet)
+Seat 2: sbplayer (small blind) folded before Flop
+Seat 3: Hero (big blind) collected (4,200)
+
+

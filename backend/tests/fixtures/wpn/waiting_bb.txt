@@ -1,0 +1,24 @@
+Game started at: 2022/4/5 14:7:0
+Game ID: 940000000007 0.10/0.25 Test Table (Hold'em)
+Seat 2 is the button
+Seat 1: Player1 (35).
+Seat 2: Player2 (27).
+Seat 3: Player3 (12).
+Seat 4: Player4 (13).
+Player Player3 has small blind (0.10)
+Player Player4 has big blind (0.25)
+Player Player1 waits for big blind
+Player Player2 folds
+Player Player3 calls (0.15)
+Player Player4 checks
+*** FLOP ***: [9d 5s 8s]
+Player Player3 bets (0.25)
+Player Player4 folds
+Uncalled bet (0.25) returned to Player3
+------ Summary ------
+Pot: 0.50. Rake 0.02
+Player Player1 does not show cards. Bets: 0. Collects: 0. Wins: 0.
+Player Player2 does not show cards. Bets: 0. Collects: 0. Wins: 0.
+*Player Player3 does not show cards. Bets: 0.25. Collects: 0.48. Wins: 0.23.
+Player Player4 does not show cards. Bets: 0.25. Collects: 0. Loses: 0.25.
+Game ended at: 2022/4/5 14:7:45

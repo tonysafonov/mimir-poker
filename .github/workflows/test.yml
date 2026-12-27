@@ -1,0 +1,90 @@
+name: Tests
+
+# Backend (pytest, parallel) and frontend (unit tests, lint, type check, app and landing builds)
+# on every push and pull request to main. Actions are pinned to commit SHAs like in
+# release.yml. Dependency caches are fine here: nothing built by this workflow is shipped.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch / PR supersedes the running checks
+concurrency:
+  group: test-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+        with:
+          version: "0.12.17"
+          enable-cache: true
+          cache-dependency-glob: |
+            backend/requirements-build.lock
+            backend/requirements-dev.txt
+
+      # Same environment as `make setup`: backend/.venv with the release lock + the test tools
+      - name: Install Python dependencies
+        run: make setup-backend
+
+      - name: Run tests
+        working-directory: backend
+        run: .venv/bin/python -m pytest -n auto --durations=20
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install Electron dependencies
+        run: npm ci
+
+      - name: Electron unit tests
+        run: npm test
+
+      - name: Frontend unit tests
+        working-directory: frontend
+        run: npm test
+
+      - name: Lint
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Type check and build
+        working-directory: frontend
+        run: npm run build   # tsc -b && vite build
+
+      - name: Build landing page
+        working-directory: frontend
+        run: npm run build:landing

@@ -1,0 +1,32 @@
+{
+  "name": "mimir-poker",
+  "version": "0.1.0",
+  "description": "Open-source local poker tracker with hand history parsers for six sites, stats, graphs and a replayer",
+  "main": "electron/main.js",
+  "private": true,
+  "scripts": {
+    "electron:dev": "electron .",
+    "test": "node --test electron/test/*.test.js",
+    "frontend:build": "npm --prefix frontend run build",
+    "backend:build": "node scripts/local-python.mjs scripts/build_backend.py --check",
+    "build": "npm run frontend:build && npm run backend:build && node scripts/local-python.mjs scripts/third_party_licenses.py && electron-builder --publish never",
+    "dist:mac": "npm run build -- --mac",
+    "dist:win": "npm run build -- --win",
+    "dist:linux": "npm run build -- --linux"
+  },
+  "devDependencies": {
+    "@electron/asar": "3.4.1",
+    "electron": "^45.3.0",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "Anton Safonov",
+  "license": "AGPL-3.0-only",
+  "overrides": {
+    "@electron/rebuild": {
+      "node-gyp": "13.2.0"
+    },
+    "tar": "8.2.1",
+    "semver@>=7.0.0 <7.8.6": "7.8.6",
+    "minimatch@>=7.0.0 <11.0.8": "11.0.24"
+  }
+}

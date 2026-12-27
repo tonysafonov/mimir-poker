@@ -1,0 +1,30 @@
+Game started at: 2022/4/5 14:6:0
+Game ID: 940000000006 0.10/0.25 Fast Fold Test (Hold'em)
+Seat 3 is the button
+Seat 1: Player1 (35).
+Seat 2: Player2 (27).
+Seat 3: Player3 (20).
+Seat 4: Player4 (19).
+Seat 5: Player5 (31).
+Player Player4 has small blind (0.10)
+Player Player5 has big blind (0.25)
+Player Player2 posts (0.10) as a dead bet
+Player Player2 posts (0.25)
+Player Player1 folds
+Player Player2 checks
+Player Player3 folds
+Player Player4 folds
+Player Player5 checks
+*** FLOP ***: [5d 7d Kh]
+Player Player5 checks
+Player Player2 bets (0.50)
+Player Player5 folds
+Uncalled bet (0.50) returned to Player2
+------ Summary ------
+Pot: 0.70. Rake 0.03
+Player Player1 does not show cards. Bets: 0. Collects: 0. Wins: 0.
+*Player Player2 does not show cards. Bets: 0.35. Collects: 0.67. Wins: 0.32.
+Player Player3 does not show cards. Bets: 0. Collects: 0. Wins: 0.
+Player Player4 does not show cards. Bets: 0.10. Collects: 0. Loses: 0.10.
+Player Player5 does not show cards. Bets: 0.25. Collects: 0. Loses: 0.25.
+Game ended at: 2022/4/5 14:6:45

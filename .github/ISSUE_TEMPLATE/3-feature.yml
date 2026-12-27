@@ -1,0 +1,41 @@
+name: Feature request
+description: Suggest something Mimir Poker should do.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [roadmap](https://github.com/tonysafonov/mimir-poker/blob/HEAD/ROADMAP.md)
+        and open issues first. Use fictional examples only. Omit real hands and personal details.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do and what gets in the way today.
+      placeholder: "When I review a session I want to see … but I have to …"
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you suggest
+      description: How it could work. The screens, filters and numbers you have in mind.
+  - type: textarea
+    id: elsewhere
+    attributes:
+      label: How other tools do it
+      description: If another tracker does this, describe what it shows, in your own words.
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game
+      options:
+        - Cash
+        - Tournaments
+        - Both
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to work on this myself.

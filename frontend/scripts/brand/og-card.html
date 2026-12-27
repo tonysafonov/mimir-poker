@@ -1,0 +1,142 @@
+<!doctype html>
+<!--
+  The landing's Open Graph card (1200x630), English and Russian: og-card.html?lang=en|ru.
+  Rendered to frontend/landing/public/og.png / og-ru.png by render-og.mjs (headless Chrome).
+  Night Oracle: night backdrop, Geist, the mark, the Home still from the live demo.
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face {
+    font-family: 'Geist';
+    src: url('../../src/assets/fonts/Geist-Variable.woff2') format('woff2');
+    font-weight: 100 900;
+  }
+  :root {
+    --night: oklch(0.15 0.022 250);
+    --parchment: oklch(0.985 0.008 100);
+    --mist: oklch(0.73 0.028 252);
+    --blue: oklch(0.655 0.19 257);
+    --eye: oklch(0.79 0.135 228);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100vw; height: 100vh; overflow: hidden; }
+  body {
+    position: relative;
+    font-family: 'Geist', sans-serif;
+    font-feature-settings: 'tnum';
+    color: var(--parchment);
+    background:
+      radial-gradient(55% 60% at 18% 0%, color-mix(in oklch, var(--eye) 16%, transparent), transparent 70%),
+      radial-gradient(50% 55% at 92% 30%, color-mix(in oklch, var(--blue) 22%, transparent), transparent 72%),
+      radial-gradient(80% 50% at 50% 110%, color-mix(in oklch, var(--blue) 10%, transparent), transparent 70%),
+      var(--night);
+  }
+
+  /* The Home still, dealt in from the right like a card and cut by the edge */
+  .stage {
+    position: absolute;
+    left: 640px;
+    top: 92px;
+    width: 860px;
+    perspective: 1800px;
+  }
+  .frame {
+    transform: rotateY(-14deg) rotateX(4deg) rotateZ(-1deg);
+    transform-origin: left center;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid color-mix(in oklch, var(--eye) 45%, transparent);
+    box-shadow:
+      0 0 0 1px oklch(0 0 0 / 0.4),
+      0 30px 80px oklch(0 0 0 / 0.6),
+      0 0 90px color-mix(in oklch, var(--blue) 35%, transparent);
+  }
+  .frame img { display: block; width: 100%; }
+  /* The text side stays readable: the still fades into the night on its left */
+  .veil {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--night) 0%, color-mix(in oklch, var(--night) 82%, transparent) 46%, transparent 66%);
+  }
+
+  .copy {
+    position: absolute;
+    left: 64px;
+    top: 56px;
+    bottom: 56px;
+    width: 640px;
+    display: flex;
+    flex-direction: column;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; font-size: 34px; font-weight: 640; letter-spacing: -0.02em; }
+  .brand img { width: 46px; height: 46px; }
+  .brand b { font-weight: inherit; color: var(--blue); }
+  h1 {
+    margin-top: auto;
+    font-size: var(--h1, 78px);
+    font-weight: 680;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .proof {
+    margin-top: 30px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    font-size: 25px;
+    font-weight: 500;
+    color: var(--mist);
+  }
+  .proof span { display: inline-flex; align-items: center; gap: 9px; }
+  .proof span::before {
+    content: '';
+    width: 9px;
+    height: 9px;
+    border-radius: 99px;
+    background: var(--eye);
+  }
+  .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, var(--blue), var(--eye)); }
+</style>
+</head>
+<body>
+  <div class="stage"><div class="frame"><img id="still" src="../../landing/public/demo/home.webp" alt="" /></div></div>
+  <div class="veil"></div>
+  <div class="copy">
+    <div class="brand"><img src="../../src/assets/brand/mimir-mark.svg" alt="" /><span>Mimir <b>Poker</b></span></div>
+    <h1 id="title"></h1>
+    <div class="proof" id="proof"></div>
+  </div>
+  <div class="bar"></div>
+<script>
+  const COPY = {
+    github: {
+      title: 'Study your poker hands locally.',
+      size: '78px',
+      proof: ['Source-only alpha', 'Six poker rooms'],
+      still: '../../landing/public/demo/home.webp',
+    },
+    en: {
+      title: 'Stop paying to see your own hands.',
+      size: '78px',
+      proof: ['Source-only alpha', 'Demo with fictional hands'],
+      still: '../../landing/public/demo/home.webp',
+    },
+    ru: {
+      title: 'Хватит платить, чтобы смотреть свои раздачи.',
+      size: '68px',
+      proof: ['Альфа из исходников', 'Демо в браузере'],
+      still: '../../landing/public/demo/home-ru.webp',
+    },
+  };
+  const c = COPY[new URLSearchParams(location.search).get('lang')] ?? COPY.en;
+  document.documentElement.lang = c === COPY.ru ? 'ru' : 'en';
+  document.getElementById('title').textContent = c.title;
+  document.documentElement.style.setProperty('--h1', c.size);
+  document.getElementById('proof').innerHTML = c.proof.map((p) => `<span>${p}</span>`).join('');
+  document.getElementById('still').src = c.still;
+</script>
+</body>
+</html>

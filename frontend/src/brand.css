@@ -1,0 +1,194 @@
+/*
+ * Mimir Poker brand layer: "Night Oracle".
+ *
+ * The world grown from the Home screen: a night sky lit by the eye, panels that read as glass
+ * over a well with a lit rim, metals and foil as the reward language. Shared by the landing
+ * (frontend/landing/index.css) and the app's tabs (start.tsx); pages without a tab pick up only
+ * the tokens, never the atmosphere. Colours are the roles from index.css; nothing here adds a hue.
+ *
+ * Live reference: /design/brand.
+ */
+
+:root {
+  /* Motion. One curve for everything that arrives: fast out, long settle (a card being dealt). */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-base: 300ms;   /* glows, foil, panel hover */
+  --motion-slow: 600ms;   /* a card settling, a panel rising in */
+  --motion-deal: 1200ms;  /* the one authored moment per screen: the deal */
+
+  /* Light. The eye (highlight) is the only light source; blue is its reflection. */
+  --glow-eye: 0 0 16px -4px color-mix(in oklch, var(--highlight) 60%, transparent);
+  --glow-panel: 0 18px 40px -24px color-mix(in oklch, var(--primary) 55%, transparent);
+  --glow-cta: 0 10px 30px -12px color-mix(in oklch, var(--primary) 70%, transparent);
+
+  /* The night sky behind a Modern tab or a landing section */
+  --night-sky:
+    radial-gradient(55% 45% at 22% 0%, color-mix(in oklch, var(--highlight) 13%, transparent), transparent 70%),
+    radial-gradient(45% 40% at 85% 5%, color-mix(in oklch, var(--primary) 12%, transparent), transparent 72%),
+    radial-gradient(80% 50% at 50% 100%, color-mix(in oklch, var(--primary) 7%, transparent), transparent 70%),
+    var(--background);
+}
+
+/* Text selection carries the brand blue, not the browser's default */
+::selection {
+  background: color-mix(in oklch, var(--primary) 38%, transparent);
+  color: var(--foreground);
+}
+
+/* ── Night: the backdrop ─────────────────────────────────────────────────────────────── */
+.brand-night {
+  background: var(--night-sky);
+}
+
+/* ── The Well: a glass panel with a lit rim ─────────────────────────────────────────────
+   Brightest at the top left, where the eye's light falls. Data inside stays on plain card
+   tones: the panel is the frame, never a fill behind numbers. */
+.brand-panel {
+  position: relative;
+  border-radius: var(--radius-card);
+  background: linear-gradient(180deg,
+    color-mix(in oklch, var(--highlight) 7%, var(--card)),
+    color-mix(in oklch, var(--card) 92%, var(--background)) 55%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, var(--highlight) 18%, transparent),
+    var(--glow-panel);
+}
+.brand-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(150deg,
+    color-mix(in oklch, var(--highlight) 55%, transparent),
+    color-mix(in oklch, var(--highlight) 12%, transparent) 40%,
+    color-mix(in oklch, var(--primary) 30%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+/* Quiet (.brand-quiet): a panel nested in the flow (a side list, a notice) keeps the rim but drops the lift */
+.brand-panel.brand-quiet {
+  background: color-mix(in oklch, var(--card) 94%, var(--highlight));
+  box-shadow: inset 0 1px 0 color-mix(in oklch, var(--highlight) 10%, transparent);
+}
+.brand-panel.brand-quiet::before {
+  background: linear-gradient(150deg,
+    color-mix(in oklch, var(--highlight) 30%, transparent),
+    color-mix(in oklch, var(--border) 100%, transparent) 45%);
+}
+
+/* ── Icon chip: the lit square that opens a panel's title ───────────────────────────── */
+.brand-icon {
+  --tone: var(--highlight);
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: var(--radius-control);
+  color: var(--tone);
+  background: color-mix(in oklch, var(--tone) 14%, transparent);
+  box-shadow: 0 0 16px -4px color-mix(in oklch, var(--tone) 60%, transparent);
+}
+.brand-icon[data-tone='win'] { --tone: var(--money-pos); }
+.brand-icon[data-tone='loss'] { --tone: var(--money-neg); }
+.brand-icon[data-tone='gold'] { --tone: var(--tier-gold); }
+.brand-icon[data-tone='blue'] { --tone: var(--primary); }
+
+/* ── Type: the display voice (landing heroes, the brandbook) ────────────────────────────
+   Geist only. Display is tight and heavy; figures are tabular so they can tick. */
+.brand-display {
+  font-size: clamp(2.5rem, 5.2vw, 4.75rem);
+  font-weight: 650;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.brand-title {
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  font-weight: 620;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.brand-lede {
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+/* A big number that matters (best session, hand count, hands per second) */
+.brand-figure {
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The rail's feedback panel lights up and lifts on hover. */
+.brand-panel.brand-quiet.brand-feedback {
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in oklch, var(--highlight) 15%, transparent), transparent 62%),
+    color-mix(in oklch, var(--card) 94%, var(--highlight));
+  cursor: pointer;
+  transition: transform var(--motion-base) var(--ease-out-expo), box-shadow var(--motion-base) var(--ease-out-expo);
+}
+.brand-panel.brand-quiet.brand-feedback:hover {
+  transform: translateY(-1px);
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in oklch, var(--highlight) 24%, transparent), transparent 66%),
+    color-mix(in oklch, var(--card) 92%, var(--highlight));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, var(--highlight) 22%, transparent),
+    0 12px 26px -16px color-mix(in oklch, var(--highlight) 75%, transparent);
+}
+.brand-panel.brand-quiet.brand-feedback:hover::before {
+  background: linear-gradient(150deg,
+    color-mix(in oklch, var(--highlight) 60%, transparent),
+    color-mix(in oklch, var(--primary) 35%, transparent) 60%);
+}
+.brand-panel.brand-quiet.brand-feedback:active { transform: translateY(0); }
+.brand-feedback-title {
+  color: var(--foreground);
+  letter-spacing: -0.015em;
+  text-shadow: 0 0 18px color-mix(in oklch, var(--highlight) 35%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-panel.brand-quiet.brand-feedback,
+  .brand-panel.brand-quiet.brand-feedback:hover { transform: none; transition: none; }
+}
+
+/* ── The eye: the brand's light on one live thing (a pulse, a link, the active item) ──── */
+.brand-eye {
+  color: var(--highlight);
+  text-shadow: 0 0 18px color-mix(in oklch, var(--highlight) 45%, transparent);
+}
+
+/* ── Call to action: the one blue fill on a screen ──────────────────────────────────── */
+.brand-cta {
+  box-shadow: var(--glow-cta), inset 0 1px 0 color-mix(in oklch, var(--foreground) 22%, transparent);
+  transition: box-shadow var(--motion-base) var(--ease-out-expo), transform var(--motion-base) var(--ease-out-expo);
+}
+.brand-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 34px -12px color-mix(in oklch, var(--primary) 85%, transparent), inset 0 1px 0 color-mix(in oklch, var(--foreground) 28%, transparent);
+}
+.brand-cta:active { transform: translateY(0); }
+
+/* ── Rise: a panel arriving (once, on mount). Starts visible enough to never flash empty. ── */
+.brand-rise {
+  animation: brand-rise var(--motion-slow) var(--ease-out-expo) both;
+}
+@keyframes brand-rise {
+  from { opacity: 0.4; transform: translateY(10px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-rise { animation: none; }
+  .brand-cta:hover { transform: none; }
+}

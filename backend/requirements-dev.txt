@@ -1,0 +1,7 @@
+# Dev and test tools on top of the release lock. `make setup` installs both into backend/.venv:
+#   uv pip install -r requirements-build.lock -r requirements-dev.txt
+pytest>=9.0
+pytest-xdist>=3.8
+pytest-testmon>=2.1
+# fastapi.testclient.TestClient runs on httpx
+httpx>=0.28

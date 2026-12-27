@@ -1,0 +1,23 @@
+PokerStars Zoom Hand #920000000006:  Hold'em No Limit ($0.05/$0.10 USD) - 2017/11/12 17:00:01 CET [2017/11/12 11:00:01 ET]
+Table 'Test Table' 6-max Seat #1 is the button
+Seat 1: Test (A) ($4 in chips)
+Seat 2: Seat Two ($0.75 in chips)
+Seat 3: Player3 ($6 in chips)
+Seat Two: posts small blind $0.05
+Player3: posts big blind $0.10
+*** HOLE CARDS ***
+Test (A): raises $0.65 to $0.75
+Seat Two: calls $0.70 and is all-in
+Player3: folds
+*** FLOP *** [2d 8s Js]
+*** TURN *** [2d 8s Js] [Kd]
+*** RIVER *** [2d 8s Js Kd] [9h]
+*** SHOW DOWN ***
+Test (A): shows [Jh Jd]
+Seat Two: mucks hand
+Test (A) collected $1.52 from pot
+*** SUMMARY ***
+Total pot $1.60 | Rake $0.08
+Seat 1: Test (A) (button) showed [Jh Jd] and won ($1.52)
+Seat 2: Seat Two (small blind) mucked [Ac 8h]
+Seat 3: Player3 (big blind) folded before Flop

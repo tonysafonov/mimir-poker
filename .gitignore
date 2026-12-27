@@ -1,0 +1,73 @@
+# Data
+data/
+*.duckdb
+*.duckdb.*
+frontend/landing/content/parity-general.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+dist/
+
+# Node
+node_modules/
+frontend/dist-landing/
+test-results/
+playwright-report/
+npm-debug.log*
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Benchmark
+backend/tests/benchmark_log.jsonl
+
+# Electron / electron-builder
+release/
+# Build-time license list inputs and THIRD-PARTY-LICENSES.txt (scripts/third_party_licenses.py)
+build-meta/
+*.dmg
+*.exe
+*.AppImage
+
+# PyInstaller
+backend/build/
+*.spec
+
+# Vercel
+.vercel/
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Local notes, worktrees and development settings
+private/
+*.local.md
+.claude/worktrees/
+.claude/plans/
+.claude/settings.local.json
+frontend/vite.preview.config.ts
+docs/vision/MONETIZATION.md
+
+# Local design-tool state (critiques, screenshots, absolute paths)
+.impeccable/
+
+# pytest-testmon (make test-quick)
+.testmondata*

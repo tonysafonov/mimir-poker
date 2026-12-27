@@ -1,0 +1,28 @@
+Poker Hand #RC9600000601: Hold'em No Limit ($0.05/$0.1) - 2024/04/19 12:01:00
+Table 'RushAndCash601' 6-max Seat #1 is the button
+Seat 1: Brook ($8 in chips)
+Seat 2: Hero ($8.6 in chips)
+Seat 3: Birch ($15 in chips)
+Cash Drop to Pot : total $1
+Hero: posts small blind $0.05
+Birch: posts big blind $0.1
+*** HOLE CARDS ***
+Dealt to Hero [Ac Ad]
+Brook: raises $0.3 to $0.4
+Hero: raises $8.2 to $8.6 and is all-in
+Birch: folds
+Brook: calls $7.6 and is all-in
+Uncalled bet ($0.6) returned to Hero
+Hero: shows [Ac Ad]
+Brook: shows [Td Ts]
+*** FLOP *** [5s Js 2c]
+*** TURN *** [5s Js 2c] [8c]
+*** RIVER *** [5s Js 2c 8c] [3d]
+*** SHOWDOWN ***
+Hero collected $16.7 from pot
+*** SUMMARY ***
+Total pot $17.1 | Rake $0.3 | Jackpot $0.1 | Bingo $0 | Fortune $0 | Tax $0
+Board [5s Js 2c 8c 3d]
+Seat 1: Brook (button) showed [Td Ts] and lost
+Seat 2: Hero (small blind) showed [Ac Ad] and won ($16.7)
+Seat 3: Birch (big blind) folded before Flop

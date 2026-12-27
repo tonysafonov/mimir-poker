@@ -1,0 +1,25 @@
+***** 888poker Hand History for Game 930000000005 *****
+$0.50/$1 Blinds No Limit Holdem - *** 05 04 2022 13:05:00
+Table Test 6 Max (Real Money)
+Seat 4 is the button
+Total number of players : 4
+Seat 1: Player1 ( $40 )
+Seat 2: Player2 ( $55 )
+Seat 3: Player3 ( $67 )
+Seat 4: Player4 ( $80 )
+Player1 posts small blind [$0.50]
+Player2 posts big blind [$1]
+Player4 posts dead blind [$0.50 + $1]
+** Dealing down cards **
+Player3 calls [$1]
+Player4 checks
+Player1 folds
+Player2 checks
+** Dealing flop ** [ Ad, 3d, Jh ]
+Player2 checks
+Player3 checks
+Player4 bets [$2]
+Player2 folds
+Player3 folds
+** Summary **
+Player4 collected [ $3.80 ]

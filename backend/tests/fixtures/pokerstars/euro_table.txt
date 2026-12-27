@@ -1,0 +1,27 @@
+PokerStars Hand #920000000007:  Hold'em No Limit (€0.50/€1 EUR) - 2022/04/05 16:00:00 CET
+Table 'Test Euro' 6-max Seat #2 is the button
+Seat 1: Player1 (€42 in chips)
+Seat 2: Player2 (€80 in chips)
+Seat 3: Player3 (€95 in chips)
+Seat 4: Player4 (€75 in chips)
+Player3: posts small blind €0.50
+Player4: posts big blind €1
+*** HOLE CARDS ***
+Dealt to Player4 [Js Kc]
+Player1: folds
+Player2: raises €2 to €3
+Player3: folds
+Player4: calls €2
+*** FLOP *** [Jd 5s 3d]
+Player4: checks
+Player2: bets €2.50
+Player4: raises €6.50 to €9
+Player2: folds
+Uncalled bet (€6.50) returned to Player4
+Player4 collected €10.98 from pot
+*** SUMMARY ***
+Total pot €11.50 | Rake €0.52
+Seat 1: Player1 folded before Flop
+Seat 2: Player2 (button) folded on the Flop
+Seat 3: Player3 (small blind) folded before Flop
+Seat 4: Player4 (big blind) collected (€10.98)

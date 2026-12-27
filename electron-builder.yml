@@ -1,0 +1,72 @@
+# appId stays from the Open Holdem Manager days: a new one would make Windows install a second app
+appId: com.openholdemmanager.app
+productName: Mimir Poker
+copyright: Copyright © 2025-2026 Anton Safonov
+
+publish:
+  provider: github
+
+afterPack: scripts/check-packaged-notices.cjs
+
+directories:
+  output: release
+  buildResources: build
+
+# Only package the electron/ folder (main process code)
+files:
+  - electron/**/*
+  - "!electron/test/**"
+
+# Bundle the built backend + frontend as resources
+extraResources:
+  - from: backend/dist/ohm-backend
+    to: backend
+    filter:
+      - "**/*"
+  - from: frontend/dist
+    to: frontend
+    filter:
+      - "**/*"
+  # The app's license and the third-party notices travel with every build
+  - from: LICENSE
+    to: LICENSE
+  - from: NOTICE
+    to: NOTICE
+  # Written by scripts/third_party_licenses.py (make electron-build, release.yml) before packaging
+  - from: build-meta/THIRD-PARTY-LICENSES.txt
+    to: THIRD-PARTY-LICENSES.txt
+
+mac:
+  category: public.app-category.utilities
+  # No spaces: CI uploads these files as-is, and latest*.yml must match the asset names.
+  # Two builds, one per CI runner arch (release.yml): Mimir-Poker-arm64.* and Mimir-Poker-x64.*
+  artifactName: "Mimir-Poker-${arch}.${ext}"
+  target:
+    - dmg
+    - zip
+  # To remove Gatekeeper warnings, configure code signing:
+  # identity: "Developer ID Application: Your Name (TEAM_ID)"
+  # notarize:
+  #   teamId: TEAM_ID
+
+dmg:
+  title: "${productName}"
+
+win:
+  artifactName: "Mimir-Poker-Setup.${ext}"
+  target:
+    - nsis
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+
+linux:
+  category: Utility
+  icon: build/icon.png
+  # Version-less so download links stay stable; latest-linux.yml must match this name
+  artifactName: "Mimir-Poker.${ext}"
+  target:
+    - AppImage

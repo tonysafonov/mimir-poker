@@ -1,0 +1,273 @@
+Poker Hand #RC9600000301: Hold'em No Limit ($0.05/$0.1) - 2024/04/19 12:01:00
+Table 'RushAndCash301' 6-max Seat #1 is the button
+Seat 1: Bay ($15 in chips)
+Seat 2: Spruce ($5 in chips)
+Seat 3: Elm ($15 in chips)
+Seat 4: Maple ($8 in chips)
+Seat 5: Hero ($8 in chips)
+Spruce: posts small blind $0.05
+Elm: posts big blind $0.1
+*** HOLE CARDS ***
+Dealt to Hero [Kc Kd]
+Maple: raises $0.2 to $0.3
+Hero: calls $0.3
+Bay: folds
+Spruce: raises $0.8 to $1.1
+Elm: folds
+Maple: calls $0.8
+Hero: raises $6.9 to $8 and is all-in
+Spruce: calls $3.9 and is all-in
+Maple: calls $6.9 and is all-in
+Hero: shows [Kc Kd]
+Maple: shows [Qd Qc]
+Spruce: shows [Ah Ac]
+*** FLOP *** [2s 6h 8d]
+*** TURN *** [2s 6h 8d] [Ts]
+*** RIVER *** [2s 6h 8d Ts] [3h]
+*** SHOWDOWN ***
+Spruce collected $14.8 from pot
+Hero collected $5.9 from pot
+*** SUMMARY ***
+Total pot $21.1 | Rake $0.4 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [2s 6h 8d Ts 3h]
+Seat 1: Bay (button) folded before Flop
+Seat 2: Spruce (small blind) showed [Ah Ac] and won ($14.8)
+Seat 3: Elm (big blind) folded before Flop
+Seat 4: Maple showed [Qd Qc] and lost
+Seat 5: Hero showed [Kc Kd] and won ($5.9)
+
+
+Poker Hand #RC9600000302: Hold'em No Limit ($0.05/$0.1) - 2024/04/19 12:02:00
+Table 'RushAndCash302' 6-max Seat #1 is the button
+Seat 1: Hero ($9 in chips)
+Seat 2: Leaf ($15 in chips)
+Seat 3: Birch ($15 in chips)
+Seat 4: Vale ($9 in chips)
+Seat 5: Ash ($15 in chips)
+Leaf: posts small blind $0.05
+Birch: posts big blind $0.1
+*** HOLE CARDS ***
+Dealt to Hero [As Ah]
+Vale: raises $0.2 to $0.3
+Ash: raises $0.6 to $0.9
+Hero: calls $0.9
+Leaf: folds
+Birch: folds
+Vale: raises $2.1 to $3
+Ash: calls $2.1
+Hero: raises $6 to $9 and is all-in
+Vale: calls $6 and is all-in
+Ash: folds
+Hero: shows [As Ah]
+Vale: shows [Ks Kd]
+*** FLOP *** [Ts 8c 4h]
+*** TURN *** [Ts 8c 4h] [4d]
+*** RIVER *** [Ts 8c 4h 4d] [2s]
+*** SHOWDOWN ***
+Hero collected $20.65 from pot
+*** SUMMARY ***
+Total pot $21.15 | Rake $0.5 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [Ts 8c 4h 4d 2s]
+Seat 1: Hero (button) showed [As Ah] and won ($20.65)
+Seat 2: Leaf (small blind) folded before Flop
+Seat 3: Birch (big blind) folded before Flop
+Seat 4: Vale showed [Ks Kd] and lost
+Seat 5: Ash folded before Flop
+
+
+Poker Hand #RC9600000303: Hold'em No Limit ($0.02/$0.05) - 2024/04/19 12:03:00
+Table 'RushAndCash303' 6-max Seat #1 is the button
+Seat 1: Hero ($6 in chips)
+Seat 2: Pond ($15 in chips)
+Seat 3: Mist ($6 in chips)
+Seat 4: Ash ($6 in chips)
+Pond: posts small blind $0.02
+Mist: posts big blind $0.05
+*** HOLE CARDS ***
+Dealt to Hero [Ah Kh]
+Ash: raises $0.1 to $0.15
+Hero: raises $0.45 to $0.6
+Pond: folds
+Mist: raises $5.4 to $6 and is all-in
+Ash: calls $5.85 and is all-in
+Hero: calls $5.4 and is all-in
+Hero: shows [Ah Kh]
+Mist: shows [Qs Qd]
+Ash: shows [6s 6c]
+*** FLOP *** [4h 8d 2c]
+*** TURN *** [4h 8d 2c] [Jh]
+*** RIVER *** [4h 8d 2c Jh] [9s]
+*** SHOWDOWN ***
+Mist collected $17.52 from pot
+*** SUMMARY ***
+Total pot $18.02 | Rake $0.5 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [4h 8d 2c Jh 9s]
+Seat 1: Hero (button) showed [Ah Kh] and lost
+Seat 2: Pond (small blind) folded before Flop
+Seat 3: Mist (big blind) showed [Qs Qd] and won ($17.52)
+Seat 4: Ash showed [6s 6c] and lost
+
+
+Poker Hand #RC9600000304: Hold'em No Limit ($0.02/$0.05) - 2024/04/19 12:04:00
+Table 'RushAndCash304' 6-max Seat #1 is the button
+Seat 1: Hero ($4 in chips)
+Seat 2: Grain ($15 in chips)
+Seat 3: North ($4 in chips)
+Grain: posts small blind $0.02
+North: posts big blind $0.05
+*** HOLE CARDS ***
+Dealt to Hero [Qs Js]
+Hero: raises $0.1 to $0.15
+Grain: folds
+North: calls $0.1
+*** FLOP *** [Qh Jd 5c]
+North: bets $0.2
+Hero: raises $0.5 to $0.7
+North: calls $0.5
+*** TURN *** [Qh Jd 5c] [3s]
+North: checks
+Hero: bets $3.15 and is all-in
+North: calls $3.15 and is all-in
+Hero: shows [Qs Js]
+North: shows [As Ac]
+*** RIVER *** [Qh Jd 5c 3s] [8d]
+*** SHOWDOWN ***
+Hero collected $7.72 from pot
+*** SUMMARY ***
+Total pot $8.02 | Rake $0.3 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [Qh Jd 5c 3s 8d]
+Seat 1: Hero (button) showed [Qs Js] and won ($7.72)
+Seat 2: Grain (small blind) folded before Flop
+Seat 3: North (big blind) showed [As Ac] and lost
+
+
+Poker Hand #HD9600000305: Hold'em No Limit ($0.02/$0.05) - 2024/04/19 12:05:00
+Table 'Studio305' 6-max Seat #1 is the button
+Seat 1: Rose ($6 in chips)
+Seat 2: Hero ($6 in chips)
+Seat 3: Frost ($15 in chips)
+Hero: posts small blind $0.02
+Frost: posts big blind $0.05
+*** HOLE CARDS ***
+Dealt to Hero [Kc Kd]
+Rose: raises $0.15 to $0.2
+Hero: raises $0.6 to $0.8
+Frost: folds
+Rose: raises $5.2 to $6 and is all-in
+Hero: calls $5.2 and is all-in
+Hero: shows [Kc Kd]
+Rose: shows [Ad As]
+*** FIRST FLOP *** [8d 2h 4s]
+*** FIRST TURN *** [8d 2h 4s] [Ah]
+*** FIRST RIVER *** [8d 2h 4s Ah] [7c]
+*** SECOND FLOP *** [Kh 3s 6h]
+*** SECOND TURN *** [Kh 3s 6h] [9c]
+*** SECOND RIVER *** [Kh 3s 6h 9c] [2c]
+*** FIRST SHOWDOWN ***
+Rose collected $5.85 from pot
+*** SECOND SHOWDOWN ***
+Hero collected $5.85 from pot
+Hand was run two times
+*** SUMMARY ***
+Total pot $12.05 | Rake $0.35 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+First Board [8d 2h 4s Ah 7c]
+Second Board [Kh 3s 6h 9c 2c]
+Seat 1: Rose (button) showed [Ad As] and won ($5.85)
+Seat 2: Hero (small blind) showed [Kc Kd] and won ($5.85)
+Seat 3: Frost (big blind) folded before Flop
+
+
+Poker Hand #RC9600000202: Hold'em No Limit ($0.02/$0.05) - 2024/04/19 12:02:00
+Table 'RushAndCash202' 6-max Seat #1 is the button
+Seat 1: Elm ($30 in chips)
+Seat 2: Bay ($15 in chips)
+Seat 3: Hero ($15 in chips)
+Seat 4: Rose ($30 in chips)
+Seat 5: Rock ($15 in chips)
+Bay: posts small blind $0.02
+Hero: posts big blind $0.05
+*** HOLE CARDS ***
+Dealt to Hero [7d 3d]
+Rose: raises $0.1 to $0.15
+Rock: folds
+Elm: raises $0.45 to $0.6
+Bay: folds
+Hero: folds
+Rose: raises $29.4 to $30 and is all-in
+Elm: calls $29.4 and is all-in
+Elm: shows [Qc Qd]
+Rose: shows [Kh Ks]
+*** FLOP *** [Kd Qh 6c]
+*** TURN *** [Kd Qh 6c] [3s]
+*** RIVER *** [Kd Qh 6c 3s] [5h]
+*** SHOWDOWN ***
+Rose collected $59.32 from pot
+*** SUMMARY ***
+Total pot $60.07 | Rake $0.75 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [Kd Qh 6c 3s 5h]
+Seat 1: Elm (button) showed [Qc Qd] and lost
+Seat 2: Bay (small blind) folded before Flop
+Seat 3: Hero (big blind) folded before Flop
+Seat 4: Rose showed [Kh Ks] and won ($59.32)
+Seat 5: Rock folded before Flop
+
+
+Poker Hand #RC9600000105: Hold'em No Limit ($0.02/$0.05) - 2024/04/10 03:05:00
+Table 'RushAndCash105' 6-max Seat #1 is the button
+Seat 1: Bluff ($40 in chips)
+Seat 2: Birch ($6 in chips)
+Seat 3: Hero ($15 in chips)
+Seat 4: Sage ($15 in chips)
+Birch: posts small blind $0.02
+Hero: posts big blind $0.05
+*** HOLE CARDS ***
+Dealt to Hero [9c 3s]
+Sage: folds
+Bluff: raises $0.1 to $0.15
+Birch: raises $0.6 to $0.75
+Hero: folds
+Bluff: raises $39.25 to $40 and is all-in
+Birch: calls $5.25 and is all-in
+Uncalled bet ($34) returned to Bluff
+Bluff: shows [As Ad]
+Birch: shows [Kc Kd]
+*** FLOP *** [2s 7h Qh]
+*** TURN *** [2s 7h Qh] [Jc]
+*** RIVER *** [2s 7h Qh Jc] [6s]
+*** SHOWDOWN ***
+Bluff collected $11.75 from pot
+*** SUMMARY ***
+Total pot $12.05 | Rake $0.3 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [2s 7h Qh Jc 6s]
+Seat 1: Bluff (button) showed [As Ad] and won ($11.75)
+Seat 2: Birch (small blind) showed [Kc Kd] and lost
+Seat 3: Hero (big blind) folded before Flop
+Seat 4: Sage folded before Flop
+
+
+Poker Hand #RC9600000203: Hold'em No Limit ($0.02/$0.05) - 2024/04/19 12:03:00
+Table 'RushAndCash203' 6-max Seat #1 is the button
+Seat 1: Reed ($28 in chips)
+Seat 2: Hero ($15 in chips)
+Seat 3: Stone ($26 in chips)
+Hero: posts small blind $0.02
+Stone: posts big blind $0.05
+*** HOLE CARDS ***
+Dealt to Hero [7c 4h]
+Reed: raises $27.95 to $28 and is all-in
+Hero: folds
+Stone: calls $25.95 and is all-in
+Uncalled bet ($2) returned to Reed
+Reed: shows [As Qs]
+Stone: shows [Jh Js]
+*** FLOP *** [4s Jc 8h]
+*** TURN *** [4s Jc 8h] [6h]
+*** RIVER *** [4s Jc 8h 6h] [2d]
+*** SHOWDOWN ***
+Stone collected $51.32 from pot
+*** SUMMARY ***
+Total pot $52.02 | Rake $0.7 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [4s Jc 8h 6h 2d]
+Seat 1: Reed (button) showed [As Qs] and lost
+Seat 2: Hero (small blind) folded before Flop
+Seat 3: Stone (big blind) showed [Jh Js] and won ($51.32)

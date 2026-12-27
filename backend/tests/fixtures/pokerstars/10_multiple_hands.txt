@@ -1,0 +1,309 @@
+PokerStars Hand #920000000100:  Hold'em No Limit ($5/$10 USD) - 2015/05/12 13:00:00 ET
+Table 'Test Table' 9-max Seat #3 is the button
+Seat 1: Seat:One ($600 in chips)
+Seat 2: Player (B) ($630 in chips)
+Seat 3: Player3 ($660 in chips)
+Seat 4: Player4 ($690 in chips)
+Seat 5: Player5 ($720 in chips)
+Player4: posts small blind $5
+Player5: posts big blind $10
+*** HOLE CARDS ***
+SeatOne: folds
+Player (B): folds
+Player3: folds
+Player4: raises $12.5 to $22.5
+Player5: calls $12.5
+*** FLOP *** [Qd 9h 3c]
+Player4: bets $15
+Player5: folds
+Player4 collected $42.98 from pot
+*** SUMMARY ***
+Total pot $45 | Rake $2.02
+Seat 1: SeatOne folded before Flop
+Seat 2: Player (B) folded before Flop
+Seat 3: Player3 folded before Flop
+Seat 4: Player4 (small blind) collected ($42.98)
+Seat 5: Player5 (big blind) folded on the Flop
+
+PokerStars Game #920000000101:  Hold'em No Limit ($5/$10 USD) - 2015/05/12 13:01:00 ET
+Table 'Test Table' 9-max Seat #4 is the button
+Seat 1: Seat:One ($600 in chips)
+Seat 2: Player (B) ($630 in chips)
+Seat 3: Player3 ($660 in chips)
+Seat 4: Player4 ($690 in chips)
+Seat 5: Player5 ($720 in chips)
+Seat 6: Player6 ($750 in chips)
+Player5: posts small blind $5
+Player6: posts big blind $10
+*** HOLE CARDS ***
+SeatOne: folds
+Player (B): folds
+Player3: folds
+Player4: folds
+Player5: raises $22.5 to $32.5
+Player6: calls $22.5
+*** FLOP *** [2s 9c Jd]
+Player5: checks
+Player6: bets $12
+Player5: folds
+Uncalled bet ($12) returned to Player6
+Player6 collected $62.08 from pot
+*** SUMMARY ***
+Total pot $65 | Rake $2.92
+Seat 1: SeatOne folded before Flop
+Seat 2: Player (B) folded before Flop
+Seat 3: Player3 folded before Flop
+Seat 4: Player4 folded before Flop
+Seat 5: Player5 (small blind) folded on the Flop
+Seat 6: Player6 (big blind) collected ($62.08)
+
+PokerStars Hand #920000000102:  Hold'em No Limit ($5/$10 USD) - 2015/05/12 13:02:00 ET
+Table 'Test Table' 9-max Seat #5 is the button
+Seat 1: Seat:One ($600 in chips)
+Seat 2: Player (B) ($630 in chips)
+Seat 3: Player3 ($660 in chips)
+Seat 4: Player4 ($690 in chips)
+Seat 5: Player5 ($720 in chips)
+Seat 6: Player6 ($750 in chips)
+Seat 7: Player7 ($780 in chips)
+Player6: posts small blind $5
+Player7: posts big blind $10
+*** HOLE CARDS ***
+SeatOne: folds
+Player (B): folds
+Player3: folds
+Player4: folds
+Player5: folds
+Player6: raises $170 to $180
+Player7: calls $170
+*** FLOP *** [Ah 7c 9d]
+Player6: bets $15
+Player7: folds
+Player6 collected $357 from pot
+*** SUMMARY ***
+Total pot $360 | Rake $3
+Seat 1: SeatOne folded before Flop
+Seat 2: Player (B) folded before Flop
+Seat 3: Player3 folded before Flop
+Seat 4: Player4 folded before Flop
+Seat 5: Player5 folded before Flop
+Seat 6: Player6 (small blind) collected ($357)
+Seat 7: Player7 (big blind) folded on the Flop
+
+PokerStars Game #920000000103:  Hold'em No Limit ($5/$10 USD) - 2015/05/12 13:03:00 ET
+Table 'Test Table' 9-max Seat #3 is the button
+Seat 1: Seat:One ($600 in chips)
+Seat 2: Player (B) ($630 in chips)
+Seat 3: Player3 ($660 in chips)
+Seat 4: Player4 ($690 in chips)
+Seat 5: Player5 ($720 in chips)
+Player4: posts small blind $5
+Player5: posts big blind $10
+*** HOLE CARDS ***
+SeatOne: folds
+Seat:One leaves the table
+Player (B): folds
+Player3: folds
+Player4: raises $30 to $40
+Player5: calls $30
+*** FLOP *** [8s Kd 9c]
+Player4: checks
+Player5: bets $12
+Player4: folds
+Uncalled bet ($12) returned to Player5
+Player5 collected $77 from pot
+*** SUMMARY ***
+Total pot $80 | Rake $3
+Seat 1: SeatOne folded before Flop
+Seat 2: Player (B) folded before Flop
+Seat 3: Player3 folded before Flop
+Seat 4: Player4 (small blind) folded on the Flop
+Seat 5: Player5 (big blind) collected ($77)
+
+PokerStars Hand #920000000104:  Hold'em No Limit ($5/$10 USD) - 2015/05/12 13:04:00 ET
+Table 'Test Table' 9-max Seat #4 is the button
+Seat 1: Seat:One ($600 in chips)
+Seat 2: Player (B) ($630 in chips)
+Seat 3: Player3 ($660 in chips)
+Seat 4: Player4 ($690 in chips)
+Seat 5: Player5 ($720 in chips)
+Seat 6: Player6 ($750 in chips)
+Player5: posts small blind $5
+Player6: posts big blind $10
+*** HOLE CARDS ***
+SeatOne: folds
+Player (B): folds
+Player3: folds
+Player4: folds
+Player5: raises $37.5 to $47.5
+Player6: calls $37.5
+*** FLOP *** [9c 8d 4d]
+Player5: bets $15
+Player6: folds
+Player5 collected $92 from pot
+*** SUMMARY ***
+Total pot $95 | Rake $3
+Seat 1: SeatOne folded before Flop
+Seat 2: Player (B) folded before Flop
+Seat 3: Player3 folded before Flop
+Seat 4: Player4 folded before Flop
+Seat 5: Player5 (small blind) collected ($92)
+Seat 6: Player6 (big blind) folded on the Flop
+
+PokerStars Game #920000000105:  Hold'em No Limit ($5/$10 USD) - 2015/05/12 13:05:00 ET
+Table 'Test Table' 9-max Seat #5 is the button
+Seat 1: Seat:One ($600 in chips)
+Seat 2: Player (B) ($630 in chips)
+Seat 3: Player3 ($660 in chips)
+Seat 4: Player4 ($690 in chips)
+Seat 5: Player5 ($720 in chips)
+Seat 6: Player6 ($750 in chips)
+Seat 7: Player7 ($780 in chips)
+Seat 8: Idle ($100 in chips) is sitting out
+Player6: posts small blind $5
+Player7: posts big blind $10
+*** HOLE CARDS ***
+SeatOne: folds
+Player (B): folds
+Player3: folds
+Player4: folds
+Player5: folds
+Player6: raises $40 to $50
+Player7: calls $40
+*** FLOP *** [Qd 9h 3c]
+Player6: checks
+Player7: bets $12
+Player6: folds
+Uncalled bet ($12) returned to Player7
+Player7 collected $97 from pot
+*** SUMMARY ***
+Total pot $100 | Rake $3
+Seat 1: SeatOne folded before Flop
+Seat 2: Player (B) folded before Flop
+Seat 3: Player3 folded before Flop
+Seat 4: Player4 folded before Flop
+Seat 5: Player5 folded before Flop
+Seat 6: Player6 (small blind) folded on the Flop
+Seat 7: Player7 (big blind) collected ($97)
+Seat 8: Idle is sitting out
+
+PokerStars Hand #920000000106:  Hold'em No Limit ($5/$10 USD) - 2015/05/12 13:06:00 ET
+Table 'Test Table' 9-max Seat #3 is the button
+Seat 1: Seat:One ($600 in chips)
+Seat 2: Player (B) ($630 in chips)
+Seat 3: Player3 ($660 in chips)
+Seat 4: Player4 ($690 in chips)
+Seat 5: Player5 ($720 in chips)
+Player4: posts small blind $5
+Player5: posts big blind $10
+*** HOLE CARDS ***
+SeatOne: folds
+Player (B): folds
+Player3: folds
+Player4: raises $50 to $60
+Player5: calls $50
+*** FLOP *** [2s 9c Jd]
+Player4: bets $15
+Player5: folds
+Player4 collected $117 from pot
+*** SUMMARY ***
+Total pot $120 | Rake $3
+Seat 1: SeatOne folded before Flop
+Seat 2: Player (B) folded before Flop
+Seat 3: Player3 folded before Flop
+Seat 4: Player4 (small blind) collected ($117)
+Seat 5: Player5 (big blind) folded on the Flop
+
+PokerStars Game #920000000107:  Hold'em No Limit ($5/$10 USD) - 2015/05/12 13:07:00 ET
+Table 'Test Table' 9-max Seat #4 is the button
+Seat 1: Seat:One ($600 in chips)
+Seat 2: Player (B) ($630 in chips)
+Seat 3: Player3 ($660 in chips)
+Seat 4: Player4 ($690 in chips)
+Seat 5: Player5 ($720 in chips)
+Seat 6: Player6 ($750 in chips)
+Player5: posts small blind $5
+Player6: posts big blind $10
+*** HOLE CARDS ***
+SeatOne: folds
+Player (B): folds
+Player3: folds
+Player4: folds
+Player5: raises $14 to $24
+Player6: calls $14
+*** FLOP *** [Ah 7c 9d]
+Player5: checks
+Player6: bets $12
+Player5: folds
+Uncalled bet ($12) returned to Player6
+Player6 collected $45.84 from pot
+*** SUMMARY ***
+Total pot $48 | Rake $2.16
+Seat 1: SeatOne folded before Flop
+Seat 2: Player (B) folded before Flop
+Seat 3: Player3 folded before Flop
+Seat 4: Player4 folded before Flop
+Seat 5: Player5 (small blind) folded on the Flop
+Seat 6: Player6 (big blind) collected ($45.84)
+
+PokerStars Hand #920000000108:  Hold'em No Limit ($5/$10 USD) - 2015/05/12 13:08:00 ET
+Table 'Test Table' 9-max Seat #5 is the button
+Seat 1: Seat:One ($600 in chips)
+Seat 2: Player (B) ($630 in chips)
+Seat 3: Player3 ($660 in chips)
+Seat 4: Player4 ($690 in chips)
+Seat 5: Player5 ($720 in chips)
+Seat 6: Player6 ($750 in chips)
+Seat 7: Player7 ($780 in chips)
+Player6: posts small blind $5
+Player7: posts big blind $10
+*** HOLE CARDS ***
+SeatOne: folds
+Player (B): folds
+Player3: folds
+Player4: folds
+Player5: folds
+Player6: raises $32 to $42
+Player7: calls $32
+*** FLOP *** [8s Kd 9c]
+Player6: bets $15
+Player7: folds
+Player6 collected $81 from pot
+*** SUMMARY ***
+Total pot $84 | Rake $3
+Seat 1: SeatOne folded before Flop
+Seat 2: Player (B) folded before Flop
+Seat 3: Player3 folded before Flop
+Seat 4: Player4 folded before Flop
+Seat 5: Player5 folded before Flop
+Seat 6: Player6 (small blind) collected ($81)
+Seat 7: Player7 (big blind) folded on the Flop
+
+PokerStars Game #920000000109:  Hold'em No Limit ($5/$10 USD) - 2015/05/12 13:09:00 ET
+Table 'Test Table' 9-max Seat #3 is the button
+Seat 1: Seat:One ($600 in chips)
+Seat 2: Player (B) ($630 in chips)
+Seat 3: Player3 ($660 in chips)
+Seat 4: Player4 ($690 in chips)
+Seat 5: Player5 ($720 in chips)
+Player4: posts small blind $5
+Player5: posts big blind $10
+*** HOLE CARDS ***
+SeatOne: folds
+Player (B): folds
+Player3: folds
+Player4: raises $65 to $75
+Player5: calls $65
+*** FLOP *** [9c 8d 4d]
+Player4: checks
+Player5: bets $12
+Player4: folds
+Uncalled bet ($12) returned to Player5
+Player5 collected $147 from pot
+*** SUMMARY ***
+Total pot $150 | Rake $3
+Seat 1: SeatOne folded before Flop
+Seat 2: Player (B) folded before Flop
+Seat 3: Player3 folded before Flop
+Seat 4: Player4 (small blind) folded on the Flop
+Seat 5: Player5 (big blind) collected ($147)

@@ -1,0 +1,507 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./shadcn-tailwind.css";
+
+/* Geist Sans for the whole UI (numbers use tabular figures, see body);
+   GeistMono only for raw hand histories and code-like text (font-mono).
+   Font files are vendored from the `geist` package (SIL OFL 1.1, assets/fonts/OFL.txt). */
+@font-face {
+  font-family: 'Geist';
+  src: url('./assets/fonts/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'GeistMono';
+  src: url('./assets/fonts/GeistMono-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@custom-variant dark (&:is(.dark *));
+
+/* ── Mimir Poker design tokens ──────────────────────────────────────────
+   Roles, not raw colours: components use these utilities only
+   (bg-surface-sunken, text-money-pos, text-pos-btn, rounded-control,
+   h-row-dense, text-cell …). Values live in :root below.
+   Documented in src/DESIGN-TOKENS.md. */
+@theme inline {
+  /* Fonts */
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'GeistMono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Type scale (size / line height). xs, sm, lg, xl keep Tailwind's defaults. */
+  --text-2xs: 10px;
+  --text-2xs--line-height: 14px;
+  --text-label: 11px;
+  --text-label--line-height: 16px;
+  --text-cell: 13px;
+  --text-cell--line-height: 18px;
+
+  /* Radii */
+  --radius-cell: 2px;
+  --radius-control: 4px;
+  --radius-card: 8px;
+  --radius-pill: 9999px;
+
+  /* Density: dense sizes (compact only). Values live in :root (--row-*, --control-*,
+     --gutter …) so JS can read them (DataGrid row heights) and a layout may override them.
+     Row heights (h-row-dense …), control heights (h-control …), spacing (p-gutter, gap-block,
+     px-cell-x), hand card tiles (h-card-tile w-card-tile text-card-tile). */
+  --spacing-row-dense: var(--row-dense);
+  --spacing-row-report: var(--row-report);
+  --spacing-row-hand: var(--row-hand);
+  --spacing-row: var(--row-list);
+  --spacing-row-tree: var(--row-tree);
+  --spacing-row-header: var(--row-header);
+  --spacing-row-menu: var(--row-menu);
+  --spacing-control: var(--control-h);
+  --spacing-control-sm: var(--control-h-sm);
+  --spacing-control-xs: var(--control-h-xs);
+  --spacing-control-lg: var(--control-h-lg);
+  --spacing-button: var(--control-h);
+  --spacing-tab: var(--tab-h);
+  --spacing-gutter: var(--gutter);
+  --spacing-block: var(--block-gap);
+  --spacing-cell-x: var(--cell-x);
+  --spacing-card-tile-h: var(--card-tile-h);
+  --spacing-card-tile-w: var(--card-tile-w);
+  --text-card-tile: var(--card-tile-w);
+  --text-card-tile--line-height: 1;
+
+  /* Surfaces and text levels */
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-raised: var(--surface-raised);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-border-subtle: var(--border-subtle);
+
+  /* Interaction overlays (layer over any surface) */
+  --color-overlay-hover: var(--overlay-hover);
+  --color-overlay-selected: var(--overlay-selected);
+  --color-overlay-focus: var(--overlay-focus);
+  --color-selection: var(--selection);
+  --color-highlight: var(--highlight);
+
+  /* Money and sample size */
+  --color-money-pos: var(--money-pos);
+  --color-money-neg: var(--money-neg);
+  --color-money-zero: var(--money-zero);
+  --color-sample: var(--sample);
+
+  /* Positions, streets, actions */
+  --color-pos-ep: var(--pos-ep);
+  --color-pos-mp: var(--pos-mp);
+  --color-pos-co: var(--pos-co);
+  --color-pos-btn: var(--pos-btn);
+  --color-pos-sb: var(--pos-sb);
+  --color-pos-bb: var(--pos-bb);
+  --color-pos-early: var(--pos-early);
+  --color-pos-std: var(--pos-std);
+  --color-street-flop: var(--street-flop);
+  --color-street-turn: var(--street-turn);
+  --color-street-river: var(--street-river);
+  --color-act-fold: var(--act-fold);
+  --color-act-check: var(--act-check);
+  --color-act-call: var(--act-call);
+  --color-act-bet: var(--act-bet);
+  --color-act-raise: var(--act-raise);
+  --color-act-allin: var(--act-allin);
+
+  /* Card suits (tile backgrounds; text on them is white) */
+  --color-suit-s: var(--suit-s);
+  --color-suit-h: var(--suit-h);
+  --color-suit-d: var(--suit-d);
+  --color-suit-c: var(--suit-c);
+
+  /* Replayer table */
+  --color-felt: var(--felt);
+  --color-felt-rim: var(--felt-rim);
+  --color-card-back: var(--card-back);
+
+  /* Chart series */
+  --color-chart-main: var(--chart-main);
+  --color-chart-ev: var(--chart-ev);
+  --color-chart-sd: var(--chart-sd);
+  --color-chart-nsd: var(--chart-nsd);
+  --color-chart-rb: var(--chart-rb);
+  --color-chart-rake: var(--chart-rake);
+  --color-chart-norm: var(--chart-norm);
+  --color-chart-reg: var(--chart-reg);
+  --color-chart-fish: var(--chart-fish);
+  --color-chart-untyped: var(--chart-untyped);
+  --color-chart-axis: var(--chart-axis);
+  --color-chart-grid: var(--chart-grid);
+
+  /* Tags, player and workspace markers: one palette */
+  --color-tag-1: var(--tag-1);
+  --color-tag-2: var(--tag-2);
+  --color-tag-3: var(--tag-3);
+  --color-tag-4: var(--tag-4);
+  --color-tag-5: var(--tag-5);
+  --color-tag-6: var(--tag-6);
+  --color-tag-7: var(--tag-7);
+  --color-tag-8: var(--tag-8);
+  --color-tag-9: var(--tag-9);
+
+  /* Hand-value categories (stat popup strength bars; key = backend
+     hand_value.py key with "_" -> "-"; components go through hvColor()) */
+  --color-hv-full-house-plus: var(--hv-full-house-plus);
+  --color-hv-flush: var(--hv-flush);
+  --color-hv-straight: var(--hv-straight);
+  --color-hv-three-kind: var(--hv-three-kind);
+  --color-hv-two-pair: var(--hv-two-pair);
+  --color-hv-overpair: var(--hv-overpair);
+  --color-hv-top-pair: var(--hv-top-pair);
+  --color-hv-middle-pair: var(--hv-middle-pair);
+  --color-hv-lower-pair: var(--hv-lower-pair);
+  --color-hv-combo-draw: var(--hv-combo-draw);
+  --color-hv-flush-draw: var(--hv-flush-draw);
+  --color-hv-open-draw: var(--hv-open-draw);
+  --color-hv-inside-draw: var(--hv-inside-draw);
+  --color-hv-nut-flush-blocker: var(--hv-nut-flush-blocker);
+  --color-hv-busted-draw: var(--hv-busted-draw);
+  --color-hv-unpaired-ace: var(--hv-unpaired-ace);
+  --color-hv-high-card: var(--hv-high-card);
+  --color-hv-board-plays: var(--hv-board-plays);
+  --color-hv-other: var(--hv-other);
+
+  /* Legacy names, kept as aliases until call sites move to the roles above */
+  --color-surface: var(--card);
+  --color-surface-hover: var(--muted);
+  --color-text: var(--foreground);
+  --color-text-muted: var(--muted-foreground);
+  --color-green: var(--money-pos);
+  --color-red: var(--money-neg);
+  --color-yellow: var(--act-bet);
+  --color-blue: var(--act-call);
+}
+
+/* ── shadcn/ui theme inline block ── */
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/* ── CSS variables: dark-only app (html has class="dark") ── */
+/* ── Night base + Mimir blue accent (sampled from the Mimir Poker logo:
+      navy outline #011321, blue stroke #027afd, eye #29c5fb, wordmark #fdfcf5) ── */
+:root {
+  --radius: 0.5rem;
+
+  /* Night neutrals: the logo's navy outline lifted into steps (hue 250).
+     Primary is the logo blue lifted to L 0.655 so text-primary reads at 5.4:1 on card
+     (the raw #027afd is 4.3:1); text on bg-primary is navy (5.8:1). */
+  --background: oklch(0.15 0.022 250);
+  --foreground: oklch(0.985 0.008 100);
+  --card: oklch(0.216 0.03 250);
+  --card-foreground: oklch(0.985 0.008 100);
+  --popover: oklch(0.216 0.03 250);
+  --popover-foreground: oklch(0.985 0.008 100);
+  --primary: oklch(0.655 0.19 257);
+  --primary-foreground: oklch(0.18 0.04 245);
+  --secondary: oklch(0.268 0.032 250);
+  --secondary-foreground: oklch(0.985 0.008 100);
+  --muted: oklch(0.268 0.032 250);
+  --muted-foreground: oklch(0.73 0.028 252);
+  --accent: oklch(0.268 0.032 250);
+  --accent-foreground: oklch(0.985 0.008 100);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.655 0.19 257);
+
+  /* Highlight: the glowing eye (live badges, links, the mark's glow); 9.3:1 on card */
+  --highlight: oklch(0.79 0.135 228);
+
+  /* Chart: blue/cyan scale (eye -> logo blue -> deep) */
+  --chart-1: oklch(0.88 0.09 215);
+  --chart-2: oklch(0.79 0.135 228);
+  --chart-3: oklch(0.69 0.17 245);
+  --chart-4: oklch(0.60 0.19 257);
+  --chart-5: oklch(0.50 0.17 262);
+
+  --sidebar: oklch(0.216 0.03 250);
+  --sidebar-foreground: oklch(0.985 0.008 100);
+  --sidebar-primary: oklch(0.655 0.19 257);
+  --sidebar-primary-foreground: oklch(0.18 0.04 245);
+  --sidebar-accent: oklch(0.268 0.032 250);
+  --sidebar-accent-foreground: oklch(0.985 0.008 100);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.655 0.19 257);
+
+  /* Surfaces and text levels (contrast on card: muted 7.3, subtle 5.2; subtle on raised 4.8) */
+  --surface-sunken: oklch(0.185 0.026 250);
+  --surface-raised: oklch(0.245 0.032 250);
+  --subtle-foreground: oklch(0.64 0.032 255);
+  --border-subtle: oklch(1 0 0 / 6%);
+
+  --overlay-hover: oklch(1 0 0 / 6%);
+  --overlay-selected: oklch(1 0 0 / 12%);
+  --overlay-focus: oklch(1 0 0 / 18%);
+  --selection: oklch(0.655 0.19 257 / 20%);
+
+  /* Money keeps green / red, far from the brand blue (on card: + 8.7, - 6.0) */
+  --money-pos: oklch(0.76 0.17 150);
+  --money-neg: oklch(0.70 0.18 25);
+  --money-zero: var(--muted-foreground);
+  --sample: var(--subtle-foreground);
+
+  /* Positions: a warm-to-cool ramp; BB is lavender so no position reads as the brand blue */
+  --pos-ep: oklch(0.74 0.13 25);
+  --pos-mp: oklch(0.78 0.13 60);
+  --pos-co: oklch(0.84 0.12 95);
+  --pos-btn: oklch(0.78 0.15 145);
+  --pos-sb: oklch(0.80 0.09 200);
+  --pos-bb: oklch(0.74 0.12 290);
+  /* Finer display positions of action tokens: UTG1-UTG4 (marked with dots) and straddles */
+  --pos-early: oklch(0.70 0.14 5);
+  --pos-std: oklch(0.80 0.12 330);
+  --street-flop: oklch(0.76 0.12 165);
+  --street-turn: oklch(0.80 0.12 80);
+  --street-river: oklch(0.74 0.12 295);
+  --act-fold: var(--subtle-foreground);
+  --act-check: var(--muted-foreground);
+  --act-call: oklch(0.80 0.09 215);
+  --act-bet: oklch(0.84 0.14 90);
+  --act-raise: oklch(0.74 0.16 45);
+  --act-allin: oklch(0.68 0.20 25);
+
+  /* Four-colour deck; diamonds are a deeper indigo-blue than primary (white rank text >= 5.6:1) */
+  --suit-s: oklch(0.42 0.015 250);
+  --suit-h: oklch(0.52 0.19 25);
+  --suit-d: oklch(0.48 0.15 268);
+  --suit-c: oklch(0.50 0.13 150);
+
+  /* Replayer table: deep green felt, navy rim, blue card backs */
+  --felt: oklch(0.255 0.03 168);
+  --felt-deep: oklch(0.195 0.022 168);
+  --felt-rim: oklch(0.30 0.025 250);
+  --card-back: oklch(0.36 0.08 258);
+  --card-back-line: oklch(0.46 0.11 258);
+
+  /* Chart lines: main = primary blue, EV = amber. Showdown / non-showdown are a split of the
+     result, not a verdict: quiet teal and lilac, never the money green and red (a red line would
+     read as "lost") */
+  --chart-main: var(--primary);
+  --chart-ev: oklch(0.80 0.14 75);
+  --chart-sd: oklch(0.78 0.07 185);
+  --chart-nsd: oklch(0.74 0.08 310);
+  --chart-rb: oklch(0.78 0.11 205);
+  --chart-rake: oklch(0.72 0.13 300);
+  --chart-norm: oklch(0.80 0.03 250);
+  /* Player types in the Field's composition (regs, fish, no type): three neutrals told apart by
+     lightness and a slight warm / cool cast. Never the brand blue, the highlight or a tag colour
+     (tags are the user's own markers), and no hue that reads as good or bad */
+  --chart-reg: oklch(0.86 0.02 240);
+  --chart-fish: oklch(0.70 0.045 70);
+  --chart-untyped: oklch(0.54 0.015 270);
+  --chart-axis: var(--muted-foreground);
+  --chart-grid: var(--border-subtle);
+
+  --tag-1: oklch(0.62 0.025 250);
+  --tag-2: oklch(0.72 0.12 240);
+  --tag-3: oklch(0.72 0.17 150);
+  --tag-4: oklch(0.65 0.18 300);
+  --tag-5: oklch(0.72 0.17 50);
+  --tag-6: oklch(0.68 0.19 350);
+  --tag-7: oklch(0.65 0.20 25);
+  --tag-8: oklch(0.82 0.15 90);
+  --tag-9: oklch(0.76 0.11 200);
+
+  /* Hand strength in reporting order. Made hands use reds and greens,
+     lower pairs violet, live draws gold, high cards blue-grey. */
+  --hv-full-house-plus: oklch(0.76 0.15 345);
+  --hv-flush: oklch(0.655 0.17 355);
+  --hv-straight: oklch(0.73 0.155 15);
+  --hv-three-kind: oklch(0.60 0.19 23);
+  --hv-two-pair: oklch(0.71 0.15 40);
+  --hv-overpair: oklch(0.65 0.14 145);
+  --hv-top-pair: oklch(0.75 0.11 175);
+  --hv-middle-pair: oklch(0.74 0.12 310);
+  --hv-lower-pair: oklch(0.625 0.14 305);
+  --hv-combo-draw: oklch(0.67 0.14 62);
+  --hv-flush-draw: oklch(0.76 0.13 80);
+  --hv-open-draw: oklch(0.85 0.12 93);
+  --hv-inside-draw: oklch(0.925 0.09 115);
+  --hv-nut-flush-blocker: oklch(0.78 0.085 210);
+  --hv-busted-draw: oklch(0.69 0.07 78);
+  --hv-unpaired-ace: oklch(0.715 0.022 250);
+  --hv-high-card: oklch(0.585 0.018 250);
+  --hv-board-plays: oklch(0.815 0 0);
+  --hv-other: oklch(0.70 0 0);
+
+  /* Home: card tiers, badge metals and the player card's foil */
+  --tier-bronze: oklch(0.72 0.1 58);
+  --tier-silver: oklch(0.84 0.02 250);
+  --tier-gold: oklch(0.84 0.13 88);
+  /* Platinum is teal, not a lighter silver: each metal has its own hue on the shelf */
+  --tier-platinum: oklch(0.8 0.11 172);
+  /* Diamond: a blue-violet stone with a prism sweep, the brightest on the shelf */
+  --tier-diamond: oklch(0.78 0.13 262);
+  --tier-diamond-prism: linear-gradient(135deg,
+    oklch(0.94 0.05 220) 0%, oklch(0.78 0.14 255) 30%, oklch(0.76 0.16 305) 55%,
+    oklch(0.86 0.1 215) 80%, oklch(0.95 0.04 250) 100%);
+  --tier-mimir: var(--highlight);
+  --foil: repeating-linear-gradient(115deg,
+    oklch(0.72 0.17 20) 0%, oklch(0.8 0.15 90) 9%, oklch(0.8 0.16 150) 18%,
+    oklch(0.78 0.14 220) 27%, oklch(0.72 0.17 300) 36%, oklch(0.72 0.17 20) 45%);
+
+  /* Layers and motion (use as z-(--z-modal), duration-(--motion-fast)) */
+  --z-sticky: 10;
+  --z-dropdown: 50;
+  --z-modal: 100;
+  --z-popover: 110;
+  --z-toast: 200;
+  --motion-fast: 150ms;
+
+  /* Density (owner's request 2026-11-01: dense, compact only): controls 28, report rows 32,
+     hand rows 32 with 16x22 card tiles. DataGrid reads --row-* in JS for its
+     virtualiser, so a row height lives here once. */
+  /* The window's height in CSS px at the interface scale (lib/ui-scale.ts): CSS zoom on the
+     root multiplies viewport units too, so every height read from the viewport uses this. */
+  --ui-scale: 1;
+  --app-h: calc(100dvh / var(--ui-scale));
+  --row-dense: 26px;      /* dense grids (General, player dialog, compact DataGrid) */
+  --row-report: 32px;     /* split reports, default DataGrid */
+  --row-hand: 32px;       /* hand lists (card tiles + 5px above and below) */
+  --row-list: 30px;       /* lists */
+  --row-tree: 32px;       /* tree rows */
+  --row-header: 28px;     /* grid header row */
+  --row-menu: 28px;       /* menu, select and context-menu items */
+  --control-h: 28px;      /* buttons, inputs, selects, chips */
+  --control-h-sm: 24px;
+  --control-h-xs: 20px;
+  --control-h-lg: 32px;
+  --tab-h: 28px;          /* tab strips (both variants) */
+  --gutter: 16px;         /* page and dialog padding */
+  --block-gap: 12px;      /* between stacked blocks */
+  --cell-x: 12px;         /* cell / card side padding */
+  --card-tile-h: 22px;    /* hand card tile height */
+  --card-tile-w: 16px;    /* = its rank font size */
+
+  /* App shell: caption row (menu) and status bar heights; full-height screens subtract both */
+  --shell-header-h: 2.25rem;
+  --shell-status-h: 1.75rem;
+}
+
+@layer base {
+  /* Native scrollbars, date inputs and form controls follow the dark theme */
+  :root {
+    color-scheme: dark;
+  }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  /* Every number lines up in columns */
+  font-variant-numeric: tabular-nums;
+}
+
+/* Replayer felt: radial gradient over the felt tokens, navy rim, soft offset drop shadow */
+.replayer-felt {
+  background: radial-gradient(ellipse at 50% 40%, var(--felt), var(--felt-deep) 78%);
+  border: 6px solid var(--felt-rim);
+  box-shadow: inset 0 2px 28px oklch(0 0 0 / 35%), 0 10px 28px oklch(0 0 0 / 45%);
+}
+
+/* Face-down hole card */
+.card-back {
+  background: repeating-linear-gradient(45deg, var(--card-back) 0 4px, var(--card-back-line) 4px 5px);
+  border: 1px solid oklch(1 0 0 / 14%);
+}
+
+/* Brand mark (MimirMark): the eye glow breathes while the app works. Opacity only, one cycle 1.4s. */
+.mimir-eye-glow {
+  opacity: 0.55;
+}
+[data-busy] .mimir-eye-glow {
+  animation: mimir-eye-pulse 1.4s ease-in-out infinite;
+}
+@keyframes mimir-eye-pulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-busy] .mimir-eye-glow {
+    animation: none;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Interface scale (lib/ui-scale.ts): CSS zoom on the root also multiplies the position a popper
+   computes from screen coordinates. The popper wrapper undoes the zoom so it lands where it was
+   measured, and its content takes the zoom back. */
+[data-radix-popper-content-wrapper] {
+  zoom: calc(1 / var(--ui-scale, 1));
+}
+[data-radix-popper-content-wrapper] > * {
+  zoom: var(--ui-scale, 1);
+}
+
+/* A horizontal scroller whose bar stays visible (macOS hides overlay scrollbars until a scroll):
+   wide tables whose last columns may run past the panel's edge show that there is more. */
+@utility scrollbar-visible {
+  /* Only the -webkit- rules: Chromium (the app) draws a classic, always-visible bar for them, and
+     the standard scrollbar-width / scrollbar-color would switch them off */
+  &::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 4px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}

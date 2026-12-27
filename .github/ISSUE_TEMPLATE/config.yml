@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/tonysafonov/mimir-poker/security/advisories/new
+    about: Report security problems privately, never in a public issue.
+  - name: Contributing guide
+    url: https://github.com/tonysafonov/mimir-poker/blob/HEAD/CONTRIBUTING.md
+    about: How to run the alpha, submit changes and reproduce problems with fictional data.
+  - name: Telegram chat
+    url: https://t.me/+Qa8bvxyCk2VkMWY6
+    about: Questions and talk with other players and the developer (mostly in Russian for now).
+  - name: Telegram channel
+    url: https://t.me/mimirpoker
+    about: Releases and how the numbers are counted.

@@ -1,0 +1,21 @@
+Game started at: 2022/4/5 14:4:0
+Game ID: 940000000004 0.10/0.25 Test Table (Omaha)
+Seat 1 is the button
+Seat 1: Player1 (5).
+Seat 2: Player2 (5).
+Player Player1 has small blind (0.10)
+Player Player2 has big blind (0.25)
+Player Player1 raises (0.65)
+Player Player2 calls (0.50)
+*** FLOP ***: [4d Jd As]
+Player Player2 bets (1.50)
+Player Player1 raises (3)
+Player Player2 allin (2.75)
+Player Player1 allin (1.25)
+*** TURN ***: [4d Jd As] [8c]
+*** RIVER ***: [4d Jd As 8c] [5h]
+------ Summary ------
+Pot: 10.00. Rake 0.50
+Player Player1 shows: Three Fours [4h 4s Ah Qh]. Bets: 5. Collects: 0. Loses: 5.
+*Player Player2 shows: Three Jacks [Jc Js Kh 7c]. Bets: 5. Collects: 9.50. Wins: 4.50.
+Game ended at: 2022/4/5 14:4:45

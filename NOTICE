@@ -1,0 +1,88 @@
+Mimir Poker
+Copyright © 2025-2026 Anton Safonov
+
+Mimir Poker's own code, in source and compiled form, is licensed under the
+GNU Affero General Public License v3.0 only (AGPL-3.0-only). See LICENSE.
+Source code is available at https://github.com/tonysafonov/mimir-poker.
+
+The source tree includes a placeholder logo and derivative artwork. Permission
+to redistribute that artwork remains unverified. See docs/specs/ASSETS.md in
+the source tree for provenance and regeneration instructions.
+
+The list below summarizes the main third-party components. Each has its
+own license. See THIRD-PARTY-LICENSES.txt for the build's individual notices.
+The interface and fonts sections also cover the website and live demo bundles.
+Their project license is in LICENSE.txt and the bundled font license is in OFL.txt.
+
+Hand2Note, PokerTracker, Holdem Manager, GGPoker, PokerStars and other names
+are trademarks of their owners. Mimir Poker is an independent project and is
+not affiliated with or endorsed by any of them.
+
+
+Desktop shell
+-------------
+
+  Electron                          MIT
+    Ships with Chromium (BSD-3-Clause and the licenses of its own
+    components) and Node.js (MIT); Electron puts their notices in
+    LICENSE.electron.txt and LICENSES.chromium.html inside the app.
+
+
+Backend (Python, packaged with PyInstaller)
+-------------------------------------------
+
+  CPython                           PSF-2.0
+    With the libraries it is built with, each under its own license.
+  PyInstaller bootloader            GPL-2.0-or-later with the PyInstaller
+                                    bootloader exception, which allows
+                                    shipping it in a program under any license
+  DuckDB                            MIT
+  Apache Arrow (pyarrow)            Apache-2.0; its NOTICE.txt lists the
+                                    third-party code Arrow includes. On
+                                    Windows it ships the Microsoft Visual
+                                    C++ runtime (redistributable files)
+  FastAPI, Pydantic, pydantic-core, annotated-doc, annotated-types,
+  typing-inspection, AnyIO, h11, eval7, future, pyparsing
+                                    MIT
+  Starlette, Uvicorn, Click, idna   BSD-3-Clause
+  python-multipart, tzdata,
+  opentelemetry-api                 Apache-2.0
+  typing-extensions                 PSF-2.0
+
+
+Interface (JavaScript and CSS, bundled with Vite)
+-------------------------------------------------
+
+  React, React DOM, scheduler, react-is, use-sync-external-store
+                                    MIT
+  React Router                      MIT
+  Radix UI primitives (@radix-ui/*), Floating UI (@floating-ui/*),
+  aria-hidden, react-remove-scroll, react-remove-scroll-bar,
+  react-style-singleton, use-callback-ref, use-sidecar, get-nonce
+                                    MIT
+  shadcn/ui (component code and shadcn/tailwind.css, adapted)
+                                    MIT
+  TanStack Query, Table, Virtual, Store (@tanstack/*)
+                                    MIT
+  Recharts, Redux, Redux Toolkit, React Redux, redux-thunk, Reselect,
+  Immer, es-toolkit, eventemitter3, decimal.js-light, tiny-invariant
+                                    MIT
+  d3-array, d3-color, d3-format, d3-interpolate, d3-path, d3-scale,
+  d3-shape, d3-time, d3-time-format, internmap
+                                    ISC
+  date-fns, @date-fns/tz, React DayPicker, sonner, clsx, tailwind-merge,
+  fflate                            MIT
+  class-variance-authority          Apache-2.0
+  Lucide icons (lucide-react)       ISC, MIT for portions from Feather
+  tslib                             0BSD
+  Tailwind CSS, tw-animate-css      MIT
+
+
+Fonts
+-----
+
+  Geist, Geist Mono                 SIL Open Font License 1.1
+    Copyright (c) 2023 Vercel, in collaboration with basement.studio
+    Copyright 2024 The Geist Project Authors
+    (geist 1.7.0 package license and Geist 1.800 / Geist Mono 1.700 metadata)
+    frontend/src/assets/fonts/OFL.txt

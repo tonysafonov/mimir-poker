@@ -1,0 +1,21 @@
+PokerStars Game #920000000009:  Hold'em No Limit ($0.50/$1 USD) - 2022/04/05 12:00:00 ET
+Table 'Test Table' 6-max Seat #1 is the button
+Seat 1: Player1 ($55 in chips)
+Seat 2: Player2 ($70 in chips)
+Seat 3: Player3 ($60 in chips)
+Player1: posts the ante $0.10
+Player2: posts the ante $0.10
+Player3: posts the ante $0.10
+Player2: posts small blind $0.50
+Player3: posts big blind $1
+*** HOLE CARDS ***
+Player1: folds
+Player2: raises $2 to $3
+Player3: folds
+Uncalled bet ($2) returned to Player2
+Player2 collected $2 from pot
+*** SUMMARY ***
+Total pot $2 | Rake $0
+Seat 1: Player1 (button) folded before Flop
+Seat 2: Player2 (small blind) collected ($2)
+Seat 3: Player3 (big blind) folded before Flop

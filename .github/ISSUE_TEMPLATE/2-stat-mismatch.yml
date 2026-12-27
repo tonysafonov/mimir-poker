@@ -1,0 +1,104 @@
+name: Number differs from Hand2Note
+description: A stat, count or amount is not what Hand2Note shows for the same hands.
+labels: [stat parity]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A difference may reflect counting rules, filters or a bug. Narrow the sample
+        locally and give the counts each program shows for the same decisions.
+
+        **Reports and attachments are public.** Use fictional examples only.
+        Omit real hands, PokerCraft data, databases, exports, raw logs and share links.
+        See [example guidelines](https://github.com/tonysafonov/mimir-poker/blob/HEAD/CONTRIBUTING.md#sending-hand-histories).
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you report
+      options:
+        - label: I searched the open and closed issues labelled "stat parity" and found no report of this.
+          required: true
+        - label: Both programs have the same hands loaded (the hand counts match) and the same filters.
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: Mimir Poker version
+      description: Include the output of `git rev-parse --short HEAD` if available.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: h2n-version
+    attributes:
+      label: Hand2Note version
+      placeholder: "4.1.261"
+    validations:
+      required: true
+  - type: dropdown
+    id: site
+    attributes:
+      label: Poker site
+      multiple: true
+      options:
+        - GGPoker
+        - PokerStars
+        - 888poker
+        - WPN
+        - Winamax
+        - partypoker
+    validations:
+      required: true
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game
+      options:
+        - Cash
+        - Tournaments
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Screen and stat
+      description: Where you see the number in each program.
+      placeholder: "Stats tab › PRE-FLOP › 3Bet, BTN column / Hand2Note General screen, same cell"
+    validations:
+      required: true
+  - type: input
+    id: h2n-value
+    attributes:
+      label: Hand2Note shows
+      description: The value with the sample next to it, and the total hand count.
+      placeholder: "8.4% (12/143), 75,849 hands"
+    validations:
+      required: true
+  - type: input
+    id: our-value
+    attributes:
+      label: Mimir Poker shows
+      placeholder: "8.9% (13/146), 75,849 hands"
+    validations:
+      required: true
+  - type: textarea
+    id: filter
+    attributes:
+      label: Filters
+      description: Player role, date range, stakes, game types and other filters in both programs. Omit identifying details.
+    validations:
+      required: true
+  - type: textarea
+    id: hands
+    attributes:
+      label: Fictional example
+      description: |
+        Describe the decision that each program counts or skips. Use the bundled sample
+        or a fictional example. Leave blank if you need real data to reproduce it.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: My report and attachments omit real hands, player names (including mine), identifying IDs, personal details, paths and secrets.
+          required: true

@@ -1,0 +1,16 @@
+PokerStars Hand #920000000005:  Hold'em No Limit ($0.50/$1 USD) - 2022/04/05 12:00:00 ET
+Table 'Test Table' 2-max Seat #1 is the button
+Seat 1: Player1 ($60 in chips)
+Seat 2: Player2 ($53 in chips)
+Player1: posts small blind $0.50
+Player2: posts big blind $1
+*** HOLE CARDS ***
+Player1: calls $0.50
+Player2: raises $4 to $5
+Player1: folds
+Uncalled bet ($4) returned to Player2
+Player2 collected $2 from pot
+*** SUMMARY ***
+Total pot $2 | Rake $0
+Seat 1: Player1 (button) (small blind) folded before Flop
+Seat 2: Player2 (big blind) collected ($2)

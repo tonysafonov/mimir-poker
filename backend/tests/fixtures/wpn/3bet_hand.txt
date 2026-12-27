@@ -1,0 +1,19 @@
+Game started at: 2022/4/5 14:5:0
+Game ID: 940000000005 0.10/0.25 Test Table (Omaha)
+Seat 1 is the button
+Seat 1: Player1 (18).
+Seat 2: Player2 (14).
+Seat 3: Player3 (23).
+Player Player2 has small blind (0.10)
+Player Player3 has big blind (0.25)
+Player Player1 raises (0.75)
+Player Player2 folds
+Player Player3 raises (2.10)
+Player Player1 folds
+Uncalled bet (1.60) returned to Player3
+------ Summary ------
+Pot: 1.60. Rake 0
+Player Player1 does not show cards. Bets: 0.75. Collects: 0. Loses: 0.75.
+Player Player2 does not show cards. Bets: 0.10. Collects: 0. Loses: 0.10.
+*Player Player3 does not show cards. Bets: 0.75. Collects: 1.60. Wins: 0.85.
+Game ended at: 2022/4/5 14:5:45

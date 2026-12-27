@@ -1,0 +1,29 @@
+# Only repository history keeps the development notebooks and investigation tools.
+# Build a source snapshot with git archive from the reviewed commit.
+/.claude export-ignore
+/CLAUDE.md export-ignore
+/PRODUCT.md export-ignore
+/DESIGN.md export-ignore
+/BRAND.md export-ignore
+/docs/archive export-ignore
+/docs/vision export-ignore
+/docs/stat-cells export-ignore
+/docs/stats-rebuild export-ignore
+/docs/specs/BUGS-FROM-FORK.md export-ignore
+/docs/specs/QUERY-ENGINE-PRD.md export-ignore
+/docs/specs/REDO-RIT-CASHOUT.md export-ignore
+/performance export-ignore
+/backend/bench/equality export-ignore
+/backend/bench/small_import.py export-ignore
+/frontend/scripts/export-parity-general.mjs export-ignore
+
+# Defense in depth for local-only paths, even if accidentally force-added.
+private export-ignore
+/data export-ignore
+*.duckdb export-ignore
+*.duckdb.* export-ignore
+.env export-ignore
+.env.* export-ignore
+.env.example -export-ignore
+*.local.md export-ignore
+/frontend/landing/content/parity-general.json export-ignore

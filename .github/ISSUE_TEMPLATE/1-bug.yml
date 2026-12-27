@@ -1,0 +1,129 @@
+name: Bug report
+description: Something crashes, fails to import or shows the wrong thing.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. One problem per report, please.
+        A number that differs from Hand2Note's has its own form.
+
+        **Reports and attachments are public.** Use fictional examples only.
+        Omit real hands, PokerCraft data, databases, exports, raw logs and share links.
+        See [example guidelines](https://github.com/tonysafonov/mimir-poker/blob/HEAD/CONTRIBUTING.md#sending-hand-histories).
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you report
+      options:
+        - label: I searched the open and closed issues and found no report of this.
+          required: true
+        - label: I included the version or source commit I tested.
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: Mimir Poker version
+      description: Include the output of `git rev-parse --short HEAD` if available.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: last-working
+    attributes:
+      label: Last version that worked
+      description: If it used to work. Leave empty if you don't know.
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Windows
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: OS version
+      placeholder: "macOS 15.1 / Windows 11 24H2 / Ubuntu 24.04"
+    validations:
+      required: true
+  - type: dropdown
+    id: site
+    attributes:
+      label: Room and import source
+      description: Pick all that apply. Leave empty if unrelated.
+      multiple: true
+      options:
+        - GGPoker
+        - PokerStars
+        - 888poker
+        - WPN
+        - Winamax
+        - partypoker
+        - Hand2Note 4 database import
+        - PokerTracker 4 / Holdem Manager 3 file import
+        - Other (describe below)
+  - type: input
+    id: import-format
+    attributes:
+      label: Room and format (for import problems)
+      description: |
+        Which room, game variant and file language? Say whether you imported hand histories
+        or tournament summaries and how you got them.
+      placeholder: "PokerStars, KO tournament, French tournament summary from the room"
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game
+      options:
+        - Cash
+        - Tournaments
+        - Both
+        - Not about a game
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What you did, one step per line, from a fresh start if you can.
+      placeholder: |
+        1. Import the summary file into an empty workspace.
+        2. Check the import results.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: |
+        Include any error message with private details removed. For imports, say what failed,
+        was skipped or came out wrong. Give the affected counts or amounts.
+      placeholder: "The import finished with zero tournament summaries."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: For imports, give the correct counts or amounts and where you checked them.
+      placeholder: "One summary. The file contains the results of one tournament."
+    validations:
+      required: true
+  - type: textarea
+    id: hands
+    attributes:
+      label: Fictional example
+      description: |
+        Give steps using the bundled sample or a made-up hand or summary that reproduces
+        the issue. Leave blank if you cannot reproduce it without real data.
+      render: text
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: My report and attachments omit real hands, player names (including mine), identifying IDs, personal details, paths and secrets.
+          required: true

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy notice · Mimir Poker</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="privacy.css">
+  <link rel="alternate" hreflang="ru" href="privacy-ru.html">
+</head>
+<body>
+  <header>
+    <a href="/"><img src="/favicon.svg" width="32" height="32" alt=""> Mimir Poker</a>
+    <a lang="ru" hreflang="ru" href="privacy-ru.html">По-русски</a>
+  </header>
+  <main>
+    <h1>Privacy notice</h1>
+    <p>Mimir Poker imports and analyses hands on your computer. You can do both without an account.
+      Read on to see what leaves your device when you visit the site, share a hand, send feedback or check for updates.</p>
+    <nav aria-label="On this page">
+      <a href="#local">Local data</a>
+      <a href="#sharing">Website and links</a>
+      <a href="#feedback">Feedback</a>
+      <a href="#github">GitHub</a>
+      <a href="#requests">Privacy requests</a>
+    </nav>
+
+    <h2 id="local">What stays on your computer</h2>
+    <p>The local DuckDB file <code>poker.duckdb</code> can contain original hand histories, player names,
+      cards, actions, results, statistics, notes and settings. Auto-import monitors folders you choose
+      and records file paths and read progress so it can resume. If you enable archiving, it can move
+      processed files to your archive folder.</p>
+    <ul>
+      <li><strong>Find your files.</strong> Open <strong>Data › This computer</strong> for the actual folder.
+        A source installation defaults to <code>data/</code> in the checkout unless you set <code>OHM_DATA_DIR</code>.
+        The desktop app uses <code>data/</code> in its user profile, usually under
+        <code>~/Library/Application Support/Mimir Poker/</code> on macOS or <code>%APPDATA%\Mimir Poker\</code>
+        on Windows. Older installations may still use <code>Open Holdem Manager</code> or <code>open-holdem-manager</code>.</li>
+      <li><strong>Check your copies.</strong> A database backup includes every workspace. Restoring a backup or
+        upgrading the storage format can leave a previous database alongside the current one as a <code>.bak</code> file.
+        You can remove old format copies in <strong>Data › This computer</strong>. Clearing hands leaves separate copies
+        intact. Check original files, exports, backups and any folders you sync to another service.</li>
+      <li><strong>Check your profile.</strong> The browser or desktop profile caches some results in IndexedDB
+        for faster startup. The app skips snapshots older than 30 days on load. Filters and display preferences
+        can persist in localStorage until you change them or clear local storage. Personal Stats ranges and
+        their switch use <code>ohm.stats.personalRanges.v1</code> across workspaces, outside the database backup.
+        To delete them, open <strong>Stats › Edit reference values</strong>, then <strong>Clear ranges</strong> and <strong>Save</strong>.</li>
+    </ul>
+    <p>Local databases have no scheduled expiry. You control their removal. Stop auto-import before clearing hands
+      to avoid importing them again. Close the app and stop the local server before removing files or a profile.
+      Removing a whole profile can erase all your databases and settings.</p>
+
+    <h2 id="sharing">The website and shared hands</h2>
+    <p>Vercel hosts mimirpoker.com. Requests expose your IP address, requested path, query and browser headers to
+      the host. The site serves its own fonts. The demo uses fictional data and disables feedback.
+    <p><strong>Share hand</strong> puts a link on your clipboard locally. The link contains a compressed hand.
+      Anyone with it can recover stakes, positions, stacks, known cards, bets and results. All names, including yours,
+      are replaced by default. You can include them. Even without names, someone may recognise the hand.
+      Do not share GGPoker hands.</p>
+    <ul>
+      <li><strong>Current links</strong> use <code>/hand#d=…</code>. The browser requests the page without the fragment.
+        The page reads it locally. Browser history and any service you paste the full link into can retain it.
+        The link has no expiry or revocation mechanism.</li>
+      <li><strong>Older links</strong> use <code>/hand?d=…</code>. The encoded hand reaches the server and can appear
+        in logs and previews. Preview bots may receive cards and results. The server allows shared caches to reuse
+        preview HTML for one day and images for seven days. Other services can keep copies longer.
+        To draw an image the server may fetch a font from Google Fonts using a fixed URL without hand data.</li>
+    </ul>
+
+    <h2 id="feedback">What happens when you send feedback</h2>
+    <p>The app keeps unsent drafts in memory. When you press <strong>Send</strong>, the feedback service on
+      Vercel receives your message, optional reply email, source, language and time spent filling in the form.
+      It checks for spam and limits submissions by IP address in memory. The ten-minute counting window
+      does not set a deletion deadline for the address or hosting logs.</p>
+    <p>When configured, a Telegram bot forwards accepted messages, source, language, any email and attached diagnostics to the
+      developer’s Telegram chat for review, troubleshooting and replies. The bot omits your IP address and form
+      duration. Use fictional examples. Leave out names, real hands and file paths.</p>
+    <p><strong>Attach technical info</strong> is unchecked each time you open the form. You can preview the app version, system, processor
+      architecture, language, cash and tournament hand counts, database count, screen and up to ten recent error codes
+      before sending. The app does not attach your hand histories.</p>
+
+    <h2 id="github">GitHub and public contributions</h2>
+    <p>A manual update check in desktop Settings contacts GitHub for the latest release. GitHub sees your IP
+      address and request headers. The app compares versions locally. Opening a prefilled issue can send GitHub
+      the app version, stat name, value and counts in the URL before you post.</p>
+    <p>In a public repository, anyone can read issues, pull requests and comments. When enabled, the
+      Contributor License Agreement (CLA) bot records a contributor’s GitHub account, signing comment and
+      date on the <code>cla-signatures</code> branch to document acceptance. These records can also become
+      public and remain in Git history and forks.</p>
+
+    <h2 id="requests">Retention and privacy requests</h2>
+    <p>The project code sets no automatic deletion deadline for Telegram feedback or CLA records.
+      Vercel, Telegram and GitHub have their own retention practices. Messages in the community chat are visible
+      to other members.</p>
+    <p>To ask the maintainer, Anton Safonov, for access, correction or deletion, use <strong>Feedback</strong> in the app.
+      Give the approximate date and topic or a public issue number. Include an email if you want a reply.
+      Avoid posting personal details in public. Anonymous messages may be difficult to identify.
+      The maintainer cannot erase files on your device, recall shared links or control copies held by others.</p>
+  </main>
+</body>
+</html>

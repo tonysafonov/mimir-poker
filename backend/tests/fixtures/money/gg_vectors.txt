@@ -1,0 +1,1209 @@
+Poker Hand #RC9000000001: Hold'em No Limit ($0.05/$0.1) - 2022/04/05 08:00:00
+Table 'RushAndCash900001' 6-max Seat #4 is the button
+Seat 1: Short ($2 in chips)
+Seat 2: Big1 ($10 in chips)
+Seat 3: Big2 ($10 in chips)
+Seat 4: Hero ($10 in chips)
+Seat 5: SBp ($10 in chips)
+Seat 6: BBp ($10 in chips)
+SBp: posts small blind $0.05
+BBp: posts big blind $0.1
+*** HOLE CARDS ***
+Dealt to Short 
+Dealt to Big1 
+Dealt to Big2 
+Dealt to Hero [7h 2d]
+Dealt to SBp 
+Dealt to BBp 
+Short: raises $1.9 to $2 and is all-in
+Big1: raises $2 to $4
+Big2: calls $4
+Hero: folds
+SBp: folds
+BBp: folds
+*** FLOP *** [2c 7d 9s]
+Big1: bets $2
+Big2: calls $2
+*** TURN *** [2c 7d 9s] [4h]
+Big1: checks
+Big2: checks
+*** RIVER *** [2c 7d 9s 4h] [Kd]
+Big1: bets $3
+Big2: folds
+Uncalled bet ($3) returned to Big1
+Short: shows [Ah Kh] (a pair of Kings)
+Big1: shows [Qs Qd] (a pair of Queens)
+*** SHOWDOWN ***
+Short collected $5.95 from pot
+Big1 collected $7.9 from pot
+*** SUMMARY ***
+Total pot $14.15 | Rake $0.3 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [2c 7d 9s 4h Kd]
+Seat 1: Short showed [Ah Kh] and won ($5.95) with a pair of Kings
+Seat 2: Big1 showed [Qs Qd] and won ($7.9) with a pair of Queens
+Seat 3: Big2 folded on the River
+Seat 4: Hero (button) folded before Flop (didn't bet)
+Seat 5: SBp (small blind) folded before Flop
+Seat 6: BBp (big blind) folded before Flop
+
+Poker Hand #RC9000000002: Hold'em No Limit ($0.05/$0.1) - 2022/04/05 08:01:00
+Table 'RushAndCash900001' 6-max Seat #4 is the button
+Seat 1: Short ($2 in chips)
+Seat 2: Big1 ($10 in chips)
+Seat 3: Big2 ($10 in chips)
+Seat 4: Hero ($10 in chips)
+Seat 5: SBp ($10 in chips)
+Seat 6: BBp ($10 in chips)
+SBp: posts small blind $0.05
+BBp: posts big blind $0.1
+*** HOLE CARDS ***
+Dealt to Short 
+Dealt to Big1 
+Dealt to Big2 
+Dealt to Hero [7h 2d]
+Dealt to SBp 
+Dealt to BBp 
+Short: raises $1.9 to $2 and is all-in
+Big1: raises $2 to $4
+Big2: calls $4
+Hero: folds
+SBp: folds
+BBp: folds
+*** FLOP *** [2c 7d 9s]
+Big1: bets $2
+Big2: calls $2
+*** TURN *** [2c 7d 9s] [4h]
+Big1: checks
+Big2: checks
+*** RIVER *** [2c 7d 9s 4h] [Kd]
+Big1: bets $3
+Big2: calls $3
+Short: shows [Ah Kh] (a pair of Kings)
+Big1: shows [Qs Qd] (a pair of Queens)
+Big2: shows [Jc Tc] (King high)
+*** SHOWDOWN ***
+Short collected $5.95 from pot
+Big1 collected $13.9 from pot
+*** SUMMARY ***
+Total pot $20.15 | Rake $0.3 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [2c 7d 9s 4h Kd]
+Seat 1: Short showed [Ah Kh] and won ($5.95) with a pair of Kings
+Seat 2: Big1 showed [Qs Qd] and won ($13.9) with a pair of Queens
+Seat 3: Big2 showed [Jc Tc] and lost with King high
+Seat 4: Hero (button) folded before Flop (didn't bet)
+Seat 5: SBp (small blind) folded before Flop
+Seat 6: BBp (big blind) folded before Flop
+
+Poker Hand #RC9000000003: Hold'em No Limit ($0.05/$0.1) - 2022/04/05 08:02:00
+Table 'RushAndCash900001' 6-max Seat #4 is the button
+Seat 1: Short ($2 in chips)
+Seat 2: Big1 ($10 in chips)
+Seat 3: Big2 ($10 in chips)
+Seat 4: Hero ($10 in chips)
+Seat 5: SBp ($10 in chips)
+Seat 6: BBp ($10 in chips)
+SBp: posts small blind $0.05
+BBp: posts big blind $0.1
+*** HOLE CARDS ***
+Dealt to Short 
+Dealt to Big1 
+Dealt to Big2 
+Dealt to Hero [7h 2d]
+Dealt to SBp 
+Dealt to BBp 
+Short: raises $1.9 to $2 and is all-in
+Big1: raises $2 to $4
+Big2: calls $4
+Hero: folds
+SBp: folds
+BBp: folds
+*** FLOP *** [2c 7d 9s]
+Big1: bets $6 and is all-in
+Big2: calls $6 and is all-in
+Short: shows [Ah Kh]
+Big1: shows [Qs Qd]
+Big2: shows [Jc Tc]
+*** TURN *** [2c 7d 9s] [4h]
+*** RIVER *** [2c 7d 9s 4h] [Kd]
+*** SHOWDOWN ***
+Short collected $5.95 from pot
+Big1 collected $15.85 from pot
+*** SUMMARY ***
+Total pot $22.15 | Rake $0.35 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [2c 7d 9s 4h Kd]
+Seat 1: Short showed [Ah Kh] and won ($5.95) with a pair of Kings
+Seat 2: Big1 showed [Qs Qd] and won ($15.85) with a pair of Queens
+Seat 3: Big2 showed [Jc Tc] and lost with King high
+Seat 4: Hero (button) folded before Flop (didn't bet)
+Seat 5: SBp (small blind) folded before Flop
+Seat 6: BBp (big blind) folded before Flop
+
+Poker Hand #RC9000000004: Hold'em No Limit ($0.05/$0.1) - 2022/04/05 08:03:00
+Table 'RushAndCash900001' 6-max Seat #1 is the button
+Seat 1: Hero ($10 in chips)
+Seat 2: Vil ($8 in chips)
+Seat 3: BBp ($10 in chips)
+Cash Drop to Pot : total $1 
+Vil: posts small blind $0.05
+BBp: posts big blind $0.1
+*** HOLE CARDS ***
+Dealt to Hero [Ah Kd]
+Dealt to Vil 
+Dealt to BBp 
+Hero: raises $0.15 to $0.25
+Vil: calls $0.2
+BBp: folds
+*** FLOP *** [Ks 8h 3c]
+Vil: checks
+Hero: bets $0.4
+Vil: raises $7.35 to $7.75 and is all-in
+Hero: calls $7.35
+Vil: shows [8d 8c] (three of a kind, Eights)
+Hero: shows [Ah Kd] (a pair of Kings)
+*** TURN *** [Ks 8h 3c] [Kh]
+*** RIVER *** [Ks 8h 3c Kh] [Ac]
+*** SHOWDOWN ***
+Hero collected $16.65 from pot
+*** SUMMARY ***
+Total pot $17.1 | Rake $0.4 | Jackpot $0.05 | Bingo $0 | Fortune $0 | Tax $0
+Board [Ks 8h 3c Kh Ac]
+Seat 1: Hero (button) showed [Ah Kd] and won ($16.65) with a full house, Kings full of Aces
+Seat 2: Vil (small blind) showed [8d 8c] and lost with a full house, Eights full of Kings
+Seat 3: BBp (big blind) folded before Flop
+
+Poker Hand #RC9000000005: Hold'em No Limit ($0.05/$0.1) - 2022/04/05 08:04:00
+Table 'RushAndCash900001' 6-max Seat #1 is the button
+Seat 1: Hero ($10 in chips)
+Seat 2: Vil ($8 in chips)
+Seat 3: BBp ($10 in chips)
+Vil: posts small blind $0.05
+BBp: posts big blind $0.1
+*** HOLE CARDS ***
+Dealt to Hero [Ah Kd]
+Dealt to Vil 
+Dealt to BBp 
+Hero: raises $0.15 to $0.25
+Vil: calls $0.2
+BBp: folds
+*** FLOP *** [Ks 8h 3c]
+Vil: checks
+Hero: bets $0.4
+Vil: raises $7.35 to $7.75 and is all-in
+Hero: calls $7.35
+Hero: shows [Ah Kd] (a pair of Kings)
+*** TURN *** [Ks 8h 3c] [Kh]
+*** RIVER *** [Ks 8h 3c Kh] [2d]
+*** SHOWDOWN ***
+Hero collected $15.65 from pot
+*** SUMMARY ***
+Total pot $16.1 | Rake $0.4 | Jackpot $0.05 | Bingo $0 | Fortune $0 | Tax $0
+Board [Ks 8h 3c Kh 2d]
+Seat 1: Hero (button) showed [Ah Kd] and won ($15.65) with three of a kind, Kings
+Seat 2: Vil (small blind) lost
+Seat 3: BBp (big blind) folded before Flop
+
+Poker Hand #RC9000000006: Hold'em No Limit ($0.05/$0.1) - 2022/04/05 08:05:00
+Table 'RushAndCash900001' 6-max Seat #1 is the button
+Seat 1: Hero ($10 in chips)
+Seat 2: Vil ($10 in chips)
+Seat 3: BBp ($10 in chips)
+Vil: posts small blind $0.05
+BBp: posts big blind $0.1
+*** HOLE CARDS ***
+Dealt to Hero [Ah Kd]
+Dealt to Vil 
+Dealt to BBp 
+Hero: raises $0.15 to $0.25
+Vil: calls $0.2
+BBp: calls $0.15
+*** FLOP *** [Ks 8h 3c]
+Vil: checks
+BBp: checks
+Hero: bets $0.4
+Vil: calls $0.4
+BBp: calls $0.4
+*** TURN *** [Ks 8h 3c] [Qh]
+Vil: checks
+BBp: checks
+Hero: checks
+*** RIVER *** [Ks 8h 3c Qh] [2d]
+Vil: checks
+BBp: checks
+Hero: checks
+Hero: shows [Ah Kd] (a pair of Kings)
+Vil: shows [Ac Kc] (a pair of Kings)
+BBp: shows [Ad Kh] (a pair of Kings)
+*** SHOWDOWN ***
+Hero collected $0.64 from pot
+Vil collected $0.63 from pot
+BBp collected $0.63 from pot
+*** SUMMARY ***
+Total pot $1.95 | Rake $0.05 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [Ks 8h 3c Qh 2d]
+Seat 1: Hero (button) showed [Ah Kd] and won ($0.64) with a pair of Kings
+Seat 2: Vil (small blind) showed [Ac Kc] and won ($0.63) with a pair of Kings
+Seat 3: BBp (big blind) showed [Ad Kh] and won ($0.63) with a pair of Kings
+
+Poker Hand #RC9100000001: Hold'em No Limit ($0.05/$0.1) - 2022/04/05 09:00:00
+Table 'RushAndCash900001' 6-max Seat #1 is the button
+Seat 1: Hero ($10 in chips)
+Seat 2: Vil ($10 in chips)
+Seat 3: BBp ($10 in chips)
+Vil: posts small blind $0.05
+BBp: posts big blind $0.1
+*** HOLE CARDS ***
+Dealt to Hero [Ah Kd]
+Dealt to Vil 
+Dealt to BBp 
+Hero: raises $0.15 to $0.25
+Vil: calls $0.2
+BBp: calls $0.15
+*** FLOP *** [Ks 8h 3c]
+Vil: checks
+BBp: checks
+Hero: bets $0.4
+Vil: calls $0.4
+BBp: calls $0.4
+*** TURN *** [Ks 8h 3c] [Qh]
+Vil: checks
+BBp: checks
+Hero: checks
+*** RIVER *** [Ks 8h 3c Qh] [2d]
+Vil: checks
+BBp: checks
+Hero: checks
+Hero: shows [Ah Kd] (a pair of Kings)
+Vil: shows [Ac Kc] (a pair of Kings)
+BBp: shows [Ad Kh] (a pair of Kings)
+*** SHOWDOWN ***
+Hero collected $0.64 from pot
+Vil collected $0.63 from pot
+BBp collected $0.63 from pot
+*** SUMMARY ***
+Total pot $1.89 | Rake $0.05 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [Ks 8h 3c Qh 2d]
+Seat 1: Hero (button) showed [Ah Kd] and won ($0.64) with a pair of Kings
+Seat 2: Vil (small blind) showed [Ac Kc] and won ($0.63) with a pair of Kings
+Seat 3: BBp (big blind) showed [Ad Kh] and won ($0.63) with a pair of Kings
+
+Poker Hand #RC9100000002: Hold'em No Limit ($0.05/$0.1) - 2022/04/05 09:01:00
+Table 'RushAndCash900001' 6-max Seat #1 is the button
+Seat 1: Hero ($10 in chips)
+Seat 2: Vil ($10 in chips)
+Seat 3: BBp ($10 in chips)
+Vil: posts small blind $0.05
+BBp: posts big blind $0.1
+*** HOLE CARDS ***
+Dealt to Hero [Ah Kd]
+Dealt to Vil 
+Dealt to BBp 
+Hero: raises $0.15 to $0.25
+Vil: folds
+BBp: folds
+*** SHOWDOWN ***
+Hero collected $0.4 from pot
+*** SUMMARY ***
+Total pot $0.4 | Rake $0 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Seat 1: Hero (button) won ($0.4)
+Seat 2: Vil (small blind) folded before Flop
+Seat 3: BBp (big blind) folded before Flop
+
+Poker Hand #RC9100000003: Hold'em No Limit ($0.05/$0.1) - 2022/04/05 09:02:00
+Table 'RushAndCash900001' 6-max Seat #1 is the button
+Seat 1: Hero ($10 in chips)
+Seat 2: Vil ($10 in chips)
+Seat 3: BBp ($10 in chips)
+Vil: posts small blind $0.05
+BBp: posts big blind $0.1
+*** HOLE CARDS ***
+Dealt to Hero [Ah Kd]
+Dealt to Vil 
+Dealt to BBp 
+Hero: raises $0.15 to $0.25
+Vil: folds
+BBp: folds
+Uncalled bet ($0.15) returned to Hero
+*** SHOWDOWN ***
+Hero collected $0.4 from pot
+*** SUMMARY ***
+Total pot $0.25 | Rake $0 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Seat 1: Hero (button) won ($0.4)
+Seat 2: Vil (small blind) folded before Flop
+Seat 3: BBp (big blind) folded before Flop
+
+Poker Hand #RC9100000004: Hold'em No Limit ($0.05/$0.1) - 2022/04/05 09:03:00
+Table 'RushAndCash900001' 6-max Seat #1 is the button
+Seat 1: Btn ($10 in chips)
+Seat 2: SBp ($10 in chips)
+Seat 3: BBp ($10 in chips)
+Seat 4: Late ($10 in chips)
+SBp: posts small blind $0.05
+BBp: posts big blind $0.1
+Late: posts big blind $0.1
+*** HOLE CARDS ***
+Dealt to Btn [7h 2d]
+Dealt to SBp 
+Dealt to BBp 
+Dealt to Late 
+Late: raises $0.2 to $0.3
+Btn: folds
+SBp: folds
+BBp: folds
+Uncalled bet ($0.2) returned to Late
+*** SHOWDOWN ***
+Late collected $0.3 from pot
+*** SUMMARY ***
+Total pot $0.3 | Rake $0 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Seat 1: Btn (button) folded before Flop (didn't bet)
+Seat 2: SBp (small blind) folded before Flop
+Seat 3: BBp (big blind) folded before Flop
+Seat 4: Late won ($0.3)
+
+Poker Hand #RC9100000005: Hold'em No Limit ($0.05/$0.1) - 2022/04/05 09:04:00
+Table 'RushAndCash900001' 6-max Seat #1 is the button
+Seat 1: Btn ($10 in chips)
+Seat 2: SBp ($10 in chips)
+Seat 3: BBp ($10 in chips)
+Seat 4: Late ($10 in chips)
+SBp: posts small blind $0.05
+BBp: posts big blind $0.1
+Late: posts big blind $0.1
+*** HOLE CARDS ***
+Dealt to Btn [7h 2d]
+Dealt to SBp 
+Dealt to BBp 
+Dealt to Late 
+Late: raises $0.2 to $0.3
+Btn: folds
+SBp: folds
+BBp: folds
+Uncalled bet ($0.2) returned to Late
+*** SHOWDOWN ***
+Late collected $0.25 from pot
+*** SUMMARY ***
+Total pot $0.25 | Rake $0 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Seat 1: Btn (button) folded before Flop (didn't bet)
+Seat 2: SBp (small blind) folded before Flop
+Seat 3: BBp (big blind) folded before Flop
+Seat 4: Late won ($0.25)
+
+Poker Hand #RC9100000006: Hold'em No Limit ($0.05/$0.1) - 2022/04/05 09:05:00
+Table 'RushAndCash900001' 6-max Seat #1 is the button
+Seat 1: Btn ($10 in chips)
+Seat 2: SBp ($10 in chips)
+Seat 3: BBp ($10 in chips)
+Seat 4: Late ($10 in chips)
+SBp: posts small blind $0.05
+BBp: posts big blind $0.1
+Late: posts small blind $0.05
+*** HOLE CARDS ***
+Dealt to Btn [7h 2d]
+Dealt to SBp 
+Dealt to BBp 
+Dealt to Late 
+Late: calls $0.1
+Btn: folds
+SBp: folds
+BBp: checks
+*** FLOP *** [Ks 8h 3c]
+BBp: checks
+Late: checks
+*** TURN *** [Ks 8h 3c] [Qh]
+BBp: checks
+Late: checks
+*** RIVER *** [Ks 8h 3c Qh] [2d]
+BBp: checks
+Late: checks
+BBp: shows [Ad Kh] (a pair of Kings)
+Late: shows [9c 9d] (a pair of Nines)
+*** SHOWDOWN ***
+BBp collected $0.29 from pot
+*** SUMMARY ***
+Total pot $0.3 | Rake $0.01 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [Ks 8h 3c Qh 2d]
+Seat 1: Btn (button) folded before Flop (didn't bet)
+Seat 2: SBp (small blind) folded before Flop
+Seat 3: BBp (big blind) showed [Ad Kh] and won ($0.29) with a pair of Kings
+Seat 4: Late showed [9c 9d] and lost with a pair of Nines
+
+Poker Hand #RC9100000007: Hold'em No Limit ($0.05/$0.1) - 2022/04/05 09:06:00
+Table 'RushAndCash900001' 6-max Seat #1 is the button
+Seat 1: Big ($10 in chips)
+Seat 2: Short ($1 in chips)
+Seat 3: BBp ($10 in chips)
+Short: posts small blind $0.05
+BBp: posts big blind $0.1
+*** HOLE CARDS ***
+Dealt to Big [Ah Ad]
+Dealt to Short 
+Dealt to BBp 
+Big: raises $0.15 to $0.25
+Short: raises $0.75 to $1 and is all-in
+BBp: folds
+Big: raises $2.75 to $3
+Uncalled bet ($2) returned to Big
+Big: shows [Ah Ad]
+Short: shows [7c 2d]
+*** FLOP *** [Ks 8h 3c]
+*** TURN *** [Ks 8h 3c] [Qh]
+*** RIVER *** [Ks 8h 3c Qh] [2s]
+*** SHOWDOWN ***
+Big collected $2.05 from pot
+*** SUMMARY ***
+Total pot $2.1 | Rake $0.05 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [Ks 8h 3c Qh 2s]
+Seat 1: Big (button) showed [Ah Ad] and won ($2.05) with a pair of Aces
+Seat 2: Short (small blind) showed [7c 2d] and lost with a pair of Twos
+Seat 3: BBp (big blind) folded before Flop
+
+Poker Hand #RC9200000001: Hold'em No Limit ($0.05/$0.10) - 2022/04/05 10:00:00
+Table 'Practice' 6-max Seat #1 is the button
+Seat 1: Cover ($5 in chips)
+Seat 2: Caller ($5 in chips)
+Cover: posts small blind $0.05
+Caller: posts big blind $0.10
+*** HOLE CARDS ***
+Cover: raises $0.20 to $0.30
+Caller: raises $4.70 to $5 and is all-in
+Cover: calls $4.70 and is all-in
+Cover: shows [Kh Kd]
+Caller: shows [Js Jc]
+*** FLOP *** [2h 5c 8d]
+*** TURN *** [2h 5c 8d] [4s]
+Cover: Chooses to EV Cashout
+*** RIVER *** [2h 5c 8d 4s] [Ts]
+Cover: Pays Cashout Risk ($0)
+*** SHOWDOWN ***
+Cover collected $9.50 from pot
+*** SUMMARY ***
+Total pot $10 | Rake $0.50 | Jackpot $0
+Board [2h 5c 8d 4s Ts]
+Seat 1: Cover showed [Kh Kd] and won ($9.50), Cashout Risk ($0)
+Seat 2: Caller showed [Js Jc] and lost
+
+Poker Hand #RC9200000002: Hold'em No Limit ($0.05/$0.10) - 2022/04/05 10:01:00
+Table 'Practice' 6-max Seat #1 is the button
+Seat 1: Cover ($5 in chips)
+Seat 2: Caller ($5 in chips)
+Cover: posts small blind $0.05
+Caller: posts big blind $0.10
+*** HOLE CARDS ***
+Cover: raises $0.20 to $0.30
+Caller: raises $4.70 to $5 and is all-in
+Cover: calls $4.70 and is all-in
+Cover: shows [Kh Kd]
+Caller: shows [Js Jc]
+*** FLOP *** [2h 5c 8d]
+*** TURN *** [2h 5c 8d] [4s]
+Cover: Chooses to EV Cashout
+*** RIVER *** [2h 5c 8d 4s] [Ts]
+*** SHOWDOWN ***
+Cover collected $9.50 from pot
+*** SUMMARY ***
+Total pot $10 | Rake $0.50 | Jackpot $0
+Board [2h 5c 8d 4s Ts]
+Seat 1: Cover showed [Kh Kd] and won ($9.50)
+Seat 2: Caller showed [Js Jc] and lost
+
+Poker Hand #RC9200000005: Hold'em No Limit ($0.05/$0.10) - 2022/04/05 10:02:00
+Table 'Practice' 6-max Seat #1 is the button
+Seat 1: Cover ($5 in chips)
+Seat 2: Caller ($5 in chips)
+Cover: posts small blind $0.05
+Caller: posts big blind $0.10
+*** HOLE CARDS ***
+Cover: raises $0.20 to $0.30
+Caller: raises $4.70 to $5 and is all-in
+Cover: calls $4.70 and is all-in
+Cover: shows [Kh Kd]
+Caller: shows [Js Jc]
+*** FLOP *** [2h 5c 8d]
+*** TURN *** [2h 5c 8d] [4s]
+Cover: Chooses to EV Cashout
+*** RIVER *** [2h 5c 8d 4s] [Ts]
+Cover: Pays Cashout Risk ($0.70)
+*** SHOWDOWN ***
+Cover collected $9.50 from pot
+*** SUMMARY ***
+Total pot $10 | Rake $0.50 | Jackpot $0
+Board [2h 5c 8d 4s Ts]
+Seat 1: Cover showed [Kh Kd] and won ($9.50), Cashout Risk ($0.70)
+Seat 2: Caller showed [Js Jc] and lost
+
+Poker Hand #HD9200000003: Hold'em No Limit ($0.05/$0.10) - 2022/04/05 10:03:00
+Table 'Practice' 6-max Seat #1 is the button
+Seat 1: Draw ($3 in chips)
+Seat 2: Cover ($2 in chips)
+Draw: posts small blind $0.05
+Cover: posts big blind $0.10
+*** HOLE CARDS ***
+Draw: raises $0.40 to $0.50
+Cover: calls $0.40
+*** FLOP *** [6s 7d Qh]
+Cover: bets $1.50 and is all-in
+Draw: calls $1.50
+Cover: shows [Qd Ac]
+Draw: shows [8s 9s]
+*** TURN *** [6s 7d Qh] [4c]
+Cover: Chooses to EV Cashout
+*** RIVER *** [6s 7d Qh 4c] [Tc]
+Cover: Receives Cashout ($0)
+*** SHOWDOWN ***
+Draw collected $3.80 from pot
+*** SUMMARY ***
+Total pot $4 | Rake $0.20 | Jackpot $0
+Board [6s 7d Qh 4c Tc]
+Seat 1: Draw showed [8s 9s] and won ($3.80)
+Seat 2: Cover showed [Qd Ac] and lost, EV Cashout ($0)
+
+Poker Hand #HD9200000004: Hold'em No Limit ($0.05/$0.10) - 2022/04/05 10:04:00
+Table 'Practice' 6-max Seat #1 is the button
+Seat 1: Draw ($3 in chips)
+Seat 2: Cover ($2 in chips)
+Draw: posts small blind $0.05
+Cover: posts big blind $0.10
+*** HOLE CARDS ***
+Draw: raises $0.40 to $0.50
+Cover: calls $0.40
+*** FLOP *** [6s 7d Qh]
+Cover: bets $1.50 and is all-in
+Draw: calls $1.50
+Cover: shows [Qd Ac]
+*** TURN *** [6s 7d Qh] [4c]
+Cover: Chooses to EV Cashout
+*** RIVER *** [6s 7d Qh 4c] [Tc]
+Cover: Receives Cashout ($2.40)
+*** SHOWDOWN ***
+Draw collected $3.80 from pot
+*** SUMMARY ***
+Total pot $4 | Rake $0.20 | Jackpot $0
+Board [6s 7d Qh 4c Tc]
+Seat 1: Draw won ($3.80)
+Seat 2: Cover showed [Qd Ac] and lost, EV Cashout ($2.40)
+
+Poker Hand #HD9200000006: Hold'em No Limit ($0.05/$0.10) - 2022/04/05 10:05:00
+Table 'Practice' 6-max Seat #1 is the button
+Seat 1: Draw ($3 in chips)
+Seat 2: Cover ($2 in chips)
+Draw: posts small blind $0.05
+Cover: posts big blind $0.10
+*** HOLE CARDS ***
+Draw: raises $0.40 to $0.50
+Cover: calls $0.40
+*** FLOP *** [6s 7d Qh]
+Cover: bets $1.50 and is all-in
+Draw: calls $1.50
+Cover: shows [Qd Ac]
+Draw: shows [8s 9s]
+*** TURN *** [6s 7d Qh] [4c]
+Cover: Chooses to EV Cashout
+*** RIVER *** [6s 7d Qh 4c] [Tc]
+Cover: Receives Cashout ($2.40)
+*** SHOWDOWN ***
+Draw collected $3.80 from pot
+*** SUMMARY ***
+Total pot $4 | Rake $0.20 | Jackpot $0
+Board [6s 7d Qh 4c Tc]
+Seat 1: Draw showed [8s 9s] and won ($3.80)
+Seat 2: Cover showed [Qd Ac] and lost, EV Cashout ($2.40)
+
+Poker Hand #RC9200000007: Hold'em No Limit ($0.05/$0.10) - 2022/04/05 10:06:00
+Table 'Practice' 6-max Seat #1 is the button
+Seat 1: Draw ($3 in chips)
+Seat 2: Cover ($2 in chips)
+Draw: posts small blind $0.05
+Cover: posts big blind $0.10
+Cash Drop to Pot : total $2
+*** HOLE CARDS ***
+Draw: raises $0.40 to $0.50
+Cover: calls $0.40
+*** FLOP *** [6s 7d Qh]
+Cover: bets $1.50 and is all-in
+Draw: calls $1.50
+Cover: shows [Qd Ac]
+Draw: shows [8s 9s]
+*** TURN *** [6s 7d Qh] [4c]
+Cover: Chooses to EV Cashout
+*** RIVER *** [6s 7d Qh 4c] [Tc]
+Cover: Receives Cashout ($1)
+*** SHOWDOWN ***
+Draw collected $5.70 from pot
+*** SUMMARY ***
+Total pot $6 | Rake $0.30 | Jackpot $0
+Board [6s 7d Qh 4c Tc]
+Seat 1: Draw showed [8s 9s] and won ($5.70)
+Seat 2: Cover showed [Qd Ac] and lost, EV Cashout ($3)
+
+Poker Hand #RC9200000010: Hold'em No Limit ($0.05/$0.10) - 2022/04/05 10:07:00
+Table 'Practice' 6-max Seat #1 is the button
+Seat 1: Button ($6 in chips)
+Seat 2: Small ($6 in chips)
+Seat 3: Big ($6 in chips)
+Small: posts small blind $0.05
+Big: posts big blind $0.10
+Cash Drop to Pot : total $1
+*** HOLE CARDS ***
+Button: folds
+Small: folds
+Uncalled bet ($0.05) returned to Big
+*** SHOWDOWN ***
+Big collected $1.05 from pot
+*** SUMMARY ***
+Total pot $1.10 | Rake $0.05 | Jackpot $0
+Seat 1: Button folded before Flop
+Seat 2: Small folded before Flop
+Seat 3: Big collected ($1.05)
+
+Poker Hand #HD9200000011: Hold'em No Limit ($0.05/$0.10) - 2022/04/05 10:08:00
+Table 'Practice' 6-max Seat #1 is the button
+Seat 1: Button ($9 in chips)
+Seat 2: Small ($9 in chips)
+Seat 3: Big ($9 in chips)
+Small: posts small blind $0.05
+Big: posts big blind $0.10
+*** HOLE CARDS ***
+Button: raises $0.20 to $0.30
+Small: folds
+Big: calls $0.20
+*** FLOP *** [8s 9s Ts]
+Big: checks
+Button: checks
+*** TURN *** [8s 9s Ts] [Js]
+Big: checks
+Button: checks
+*** RIVER *** [8s 9s Ts Js] [Qs]
+Big: checks
+Button: checks
+Big: shows [Ah 3d]
+Button: shows [4c 4h]
+*** SHOWDOWN ***
+Big collected $0.32 from pot
+Button collected $0.31 from pot
+*** SUMMARY ***
+Total pot $0.65 | Rake $0.02 | Jackpot $0
+Board [8s 9s Ts Js Qs]
+Seat 1: Button showed [4c 4h] and won ($0.31)
+Seat 2: Small folded before Flop
+Seat 3: Big showed [Ah 3d] and won ($0.32)
+
+Poker Hand #RC9200000012: Hold'em No Limit ($0.05/$0.10) - 2022/04/05 10:09:00
+Table 'Practice' 6-max Seat #1 is the button
+Seat 1: Red ($6 in chips)
+Seat 2: Blue ($6 in chips)
+Red: posts small blind $0.05
+Blue: posts big blind $0.10
+*** HOLE CARDS ***
+Red: raises $5.90 to $6 and is all-in
+Blue: calls $5.90 and is all-in
+Red: shows [Ad As]
+Blue: shows [Ac Qh]
+*** FIRST FLOP *** [Jc 5s 7s]
+*** FIRST TURN *** [Jc 5s 7s] [4d]
+*** FIRST RIVER *** [Jc 5s 7s 4d] [2c]
+*** SECOND FLOP *** [Qs Qd 9c]
+*** SECOND TURN *** [Qs Qd 9c] [Td]
+*** SECOND RIVER *** [Qs Qd 9c Td] [2h]
+*** THIRD FLOP *** [Kc 3h 8c]
+*** THIRD TURN *** [Kc 3h 8c] [6s]
+*** THIRD RIVER *** [Kc 3h 8c 6s] [7d]
+*** SHOWDOWN ***
+Red collected $3.80 from pot
+Blue collected $3.80 from pot
+Red collected $3.80 from pot
+*** SUMMARY ***
+Total pot $12 | Rake $0.60 | Jackpot $0
+First Board [Jc 5s 7s 4d 2c]
+Second Board [Qs Qd 9c Td 2h]
+Third Board [Kc 3h 8c 6s 7d]
+Seat 1: Red showed [Ad As] and won ($3.80) and won ($3.80)
+Seat 2: Blue showed [Ac Qh] and won ($3.80)
+
+Poker Hand #HD9200000013: Hold'em No Limit ($0.05/$0.10) - 2022/04/05 10:10:00
+Table 'Practice' 6-max Seat #1 is the button
+Seat 1: Button ($5 in chips)
+Seat 2: Small ($7 in chips)
+Seat 3: Big ($8 in chips)
+Seat 4: Live ($5 in chips)
+Small: posts small blind $0.05
+Big: posts big blind $0.10
+Live: straddle $0.20
+*** HOLE CARDS ***
+Button: raises $0.30 to $0.50
+Small: folds
+Big: folds
+Live: calls $0.30
+*** FLOP *** [2c 7d 9s]
+Live: bets $4.50 and is all-in
+Button: calls $4.50 and is all-in
+Live: shows [Jc Tc]
+Button: shows [Qs Qd]
+*** FIRST TURN *** [2c 7d 9s] [4s]
+*** FIRST RIVER *** [2c 7d 9s 4s] [Kd]
+*** SECOND TURN *** [2c 7d 9s] [5d]
+*** SECOND RIVER *** [2c 7d 9s 5d] [3c]
+*** SHOWDOWN ***
+Button collected $4.83 from pot
+Button collected $4.82 from pot
+*** SUMMARY ***
+Total pot $10.15 | Rake $0.50 | Jackpot $0
+First Board [2c 7d 9s 4s Kd]
+Second Board [2c 7d 9s 5d 3c]
+Seat 1: Button showed [Qs Qd] and won ($4.83) and won ($4.82)
+Seat 2: Small folded before Flop
+Seat 3: Big folded before Flop
+Seat 4: Live showed [Jc Tc] and lost
+
+Poker Hand #HD9200000014: Hold'em No Limit ($0.05/$0.10) - 2022/04/05 10:11:00
+Table 'Practice' 6-max Seat #1 is the button
+Seat 1: Button ($6 in chips)
+Seat 2: Small ($6 in chips)
+Seat 3: Big ($6 in chips)
+Seat 4: Late ($6 in chips)
+Small: posts small blind $0.05
+Big: posts big blind $0.10
+Late: posts missed blind $0.05
+Late: posts big blind $0.10
+*** HOLE CARDS ***
+Late: checks
+Button: raises $0.20 to $0.30
+Small: folds
+Big: folds
+Late: calls $0.20
+*** FLOP *** [Js Qs 6h]
+Late: checks
+Button: bets $0.50
+Late: folds
+Uncalled bet ($0.50) returned to Button
+*** SHOWDOWN ***
+Button collected $0.75 from pot
+*** SUMMARY ***
+Total pot $0.80 | Rake $0.05 | Jackpot $0
+Board [Js Qs 6h]
+Seat 1: Button collected ($0.75)
+Seat 2: Small folded before Flop
+Seat 3: Big folded before Flop
+Seat 4: Late folded on the Flop
+
+Poker Hand #HD9200000015: Hold'em No Limit ($0.05/$0.10) - 2022/04/05 10:12:00
+Table 'Practice' 6-max Seat #1 is the button
+Seat 1: Button ($6 in chips)
+Seat 2: Small ($6 in chips)
+Seat 3: Big ($6 in chips)
+Seat 4: Late ($6 in chips)
+Small: posts small blind $0.05
+Big: posts big blind $0.10
+Late: posts big blind $0.10
+*** HOLE CARDS ***
+Late: checks
+Button: raises $0.20 to $0.30
+Small: folds
+Big: folds
+Late: calls $0.20
+*** FLOP *** [Js Qs 6h]
+Late: checks
+Button: bets $0.50
+Late: folds
+Uncalled bet ($0.50) returned to Button
+*** SHOWDOWN ***
+Button collected $0.71 from pot
+*** SUMMARY ***
+Total pot $0.75 | Rake $0.04 | Jackpot $0
+Board [Js Qs 6h]
+Seat 1: Button collected ($0.71)
+Seat 2: Small folded before Flop
+Seat 3: Big folded before Flop
+Seat 4: Late folded on the Flop
+
+Poker Hand #RC9200000016: Hold'em No Limit ($0.05/$0.10) - 2022/04/05 10:13:00
+Table 'Practice' 6-max Seat #1 is the button
+Seat 1: Short ($2 in chips)
+Seat 2: Middle ($4 in chips)
+Seat 3: Deep ($4 in chips)
+Middle: posts small blind $0.05
+Deep: posts big blind $0.10
+*** HOLE CARDS ***
+Short: raises $1.90 to $2 and is all-in
+Middle: raises $2 to $4 and is all-in
+Deep: calls $3.90 and is all-in
+Short: shows [Ah Kh]
+Middle: shows [Qs Qd]
+Deep: shows [Jc Tc]
+*** FLOP *** [2c 7d 9s]
+*** TURN *** [2c 7d 9s] [4h]
+*** RIVER *** [2c 7d 9s 4h] [Kd]
+*** SHOWDOWN ***
+Short collected $5.70 from pot
+Middle collected $3.80 from pot
+*** SUMMARY ***
+Total pot $10 | Rake $0.50 | Jackpot $0
+Board [2c 7d 9s 4h Kd]
+Seat 1: Short showed [Ah Kh] and won ($5.70)
+Seat 2: Middle showed [Qs Qd] and won ($3.80)
+Seat 3: Deep showed [Jc Tc] and lost
+
+Poker Hand #RC9200000017: Hold'em No Limit ($0.05/$0.10) - 2022/04/05 10:14:00
+Table 'Practice' 6-max Seat #1 is the button
+Seat 1: Short ($1 in chips)
+Seat 2: Leader ($9 in chips)
+Seat 3: Caller ($9 in chips)
+Leader: posts small blind $0.05
+Caller: posts big blind $0.10
+*** HOLE CARDS ***
+Short: raises $0.90 to $1 and is all-in
+Leader: calls $0.95
+Caller: calls $0.90
+*** FLOP *** [Jc 3d 6h]
+Leader: bets $2
+Caller: calls $2
+*** TURN *** [Jc 3d 6h] [5h]
+Leader: bets $3
+Caller: folds
+Uncalled bet ($3) returned to Leader
+Short: shows [Ac Qh]
+Leader: shows [Ad As]
+*** RIVER *** [Jc 3d 6h 5h] [Ts]
+*** SHOWDOWN ***
+Leader collected $6.63 from pot
+*** SUMMARY ***
+Total pot $7 | Rake $0.37 | Jackpot $0
+Board [Jc 3d 6h 5h Ts]
+Seat 1: Short showed [Ac Qh] and lost
+Seat 2: Leader showed [Ad As] and won ($6.63)
+Seat 3: Caller folded on the Turn
+
+Poker Hand #RC9200000018: Hold'em No Limit ($0.05/$0.10) - 2022/04/05 10:15:00
+Table 'Practice' 6-max Seat #1 is the button
+Seat 1: Short ($2 in chips)
+Seat 2: Middle ($4 in chips)
+Seat 3: Deep ($4 in chips)
+Middle: posts small blind $0.05
+Deep: posts big blind $0.10
+*** HOLE CARDS ***
+Short: raises $0.40 to $0.50
+Middle: calls $0.45
+Deep: calls $0.40
+*** FLOP *** [2c 7d 9s]
+Middle: checks
+Deep: checks
+Short: checks
+*** TURN *** [2c 7d 9s] [4h]
+Middle: bets $3.50 and is all-in
+Deep: calls $3.50 and is all-in
+Short: calls $1.50 and is all-in
+Short: shows [Ah Kh]
+Middle: shows [Qs Qd]
+Deep: shows [Jc Tc]
+*** RIVER *** [2c 7d 9s 4h] [Kd]
+*** SHOWDOWN ***
+Short collected $5.70 from pot
+Middle collected $3.80 from pot
+*** SUMMARY ***
+Total pot $10 | Rake $0.50 | Jackpot $0
+Board [2c 7d 9s 4h Kd]
+Seat 1: Short showed [Ah Kh] and won ($5.70)
+Seat 2: Middle showed [Qs Qd] and won ($3.80)
+Seat 3: Deep showed [Jc Tc] and lost
+
+Poker Hand #RC9200000019: Hold'em No Limit ($0.05/$0.10) - 2022/04/05 10:16:00
+Table 'Practice' 6-max Seat #1 is the button
+Seat 1: Hero ($5 in chips)
+Seat 2: Blind ($7 in chips)
+Hero: posts small blind $0.05
+Blind: posts big blind $0.10
+*** HOLE CARDS ***
+Dealt to Hero [9s 9h]
+Hero: raises $0.40 to $0.50
+Blind: calls $0.40
+*** FLOP *** [8s 6h 4s]
+Blind: checks
+Hero: bets $0.75
+Blind: folds
+Uncalled bet ($0.35) returned to Hero
+*** SHOWDOWN ***
+Hero collected $0.95 from pot
+*** SUMMARY ***
+Total pot $1 | Rake $0.05 | Jackpot $0
+Board [8s 6h 4s]
+Seat 1: Hero collected ($0.95)
+Seat 2: Blind folded on the Flop
+
+Poker Hand #RC9200000020: Hold'em No Limit ($0.05/$0.10) - 2022/04/05 10:17:00
+Table 'Practice' 6-max Seat #1 is the button
+Seat 1: Hero ($5 in chips)
+Seat 2: Blind ($7 in chips)
+Hero: posts small blind $0.05
+Blind: posts big blind $0.10
+*** HOLE CARDS ***
+Dealt to Hero [9s 9h]
+Hero: raises $0.40 to $0.50
+Blind: calls $0.40
+*** FLOP *** [8s 6h 4s]
+Blind: checks
+Hero: bets $0.75
+Blind: folds
+Uncalled bet ($0.75) returned to Hero
+*** SHOWDOWN ***
+Hero collected $0.95 from pot
+*** SUMMARY ***
+Total pot $1 | Rake $0.05 | Jackpot $0
+Board [8s 6h 4s]
+Seat 1: Hero collected ($0.85)
+Seat 2: Blind folded on the Flop
+
+Poker Hand #RC9300000001: Hold'em No Limit ($0.05/$0.1) - 2022/04/05 11:00:00
+Table 'RushAndCash900001' 6-max Seat #1 is the button
+Seat 1: Big ($10 in chips)
+Seat 2: Short ($1 in chips)
+Seat 3: Mid ($5 in chips)
+Short: posts small blind $0.05
+Mid: posts big blind $0.1
+*** HOLE CARDS ***
+Dealt to Big 
+Dealt to Short 
+Dealt to Mid 
+Big: raises $0.15 to $0.25
+Short: raises $0.75 to $1 and is all-in
+Mid: raises $4 to $5 and is all-in
+Big: calls $4.75
+Big: shows [Kc Kd]
+Short: shows [Qc Qd]
+Mid: shows [Ac Ad]
+*** FLOP *** [7h 4d 2c]
+Mid: Chooses to EV Cashout
+*** TURN *** [7h 4d 2c] [9s]
+*** RIVER *** [7h 4d 2c 9s] [3h]
+Mid: Pays Cashout Risk ($0.5)
+*** SHOWDOWN ***
+Mid collected $2.9 from pot
+Mid collected $7.85 from pot
+*** SUMMARY ***
+Total pot $11 | Rake $0.25 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [7h 4d 2c 9s 3h]
+Seat 1: Big (button) showed [Kc Kd] and lost with a pair of Kings
+Seat 2: Short (small blind) showed [Qc Qd] and lost with a pair of Queens
+Seat 3: Mid (big blind) showed [Ac Ad] and won ($10.75) with a pair of Aces, Cashout Risk ($0.5)
+
+Poker Hand #RC9300000002: Hold'em No Limit ($0.05/$0.1) - 2022/04/05 11:01:00
+Table 'RushAndCash900001' 6-max Seat #1 is the button
+Seat 1: Big ($10 in chips)
+Seat 2: Short ($1 in chips)
+Seat 3: Mid ($5 in chips)
+Short: posts small blind $0.05
+Mid: posts big blind $0.1
+*** HOLE CARDS ***
+Dealt to Big 
+Dealt to Short 
+Dealt to Mid 
+Big: raises $0.15 to $0.25
+Short: raises $0.75 to $1 and is all-in
+Mid: raises $4 to $5 and is all-in
+Big: calls $4.75
+Big: shows [Kc Kd]
+Short: shows [Qc Qd]
+Mid: shows [Ac Ad]
+*** FLOP *** [7h 4d 2c]
+Mid: Chooses to EV Cashout
+*** TURN *** [7h 4d 2c] [9s]
+*** RIVER *** [7h 4d 2c 9s] [Kh]
+Mid: Receives Cashout ($6.5)
+*** SHOWDOWN ***
+Big collected $10.75 from pot
+*** SUMMARY ***
+Total pot $11 | Rake $0.25 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [7h 4d 2c 9s Kh]
+Seat 1: Big (button) showed [Kc Kd] and won ($10.75) with three of a kind, Kings
+Seat 2: Short (small blind) showed [Qc Qd] and lost with a pair of Queens
+Seat 3: Mid (big blind) showed [Ac Ad] and lost with a pair of Aces, EV Cashout ($6.5)
+
+Poker Hand #RC9300000003: Hold'em No Limit ($0.05/$0.1) - 2022/04/05 11:02:00
+Table 'RushAndCash900001' 6-max Seat #1 is the button
+Seat 1: Big ($10 in chips)
+Seat 2: Short ($1 in chips)
+Seat 3: Mid ($10 in chips)
+Short: posts small blind $0.05
+Mid: posts big blind $0.1
+*** HOLE CARDS ***
+Dealt to Big 
+Dealt to Short 
+Dealt to Mid 
+Big: raises $0.15 to $0.25
+Short: raises $0.75 to $1 and is all-in
+Mid: calls $0.9
+Big: calls $0.75
+Short: shows [6c 6d]
+*** FLOP *** [7h 4d 2c]
+Short: Chooses to EV Cashout
+Mid: checks
+Big: bets $2
+Mid: calls $2
+*** TURN *** [7h 4d 2c] [9s]
+Mid: checks
+Big: checks
+*** RIVER *** [7h 4d 2c 9s] [Kh]
+Short: Receives Cashout ($2.4)
+Mid: checks
+Big: checks
+Big: shows [Kc Qd]
+Mid: shows [8c 8d]
+*** SHOWDOWN ***
+Big collected $2.9 from pot
+Big collected $3.9 from pot
+*** SUMMARY ***
+Total pot $7 | Rake $0.2 | Jackpot $0 | Bingo $0 | Fortune $0 | Tax $0
+Board [7h 4d 2c 9s Kh]
+Seat 1: Big (button) showed [Kc Qd] and won ($6.8) with a pair of Kings
+Seat 2: Short (small blind) showed [6c 6d] and lost with a pair of Sixes, EV Cashout ($2.4)
+Seat 3: Mid (big blind) showed [8c 8d] and lost with a pair of Eights
+
+Poker Hand #RC9400000101: Hold'em No Limit ($0.10/$0.20) - 2022/04/05 12:00:00
+Table 'Practice' 6-max Seat #3 is the button
+Seat 1: Blind ($18 in chips)
+Seat 2: Cutoff ($23 in chips)
+Seat 3: Hero ($8 in chips)
+Seat 4: Hedge ($8 in chips)
+Hedge: posts small blind $0.10
+Blind: posts big blind $0.20
+*** HOLE CARDS ***
+Dealt to Hero [Qd 9s]
+Cutoff: folds
+Hero: raises $0.40 to $0.60
+Hedge: raises $1.20 to $1.80
+Blind: folds
+Hero: calls $1.20
+*** FLOP *** [9h 5h 2h]
+Hedge: checks
+Hero: bets $1.20
+Hedge: raises $5 to $6.20 and is all-in
+Hero: calls $5 and is all-in
+Hedge: shows [Qh 9d] (a pair of Nines)
+Hero: shows [Qd 9s] (a pair of Nines)
+*** TURN *** [9h 5h 2h] [8c]
+Hedge: Chooses to EV Cashout
+*** RIVER *** [9h 5h 2h 8c] [3s]
+Hedge: Receives Cashout ($1.50)
+*** SHOWDOWN ***
+Hedge collected $7.75 from pot
+Hero collected $7.75 from pot
+*** SUMMARY ***
+Total pot $16.20 | Rake $0.50 | Jackpot $0.20
+Board [9h 5h 2h 8c 3s]
+Seat 1: Blind (big blind) folded before Flop
+Seat 2: Cutoff folded before Flop (didn't bet)
+Seat 3: Hero (button) showed [Qd 9s] and won ($7.75) with a pair of Nines
+Seat 4: Hedge (small blind) showed [Qh 9d] and won ($0) with a pair of Nines, EV Cashout ($9.25)
+
+Poker Hand #HD9400000102: Hold'em No Limit ($0.10/$0.20) - 2022/04/05 12:01:00
+Table 'Practice' 6-max Seat #2 is the button
+Seat 1: Hero ($22 in chips)
+Seat 2: Button ($14 in chips)
+Seat 3: Small ($16 in chips)
+Seat 4: Live ($19 in chips)
+Small: posts small blind $0.10
+Live: posts big blind $0.20
+Live: straddle $0.40
+Live: straddle $0.80
+*** HOLE CARDS ***
+Dealt to Hero [8h 3c]
+Hero: folds
+Button: raises $1.60 to $2.40
+Small: folds
+Live: calls $1.60
+*** FLOP *** [Ts 8d 2h]
+Live: checks
+Button: checks
+*** TURN *** [Ts 8d 2h] [7c]
+Live: checks
+Button: bets $1.50
+Live: calls $1.50
+*** RIVER *** [Ts 8d 2h 7c] [As]
+Live: bets $2.60
+Button: calls $2.60
+Live: shows [Jh 9s] (a straight, Seven to Jack)
+Button: shows [Ad Tc] (two pair, Aces and Tens)
+*** SHOWDOWN ***
+Live collected $12.40 from pot
+*** SUMMARY ***
+Total pot $13.10 | Rake $0.50 | Jackpot $0.20
+Board [Ts 8d 2h 7c As]
+Seat 1: Hero folded before Flop (didn't bet)
+Seat 2: Button (button) showed [Ad Tc] and lost with two pair, Aces and Tens
+Seat 3: Small (small blind) folded before Flop
+Seat 4: Live (big blind) showed [Jh 9s] and won ($12.40) with a straight, Seven to Jack
+
+Poker Hand #RC9400000103: Hold'em No Limit ($0.10/$0.20) - 2022/04/05 12:02:00
+Table 'Practice' 6-max Seat #2 is the button
+Seat 1: Hero ($21 in chips)
+Seat 2: Cover ($5.20 in chips)
+Seat 3: Small ($15 in chips)
+Seat 4: Caller ($12 in chips)
+Small: posts small blind $0.10
+Caller: posts big blind $0.20
+*** HOLE CARDS ***
+Dealt to Hero [7s 3d]
+Hero: folds
+Cover: raises $0.30 to $0.50
+Small: folds
+Caller: raises $1 to $1.50
+Cover: raises $3.70 to $5.20 and is all-in
+Caller: calls $3.70
+Cover: shows [Ac Ah]
+Caller: shows [Ad Qs]
+*** FLOP *** [Qd 7h 8c]
+Cover: Chooses to EV Cashout
+*** TURN *** [Qd 7h 8c] [7c]
+Cover: Pays Cashout Risk ($0.45)
+Cover: Chooses to EV Cashout
+*** RIVER *** [Qd 7h 8c 7c] [Qh]
+Cover: Receives Cashout ($0.45)
+*** SHOWDOWN ***
+Caller collected $10 from pot
+*** SUMMARY ***
+Total pot $10.50 | Rake $0.40 | Jackpot $0.10
+Board [Qd 7h 8c 7c Qh]
+Seat 1: Hero folded before Flop (didn't bet)
+Seat 2: Cover (button) showed [Ac Ah] and lost with two pair, Aces and Queens, Cashout Risk ($0.45), EV Cashout ($0)
+Seat 3: Small (small blind) folded before Flop
+Seat 4: Caller (big blind) showed [Ad Qs] and won ($10) with a full house, Queens full of Sevens
+
+Poker Hand #HD9400000104: Hold'em No Limit ($0.10/$0.20) - 2022/04/05 12:03:00
+Table 'Practice' 6-max Seat #2 is the button
+Seat 1: Hero ($17 in chips)
+Seat 2: Short ($6 in chips)
+Seat 3: Draw ($14 in chips)
+Seat 4: Set ($12 in chips)
+Draw: posts small blind $0.10
+Set: posts big blind $0.20
+*** HOLE CARDS ***
+Dealt to Hero [Jh 5h]
+Hero: folds
+Short: raises $0.40 to $0.60
+Draw: calls $0.50
+Set: calls $0.40
+*** FLOP *** [3c 6c 9h]
+Draw: checks
+Set: bets $1.40
+Short: calls $1.40
+Draw: calls $1.40
+*** TURN *** [3c 6c 9h] [9s]
+Draw: checks
+Set: checks
+Short: bets $4 and is all-in
+Draw: calls $4
+Set: calls $4
+*** RIVER *** [3c 6c 9h 9s] [2c]
+Draw: bets $8 and is all-in
+Set: calls $6 and is all-in
+Uncalled bet ($2) returned to Draw
+Draw: shows [Kc Qc] (a flush King high)
+Set: shows [3d 3h] (a full house, Threes full of Nines)
+Short: shows [9d As] (three of a kind, Nines)
+*** SHOWDOWN ***
+Set collected $17.28 from pot
+Set collected $11.52 from pot
+*** SUMMARY ***
+Total pot $30 | Rake $1 | Jackpot $0.20
+Board [3c 6c 9h 9s 2c]
+Seat 1: Hero folded before Flop (didn't bet)
+Seat 2: Short (button) showed [9d As] and lost with three of a kind, Nines
+Seat 3: Draw (small blind) showed [Kc Qc] and lost with a flush King high
+Seat 4: Set (big blind) showed [3d 3h] and won ($28.80) with a full house, Threes full of Nines

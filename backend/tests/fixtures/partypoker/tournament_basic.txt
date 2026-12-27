@@ -1,0 +1,52 @@
+***** Hand History for Game 22000000001 *****
+NL Texas Hold'em $10 USD Buy-in Trny:123456789 - Sunday, June 06, 18:00:00 EDT 2021
+Table Daily Turbo $10 (123456789) Table #3 (Real Money)
+Seat 2 is the button
+Total number of players : 3/9
+Seat 1: Hero ( 1,500 )
+Seat 2: Alpha ( 2,000 )
+Seat 3: Bravo ( 480 )
+Blinds-Antes(20/40 -5)
+Hero posts ante [5]
+Alpha posts ante [5]
+Bravo posts ante [5]
+Bravo posts small blind [20].
+Hero posts big blind [40].
+** Dealing down cards **
+Dealt to Hero [  Ah Ad ]
+Alpha folds
+Bravo is all-In  [455]
+Hero calls [435]
+** Dealing Flop ** [ 2c, 7d, 9h ]
+** Dealing Turn ** [ Js ]
+** Dealing River ** [ 3s ]
+Hero shows [ Ah, Ad ] a pair of Aces.
+Bravo shows [ Kc, Kd ] a pair of Kings.
+Hero wins 965 chips from the main pot with a pair of Aces.
+Hero has knocked out Bravo and won a $2.50 bounty
+Player Bravo finished in 3 and received $1.00.
+
+
+***** Hand History for Game 22000000002 *****
+NL Texas Hold'em $5 USD Buy-in Trny:223344556 - Monday, June 07, 19:00:00 EDT 2021
+Table Double or Nothing $5 (223344556) Table #1 (Real Money)
+Seat 1 is the button
+Total number of players : 3/10
+Seat 1: Hero ( 4,000 )
+Seat 2: Alpha ( 5,000 )
+Seat 3: Last ( 2,000 )
+Blinds-Antes(1,000/2,000 -0)
+Alpha posts small blind [1,000].
+Last posts big blind [2,000].
+** Dealing down cards **
+Dealt to Hero [  9s 9c ]
+Hero calls [2,000]
+Alpha folds
+** Dealing Flop ** [ 2c, 7d, Th ]
+** Dealing Turn ** [ Js ]
+** Dealing River ** [ 3s ]
+Hero shows [ 9s, 9c ] a pair of Nines.
+Last shows [ 8c, 4d ] high card Jack.
+Hero wins 5,000 chips from the main pot with a pair of Nines.
+The tournament has finished.
+Player Last finished in 3.

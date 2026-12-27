@@ -1,0 +1,16 @@
+name: Question
+description: How do I…? Why does…? Ask here.
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: This issue is public. Use fictional examples only. Omit real hands and personal details.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Mimir Poker version and OS
+      placeholder: "0.1.0, Windows 11"

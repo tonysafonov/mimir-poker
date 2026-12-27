@@ -1,0 +1,41 @@
+Poker Hand #HD9600000602: Hold'em No Limit ($0.05/$0.1) - 2024/04/19 12:02:00
+Table 'Studio602' 6-max Seat #1 is the button
+Seat 1: Hero ($17 in chips)
+Seat 2: Coral ($13 in chips)
+Seat 3: Reef ($12 in chips)
+Seat 4: Lake ($15 in chips)
+Coral: posts small blind $0.05
+Reef: posts big blind $0.1
+Coral: straddle $0.2
+Coral: straddle $0.4
+*** HOLE CARDS ***
+Dealt to Hero [Kc Ks]
+Reef: calls $0.3
+Lake: folds
+Hero: raises $1.6 to $2
+Coral: calls $1.6
+Reef: calls $1.6
+*** FLOP *** [Js 5d 7h]
+Coral: checks
+Reef: checks
+Hero: bets $3
+Coral: calls $3
+Reef: raises $7 to $10 and is all-in
+Hero: raises $5 to $15 and is all-in
+Coral: calls $8 and is all-in
+Uncalled bet ($4) returned to Hero
+Hero: shows [Kc Ks]
+Coral: shows [Jc Jh]
+Reef: shows [Qd Qc]
+*** TURN *** [Js 5d 7h] [9c]
+*** RIVER *** [Js 5d 7h 9c] [4d]
+*** SHOWDOWN ***
+Coral collected $34.96 from pot
+Coral collected $1.94 from pot
+*** SUMMARY ***
+Total pot $38 | Rake $1 | Jackpot $0.1 | Bingo $0 | Fortune $0 | Tax $0
+Board [Js 5d 7h 9c 4d]
+Seat 1: Hero (button) showed [Kc Ks] and lost
+Seat 2: Coral (small blind) showed [Jc Jh] and won ($36.9)
+Seat 3: Reef (big blind) showed [Qd Qc] and lost
+Seat 4: Lake folded before Flop

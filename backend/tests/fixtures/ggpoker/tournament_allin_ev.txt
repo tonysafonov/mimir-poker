@@ -1,0 +1,33 @@
+Poker Hand #TM2000000201: Tournament #150000030, Daily Hyper $10 Hold'em No Limit - Level10(400/800(100)) - 2024/03/02 19:40:11
+Table '3' 6-max Seat #3 is the button
+Seat 1: Hero (16,000 in chips)
+Seat 2: vill (12,500 in chips)
+Seat 3: other (20,000 in chips)
+Hero: posts the ante 100
+vill: posts the ante 100
+other: posts the ante 100
+Hero: posts small blind 400
+vill: posts big blind 800
+*** HOLE CARDS ***
+Dealt to Hero [Ah Kh]
+Dealt to vill 
+Dealt to other 
+other: folds
+Hero: raises 15,100 to 15,900 and is all-in
+vill: calls 11,600 and is all-in
+Uncalled bet (3,500) returned to Hero
+Hero: shows [Ah Kh]
+vill: shows [Qs Qd]
+*** FLOP *** [2c 7d 9s]
+*** TURN *** [2c 7d 9s] [Jh]
+*** RIVER *** [2c 7d 9s Jh] [3c]
+*** SHOWDOWN ***
+vill collected 25,100 from pot
+*** SUMMARY ***
+Total pot 25,100 | Rake 0 | Jackpot 0 | Bingo 0 | Fortune 0 | Tax 0
+Board [2c 7d 9s Jh 3c]
+Seat 1: Hero (small blind) showed [Ah Kh] and lost with Ace high
+Seat 2: vill (big blind) showed [Qs Qd] and won (25,100) with a pair of Queens
+Seat 3: other (button) folded before Flop (didn't bet)
+
+
