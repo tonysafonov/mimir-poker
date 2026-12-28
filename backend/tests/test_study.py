@@ -95,3 +95,141 @@ def test_saved_revision_and_provenance(client, db, scope):
     stale = client.post(f"{BASE}/decisions", json=dict(
         scope=scope, metric="bb_vs_steal.fold", revision=v, key="all", period="A", sample="opps"))
     assert stale.status_code == 409 and stale.json()["detail"] == "study_changed"
+
+
+@pytest.fixture
+def replies(client, db):
+    """Short-handed game on a six-max table. No known cards on these replies."""
+    from app.api.import_hands import _process_hands
+    from tests.test_h2n_matcher import hh
+
+    # A has one fold and one call. B changes how the BB responds vs BTN.
+    scripts = [
+        "V R3, S F, Hero F", "V F, S R3, Hero C",
+        "V R3, S F, Hero R10, V F", "V F, S R100, Hero C",
+        "V R3, S C, Hero F", "V R3, S R10, Hero F, V F",  # not direct
+        "V R3, S F, Hero F", "V R3, S F, Hero F",       # outside windows
+    ]
+    texts = [hh(["V", "S", "Hero"], s, hand_no=i) for i, s in enumerate(scripts, 1)]
+    result = _process_hands(db, texts)
+    assert result.imported == 8
+    assert client.patch("/api/app-settings", json={"day_start_hour": 4}).status_code == 200
+    db.executemany("UPDATE hands SET played_at = ? WHERE id = ? AND workspace_id = 1", [
+        (f"2025-01-{time}", f"RC{i:09d}") for i, time in enumerate([
+            "01 04:00:00", "02 03:59:59", "02 04:00:00", "03 03:59:59",
+            "01 11:00:00", "02 10:00:00", "01 03:59:59", "03 04:00:00",
+        ], 1)])
+    option = client.get(f"{BASE}/options?workspace_id=1").json()["options"][0]
+    return dict(workspace_id=1, player_id=option["player_id"], site_id=1, stakes=option["stakes"],
+                A={"date_from": "2025-01-01", "date_to": "2025-01-01"},
+                B={"date_from": "2025-01-02", "date_to": "2025-01-02"})
+
+
+def test_real_change_edges_and_unknown_cards(client, db, replies):
+    body = dict(scope=replies, metric="bb_vs_steal.fold")
+    r = client.post(f"{BASE}/compare", json=body)
+    assert r.status_code == 200, r.text
+    result = r.json()
+    assert [row["delta_pp"] for row in result["rows"]] == [-100, 0, -50]
+    assert result["predicted_hits"] == 1 and not result["mix_explains_gap"]
+    assert result["rows"][-1]["B"]["pct"] == 0
+    assert result["rows"][-1]["B"]["ci"][1] > 0
+    for period, ids in (("A", [2, 1]), ("B", [4, 3])):
+        req = dict(**body, revision=result["revision"], sample="opps", period=period, key="all", limit=1)
+        for offset, expected in enumerate(ids):
+            page = client.post(f"{BASE}/decisions", json=dict(req, offset=offset)).json()
+            assert page["total"] == 2
+            [d] = page["decisions"]
+            assert d["hand_id"] == f"RC{expected:09d}" and d["action_index"] == 2
+            assert d["cards"] is None
+            assert d["can_raise"] == (expected != 4)
+    # Missing packed annotation as well as missing card facts uses the raw hand.
+    db.execute("UPDATE hand_players SET h2n_seq = NULL")
+    assert client.post(f"{BASE}/compare", json=body).json() == result
+    db.execute("UPDATE hands SET raw_text = '' WHERE id = 'RC000000001'")
+    failed = client.post(f"{BASE}/compare", json=body)
+    assert failed.status_code == 409 and failed.json()["detail"] == "evidence_unavailable"
+
+
+def test_empty_period_has_no_rate_or_mix_claim(client, replies):
+    scope = dict(replies, A=dict(date_from="2024-12-01", date_to="2024-12-15"))
+    report = client.post(f"{BASE}/compare", json=dict(scope=scope, metric="bb_vs_steal.call")).json()
+    assert not report["mix_explains_gap"] and report["predicted_hits"] is None
+    for row in report["rows"]:
+        assert row["A"] == dict(hits=0, opps=0, pct=None, ci=None, share_pct=None)
+        assert row["delta_pp"] is None
+
+
+def test_no_widening_to_other_players_rooms_or_workspaces(client, db, replies):
+    other = db.execute("SELECT id FROM players WHERE username='V'").fetchone()[0]
+    for changes in [
+        dict(player_id=other), dict(workspace_id=2), dict(site_id=2), dict(stakes="$9/$18"),
+        dict(B=replies["A"]), dict(A=replies["B"], B=replies["A"]),
+        dict(B=dict(date_from="2035-01-01", date_to="2035-01-31")),
+        dict(chain=[]), dict(alias_id=1), dict(session_type="tournament"),
+    ]:
+        r = client.post(f"{BASE}/compare", json={
+            "scope": {**replies, **changes}, "metric": "bb_vs_steal.call",
+        })
+        assert r.status_code == 422, changes
+
+
+def test_sample_requires_empty_workspace_and_rolls_back_on_error(client, db, monkeypatch):
+    from app import study_sample
+
+    assert client.post(f"{BASE}/sample?workspace_id=88").status_code == 404
+    db.execute("UPDATE workspaces SET hero_auto_detect = false WHERE id = 1")
+    r = client.post(f"{BASE}/sample?workspace_id=1")
+    assert r.status_code == 409 and r.json()["detail"] == "hero_detection_disabled"
+    db.execute("UPDATE workspaces SET hero_auto_detect = true WHERE id = 1")
+    # One bad item cannot leave behind a partially trusted example.
+    good = study_sample.sample_hands()[0]
+    monkeypatch.setattr(study_sample, "sample_hands", lambda: (good, ("bad", "not a hand")))
+    r = client.post(f"{BASE}/sample?workspace_id=1")
+    assert r.status_code == 409 and r.json()["detail"] == "sample_import_failed"
+    for table in ("hands", "hand_players", "players"):
+        assert db.execute(f"SELECT count(*) FROM {table}").fetchone()[0] == 0
+
+
+def test_legacy_database_never_infers_demo_provenance(client, db):
+    from app.study_sample import sample_hands, PERIODS
+
+    r = client.post("/api/import/files", files={"files": ("study_sample.txt", sample_hands()[0][1])})
+    assert r.json()["imported"] == 1
+    db.execute("DROP INDEX uq_hands_workspace_id")
+    db.execute("ALTER TABLE hands DROP COLUMN import_source")
+    app_db.init_schema(db)
+    option = client.get(f"{BASE}/options?workspace_id=1").json()["options"][0]
+    scope = StudyScope(workspace_id=1, player_id=option["player_id"], site_id=2,
+                       stakes=option["stakes"], **PERIODS)
+    assert study_sources(db, scope) == {"unknown"}
+    r = client.post(f"{BASE}/compare", json={"scope": scope.model_dump(), "metric": "bb_vs_steal.fold"})
+    assert r.json()["rows"][-1]["A"]["hits"] == 1
+
+
+def test_revision_drift_discards_pending_result(client, replies, monkeypatch):
+    from app import data_version, study
+
+    original = study._opportunities
+
+    def concurrent_change(*args, **kwargs):
+        yield from original(*args, **kwargs)
+        data_version.note_change()
+
+    monkeypatch.setattr(study, "_opportunities", concurrent_change)
+    body = dict(scope=replies, metric="bb_vs_steal.call")
+    compare = client.post(f"{BASE}/compare", json=body)
+    assert compare.status_code == 409 and compare.json() == {"detail": "study_changed"}
+    v = client.get("/api/data-version").json()["version"]
+    decisions = client.post(f"{BASE}/decisions", json=dict(
+        **body, revision=v, key="BTN", period="A", sample="opps"))
+    assert decisions.status_code == 409 and decisions.json() == {"detail": "study_changed"}
+
+
+def test_one_opener_absent_is_not_a_measured_zero(client, db, replies):
+    db.execute("UPDATE hand_players SET h2n_valid = false WHERE hand_id = 'RC000000004'")
+    r = client.post(f"{BASE}/compare", json=dict(scope=replies, metric="bb_vs_steal.call")).json()
+    assert r["rows"][0]["B"]["pct"] == 0
+    assert r["rows"][1]["B"] == dict(hits=0, opps=0, pct=None, ci=None, share_pct=0)
+    assert r["rows"][1]["delta_pp"] is None
+    assert not r["mix_explains_gap"] and r["predicted_hits"] is None

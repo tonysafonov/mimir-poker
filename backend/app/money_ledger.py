@@ -15,9 +15,7 @@ only. Mimir Poker's own: nothing here has a Hand2Note number to match.
 - `won`, `rake`, `jackpot`: hand_players.won / rake / jackpot summed in money (a tournament row
   has 0 there, which is why the endpoint takes cash queries only). Won is after rake and
   jackpot fee, as the Results answer.
-- Currency: hands store none. A cash hand is in euros when its stakes are written with "€"
-  (Winamax), in dollars otherwise. PokerStars' euro tables are read in dollars by its parser,
-  so they count as dollars here too (open item).
+- Currency follows the cash stakes label. Keep dollars, euros and pounds in separate rows.
 - Cash Drop facts (GGPoker: hands.cash_drop_received > 0, the drop added to the pot):
   `drop_pots` the target's hands with a drop, `drop_won_pots` of those the ones the target won
   money in (won > 0), `drop_won` the drop sum of those, `drop_share` the even share, the sum of
@@ -33,7 +31,7 @@ from app.date_filters import calendar_sql
 from app.reports.chain import case_row_filter
 
 # a cash hand's currency from its stakes text (module docstring)
-_CURRENCY = "CASE WHEN h.stakes LIKE '€%' THEN 'EUR' ELSE 'USD' END"
+_CURRENCY = "CASE WHEN h.stakes LIKE '€%' THEN 'EUR' WHEN h.stakes LIKE '£%' THEN 'GBP' ELSE 'USD' END"
 
 
 def months(db, res) -> dict:

@@ -1070,8 +1070,11 @@ Wallet). Mimir Poker's own screen; plain words only: Won, Rake, Jackpot fee, Rak
   +$17.00 est., not entered" (grey) or "No rakeback entered"; GGPoker's "Cash Drops 115 of 715 won,
   +$103.30 (even ≈ $103.77)" under the room when the year had drops; one line on what a fixed deal
   does (grey estimate, the Stats tab's Rakeback stat, bonuses only).
-- **Currencies**: one block per currency, stacked, never added (a hand is in euros when its stakes
-  are written with "€"; PokerStars' euro tables read as dollars: open item).
+- **Currencies** are shown in separate blocks. The symbol on the cash stakes label distinguishes
+  dollars, euros and pounds. Existing PokerStars cash hands get corrected labels once at startup
+  from the original header. No currency conversion or stat rebuild is needed. A saved dollar
+  stake filter now selects only the dollar tables. Select the euro or pound label to see those
+  tables. No saved filters are rewritten.
 - **Tournament payouts** (MTT, Both): one line under the blocks, never in a cash number.
 - **CSV**: the year by month, room and currency (Year, Month, Room, Currency, Hands, Won, Rake,
   Jackpot fee, Rakeback, Bonuses, Total; amounts entered, no estimates; English header, plain

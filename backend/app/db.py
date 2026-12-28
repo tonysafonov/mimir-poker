@@ -986,6 +986,8 @@ def _init_schema(conn: duckdb.DuckDBPyConnection, *, new_file: bool) -> None:
     unsupported_hands.ensure_schema(conn)
     unsupported_hands.move_unsupported(conn)
 
+    _migrate_stars_stakes(conn)
+
     # Check stat version — trigger rebuild if outdated
     _check_stat_version(conn)
     # One-time Field migrations, each in its own transaction (FIELD.md §14.2, §14.4): the
@@ -999,6 +1001,42 @@ def _init_schema(conn: duckdb.DuckDBPyConnection, *, new_file: bool) -> None:
     if not _rebuild_status["active"]:
         from app.clock_db import check_local_zone
         check_local_zone(conn)
+
+
+def _migrate_stars_stakes(conn: duckdb.DuckDBPyConnection) -> None:
+    """Correct PokerStars cash stake labels without changing money or rebuilding facts.
+
+    Only replace the two dollar signs in an old normalized label. The original
+    header remains available for a rebuild. A successful change must invalidate
+    any persisted response that grouped hands or filtered on the old label.
+    """
+    from app import data_version
+    from app.session_scope import H_CASH
+
+    key = "ps_cash_stakes_currency_v1"
+    if conn.execute("SELECT 1 FROM settings WHERE key = ?", [key]).fetchone():
+        return
+    conn.execute("BEGIN TRANSACTION")
+    try:
+        # As in the parser, examine the stakes in the first line only. A player's
+        # name or tournament title elsewhere in the file is not a currency.
+        label = "split_part(split_part(split_part(h.raw_text, chr(10), 1), '(', 2), ')', 1)"
+        changed = conn.execute(f"""
+            UPDATE hands AS h
+            SET stakes = replace(h.stakes, '$',
+                CASE WHEN regexp_matches({label}, '€|EUR') THEN '€' ELSE '£' END)
+            WHERE h.site_id = 2 AND {H_CASH} AND h.stakes LIKE '$%/$%'
+              AND regexp_matches({label}, '€|EUR|£|GBP')
+        """).fetchone()[0]
+        if changed:
+            # The next data_version.on_open sees no matching session and gives
+            # this database a new identity, even if the process exits here.
+            conn.execute("DELETE FROM settings WHERE key = ?", [data_version.SESSION_KEY])
+        conn.execute("INSERT INTO settings VALUES (?, '1')", [key])
+        conn.execute("COMMIT")
+    except BaseException:
+        conn.execute("ROLLBACK")
+        raise
 
 
 def _migrate_to_workspaces(conn: duckdb.DuckDBPyConnection) -> None:

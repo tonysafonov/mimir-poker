@@ -132,6 +132,13 @@ test('currencies never add up', () => {
   assert.deepEqual(l.blocks.map((b) => [b.currency, b.won]), [['USD', -11.5 + 5 - 385.64 + 10], ['EUR', 20]]);
 });
 
+test('one PokerStars account can play the same limit in three currencies', () => {
+  const rows = (['USD', 'EUR', 'GBP'] as const).map((currency, i) =>
+    row('2026-10', 'PS', 2, { currency, won: i + 1 }));
+  const l = buildLedger({ rows, accounts: [STARS], payouts: [], rakeback: undefined, window: null, withPayouts: true });
+  assert.deepEqual(l.blocks.map((b) => [b.currency, b.won]), [['USD', 1], ['EUR', 2], ['GBP', 3]]);
+});
+
 test('no payouts for a situation filter or another player', () => {
   const l = buildLedger({ rows: ROWS, accounts: [HERO], payouts: [RB_OCT], rakeback: { players: [{ room: 'GG', username: 'Hero', percent: 30 }] }, window: null, withPayouts: false });
   assert.equal(l.payouts, 0);

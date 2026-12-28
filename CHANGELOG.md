@@ -8,6 +8,20 @@ notes on GitHub are drafted from this file.
 The first release since v0.0.10 (February 2026). Open Holdem Manager, now Mimir Poker, grows from
 a GGPoker-only tracker into a tracker for six sites. One filter applies across views.
 
+### Session review and import checks
+
+- PokerStars cash stake labels keep EUR and GBP separate from USD. Existing
+  cash hands with a matching currency in the source header are relabelled
+  once. Reselect EUR or GBP in any saved filter that previously used dollar
+  stakes for these hands. Amounts and statistical counting rules are unchanged.
+
+- The welcome screen guides the first review and explains file exports. A new
+  end-to-end check imports the fictional sample, reviews a stat, marks and
+  replays a hand and restores the database.
+- Local study reports count direct big blind replies by opener across two
+  completed periods. Imported hands retain their ingestion path for access
+  checks. Earlier imports keep their unknown source.
+
 ### Privacy and data sources
 
 - Site operators can enable feedback in English and Russian. The optional email is for replies only.
