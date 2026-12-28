@@ -82,6 +82,14 @@ def test_journal_and_goal(session):
     assert client.get(JOURNAL).json()["exercises"] == []
 
 
+def test_wrong_action_index_never_writes_a_spot(session):
+    client, _ = session
+    start = make_exercise(session)
+    start["exercise"]["scope"]["queue"][0]["action_index"] += 1
+    assert client.post(START, json=start).status_code == 409
+    assert client.get(SPOTS).json()["spots"] == []
+
+
 def test_stale_start_never_writes_a_spot(session):
     client, _ = session
     start = make_exercise(session)

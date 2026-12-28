@@ -9,11 +9,11 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
 
 from app.api import saved_spots
 from app.db import STAT_VERSION, db_lock, get_db, get_read_cursor
-from app.study import revision
+from app.api.study_practice import PracticeRequest, Seat, practice_page
+from app.study import StudyScope, revision
 
 router = APIRouter()
 Key = Annotated[str, Field(min_length=1, max_length=160)]
-Seat = Literal["EP", "MP", "CO", "BTN", "SB", "BB"]
 MAX_BYTES = 4 * 1024 * 1024
 
 
@@ -173,10 +173,19 @@ def start_exercise(request: Start, workspace_id: int = Query(ge=1)) -> Journal:
             ).fetchone()
             if checkpoint is None or checkpoint[0].isoformat() != scope.checkpoint_date:
                 raise HTTPException(409, "Checkpoint changed")
-        if db.execute(
-            "SELECT COUNT(*) FROM hands WHERE workspace_id=? AND id IN (SELECT unnest(?))",
-            [workspace_id, ids],
-        ).fetchone()[0] != len(ids):
+        # Verify the exact actor, action index, position and period under the write lock.
+        try:
+            practice = PracticeRequest(
+                scope=StudyScope.model_validate(scope.model_dump(include=set(StudyScope.model_fields))),
+                period=scope.period, spot=exercise.assignment.spot,
+                position=exercise.assignment.position, opener=exercise.assignment.opener,
+            )
+        except ValueError:
+            raise HTTPException(422, "Invalid practice scope") from None
+        page = practice_page(db, practice, ids)
+        if {(d.hand_id, d.action_index) for d in page.decisions} != {
+            (d.hand_id, d.action_index) for d in scope.queue
+        }:
             raise HTTPException(409, "Missing decisions")
         spots = saved_spots._load(db, workspace_id)
         if len(spots.spots) >= saved_spots.MAX_SPOTS:

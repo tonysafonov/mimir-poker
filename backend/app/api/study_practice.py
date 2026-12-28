@@ -5,13 +5,13 @@ from fastapi import APIRouter, HTTPException
 from pydantic import Field, model_validator
 
 from app.api.study import study_snapshot
-from app.api.study_journal import Seat
 from app.h2n.replay import replay
 from app.h2n.seqcodec import decode_sequence
 from app.h2n.sequence import ACTION_POSSIBLE, CALL, FIRST, FOLD, P_CALL, P_OPEN, P_RAISE, RAISE
 from app.session_scope import hp_cash
 from app.study import Period, StrictModel, StudyScope, revision, scope_sql
 
+Seat = Literal["EP", "MP", "CO", "BTN", "SB", "BB"]
 router = APIRouter()
 _ORDER = ("EP", "MP", "CO", "BTN", "SB", "BB")
 _ACTIONS = {FOLD: "fold", CALL: "call", RAISE: "raise"}
@@ -77,8 +77,11 @@ def _match(seq, hero, request):
     return None
 
 
-def _page(db, request: PracticeRequest):
+def practice_page(db, request: PracticeRequest, ids: list[str] | None = None):
     where, params = scope_sql(db, request.scope, request.period)
+    if ids is not None:
+        where += " AND h.id IN (SELECT unnest(?))"
+        params.append(ids)
     version = revision(db)
     cursor = db.execute(f"""
         SELECT h.id, h.played_at, p.username, hp.card1, hp.card2, hp.stack_bb,
@@ -125,4 +128,4 @@ def _page(db, request: PracticeRequest):
 def practice(request: PracticeRequest) -> PracticePage:
     """Page through comparable decisions with known hero cards, including folds."""
     with study_snapshot() as db:
-        return _page(db, request)
+        return practice_page(db, request)
