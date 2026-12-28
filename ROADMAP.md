@@ -66,6 +66,19 @@ Built during 0.1.0 and hidden until they are ready.
 
 ---
 
+## Required for study integrations: local API and MCP
+
+Make the same post-session comparison usable in the app, a script and an assistant.
+Start with a fictional database alongside the study screens. Ship the read-only
+Model Context Protocol (MCP) server before the proposed HUD. No release date yet.
+
+| Item | Effort |
+|---|---|
+| [Study workflow](docs/specs/STUDY.md) from a stat to a decision and a saved follow-up | L |
+| [Versioned study API and MCP server](docs/specs/STUDY-API.md) with the same counts, scope and local evidence | L |
+| Desktop pairing, access preview, expiry, revocation and packaged checks | L |
+| Coach assignments and reusable study templates | M–L |
+
 ## Then: HUD
 
 A HUD is a proposal for sites that permit one. It would require a fresh policy review for
@@ -108,8 +121,8 @@ notes and layout editing would follow only where allowed. The figures below are 
 | Code signing on macOS and Windows | S |
 | Import speed up to 10k hands/s; faster slow lines | M |
 | Performance on 1M+ hand databases | L |
-| Document each endpoint in the local API reference at `/docs` | S |
-| **Export**: hands and stats as JSON / CSV; read-only SQL endpoint | S |
+| Expand the developer reference at `/docs` beyond the supported study API | S |
+| **Export**: hands and stats as JSON / CSV. Evaluate read-only SQL separately from MCP | S |
 | Deliver `hand_imported`, `import_completed` and `session_ended` over a WebSocket and webhooks | M |
 | Publish a parser plugin interface, template repository and guide | L |
 
@@ -120,8 +133,8 @@ notes and layout editing would follow only where allowed. The figures below are 
 | More interface languages | M |
 
 ### Ideas, not scheduled
-- Extend the visual line builder with a way to ask questions in plain English.
-  A query engine would turn the question into SQL using a key supplied by the user.
+- Built-in plain English search over supported study filters. External assistants
+  can use the planned MCP tools without a model key in Mimir Poker.
 - Session summaries computed from the user's own stats.
 - OBS overlay for streamers (a browser source fed by the event stream).
 - Sponsorship (GitHub Sponsors / Open Collective).
