@@ -74,6 +74,7 @@ READ_ONLY_POSTS = frozenset({
     "/api/reports/spot-lines",
     "/api/tournaments/focus",
     "/api/study/practice",
+    "/api/study/draw",
     "/api/money/months",
     "/api/shutdown",
 })

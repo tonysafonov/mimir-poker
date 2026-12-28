@@ -51,6 +51,8 @@ export interface SpotWork {
 export interface SavedSpot {
   /** Unique in the document, given by the client. */
   id: number;
+  /** Server-assigned identity for an exercise link. A numeric id can be reused after deletion. */
+  instance_id?: string | null;
   /** Trimmed, 1 to MAX_NAME characters. */
   name: string;
   /**

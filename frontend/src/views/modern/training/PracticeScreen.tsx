@@ -11,7 +11,7 @@ import { savedSpotsQuery } from '@/lib/spots/api';
 import { queryKeys } from '@/lib/query-keys';
 import type { Step } from '@/lib/reports/types';
 import { journalQuery, optionQuery, reportQuery, saveJournal, startExercise, type Start } from '@/lib/training/api';
-import { isAssignment, scopeOf, seatLabel, suggestedAssignment, TEMPLATES } from '@/lib/training/exercise';
+import { isAssignment, linkedSpot, scopeOf, seatLabel, suggestedAssignment, TEMPLATES } from '@/lib/training/exercise';
 import type { DecisionRef, Exercise, Journal, Metric, Report, Selection, StudyScope } from '@/lib/training/study';
 import { useModernFilter } from '../filter/FilterContext';
 import Compare from './study/Compare';
@@ -20,7 +20,7 @@ import Prepare, { type Draft } from './study/Prepare';
 import ScopePicker from './study/ScopePicker';
 
 interface Arrival {
-  fromStudyLink?: boolean; workspaceId?: number; spotId?: number; metric?: Metric; steps?: Step[];
+  fromStudyLink?: boolean; workspaceId?: number; spotId?: number; spotInstanceId?: string | null; metric?: Metric; steps?: Step[];
   assignment?: unknown; study?: Selection;
 }
 type Mode = 'compare' | 'prepare' | 'history' | 'round';
@@ -43,21 +43,23 @@ function Study({ arrival, workspaceId }: { arrival: Arrival; workspaceId: number
   const journal = useQuery(journalQuery(workspaceId));
   const spots = useQuery(savedSpotsQuery(workspaceId));
   const options = useQuery(optionQuery(workspaceId));
-  const source = spots.data?.spots.find(s => s.id === arrival.spotId);
+  const source = spots.data?.spots.find(s => s.id === arrival.spotId && s.instance_id === arrival.spotInstanceId);
   const assignment = isAssignment(arrival.assignment) ? arrival.assignment : null;
   const suggested = suggestedAssignment(arrival.steps ?? []);
   const [requested, setMode] = useState<Mode>();
-  const linked = !!arrival.spotId && journal.data?.exercises.some(e => e.spot_id === arrival.spotId);
+  const linked = !!source && journal.data?.exercises.some(e => linkedSpot(e, source));
   const mode = requested ?? (linked ? 'history' : assignment || suggested ? 'prepare' : 'compare');
-  const [scope, setScope] = useState(arrival.study?.scope);
+  const [scope, setScope] = useState(assignment ? undefined : arrival.study?.scope);
+  const [draftRevision, setDraftRevision] = useState(assignment ? arrival.study?.revision : undefined);
   const [editing, setEditing] = useState(false);
   const [metric, setMetric] = useState<Metric>(arrival.study?.metric ?? arrival.metric ?? 'bb_vs_steal.fold');
-  const [selection, setSelection] = useState(arrival.study);
+  const [selection, setSelection] = useState(assignment ? undefined : arrival.study);
   const [presentation, setPresentation] = useState(false);
-  const [draft, setDraft] = useState<Draft>({ assignment: assignment ?? suggested ?? TEMPLATES[0], period: 'B', chart: null });
+  const [draft, setDraft] = useState<Draft>({ assignment: assignment ?? suggested ?? TEMPLATES[0], period: arrival.study?.period ?? 'B', chart: null });
   const [session, setSession] = useState<Session>();
   const showHistory = () => { setMode('history'); setSession(undefined); };
   const begin = (exercise: Exercise, queue: DecisionRef[]) => {
+    setDraftRevision(undefined);
     setScope(scopeOf(exercise.scope));
     setSession({ exercise, queue });
     setMode('round');
@@ -81,8 +83,14 @@ function Study({ arrival, workspaceId }: { arrival: Arrival; workspaceId: number
     },
   });
   const current = options.data?.options.find(o => o.site_id === scope?.site_id && o.player_id === scope.player_id && o.stakes === scope.stakes);
-  const choose = (s: StudyScope) => { setScope(s); setSelection(undefined); setEditing(false); };
+  const choose = (s: StudyScope) => {
+    setScope(s);
+    setSelection(undefined);
+    setEditing(false);
+    if (s !== arrival.study?.scope) setDraftRevision(undefined);
+  };
   const refresh = () => {
+    setDraftRevision(undefined);
     setSelection(undefined);
     void qc.invalidateQueries({ queryKey: ['study'] });
     save.reset();
@@ -93,6 +101,8 @@ function Study({ arrival, workspaceId }: { arrival: Arrival; workspaceId: number
   if (arrival.assignment !== undefined && !assignment) return <p role="alert">{t('This assignment or chart version cannot be used.')}</p>;
   const record = journal.data;
   const extra = source?.steps ?? arrival.steps ?? [];
+  const chain = [...query.chain, ...extra.filter(step => !query.chain.some(s => JSON.stringify(step) === JSON.stringify(s)))];
+  const kept = mode === 'prepare' && suggested && seatLabel(suggested) === seatLabel(draft.assignment) ? suggested : null;
   return (
     <div className="flex max-w-5xl flex-col gap-4 text-sm" data-study-presentation={presentation || undefined}>
       <div className="flex flex-wrap items-center gap-2">
@@ -104,6 +114,9 @@ function Study({ arrival, workspaceId }: { arrival: Arrival; workspaceId: number
           <Checkbox checked={presentation} onCheckedChange={v => setPresentation(v === true)} />{t('Presentation mode')}
         </label>
       </div>
+      {presentation && <p role="status" className="text-xs text-muted-foreground">
+        {t('Presentation mode ends when you leave Study. Stop sharing before you leave.')}
+      </p>}
       {mode !== 'round' && (
         <div className="flex flex-wrap gap-1" role="group" aria-label={t('Study & practice')}>
           {([['compare', t('Compare periods')], ['prepare', t('Practice')], ['history', t('Saved exercises')]] as const).map(([id, title]) => (
@@ -114,7 +127,7 @@ function Study({ arrival, workspaceId }: { arrival: Arrival; workspaceId: number
       {sessionType === 'tournament' && <p role="status">{t('Exercises use cash hands only. Tournament filters remain unchanged.')}</p>}
       {(save.error || journal.error) && <p role="alert">{(save.error ?? journal.error)?.message} <Button variant="outline" size="sm" onClick={refresh}>{t('Reload')}</Button></p>}
       {mode === 'history' ? (
-        record && <History workspaceId={workspaceId} journal={record} presentation={presentation} busy={busy} start={begin} spotId={arrival.spotId}
+        record && <History workspaceId={workspaceId} journal={record} presentation={presentation} busy={busy} start={begin} source={source}
           revisit={(e, s) => {
             choose(s);
             setDraft({ assignment: e.assignment, period: s.B.date_from === e.scope.B.date_from ? e.scope.period : 'B', chart: e.chart });
@@ -135,8 +148,10 @@ function Study({ arrival, workspaceId }: { arrival: Arrival; workspaceId: number
           {!scope || editing ? (
             <div className="brand-panel space-y-3 p-4">
               <p>{t('Choose one player and stake for two periods. Your global filter stays unchanged.')}</p>
+              {kept && <p>{t('Practice keeps {spot} and uses all matching preflop decisions with known cards.', { spot: seatLabel(kept) })}</p>}
               <ScopePicker workspaceId={workspaceId} initial={scope} onApply={choose} allowSample hideIdentity={presentation}
-                query={{ ...query, chain: [...query.chain, ...extra] }} />
+                reportScope={!scope && assignment ? arrival.study?.scope : undefined} practice={kept}
+                query={{ ...query, chain }} />
               {scope && <Button variant="ghost" onClick={() => setEditing(false)}>{t('Cancel')}</Button>}
             </div>
           ) : (
@@ -152,19 +167,26 @@ function Study({ arrival, workspaceId }: { arrival: Arrival; workspaceId: number
                   </>
                 )}
               </div>
-              <ReportPanel scope={scope} metric={metric}>
+              {mode === 'round' ? session && record && (
+                <Round {...session} presentation={presentation} finish={showHistory} busy={busy}
+                  record={async a => { await save.mutateAsync({ ...record, attempts: [...record.attempts, a] }); }} />
+              ) : <ReportPanel scope={scope} metric={metric}>
                 {report => mode === 'compare' ? (
                   <Compare report={report} initial={selection} key={JSON.stringify([selection, metric, report.revision])}
                     onMetric={m => { setMetric(m); setSelection(undefined); }} presentation={presentation}
-                    onPractice={(a, period) => { setDraft({ assignment: a, period, chart: null }); setMode('prepare'); }} />
-                ) : mode === 'prepare' ? (
+                    restoreFocus={!!selection && selection !== arrival.study}
+                    onPractice={(a, selected) => {
+                      setSelection(selected);
+                      setDraft({ ...draft, assignment: seatLabel(draft.assignment) === seatLabel(a) ? draft.assignment : a, period: selected.period });
+                      setMode('prepare');
+                    }} />
+                ) : draftRevision && draftRevision !== report.revision ? (
+                  <p role="alert">{t('This study changed. Refresh both periods and check the selection.')}</p>
+                ) : (
                   <Prepare report={report} draft={draft} setDraft={setDraft} busy={busy || !record || journal.isError}
                     start={v => save.mutate(v)} presentation={presentation} />
-                ) : session && record ? (
-                  <Round {...session} presentation={presentation} finish={showHistory} busy={busy} statVersion={report.stat_version}
-                    record={async a => { await save.mutateAsync({ ...record, attempts: [...record.attempts, a] }); }} />
-                ) : null}
-              </ReportPanel>
+                )}
+              </ReportPanel>}
             </>
           )}
         </>

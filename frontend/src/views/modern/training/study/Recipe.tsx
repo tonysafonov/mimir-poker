@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -7,7 +7,7 @@ import { t } from '@/lib/i18n';
 import { bb, grouped, pct } from '@/lib/format';
 import { ALL_CLASSES } from '@/lib/reports/range-grid';
 import { SEATS, type Assignment, type Chart, type Seat } from '@/lib/training/study';
-import { fits, isAssignment, isChart, seatLabel, TEMPLATES } from '@/lib/training/exercise';
+import { fits, invalidCell, isAssignment, isChart, seatLabel, TEMPLATES } from '@/lib/training/exercise';
 import { Mix } from './DecisionCard';
 
 function download(value: Chart | Assignment) {
@@ -18,12 +18,23 @@ function download(value: Chart | Assignment) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-function ReadFile({ label, read }: { label: string; read: (v: unknown) => boolean }) {
-  const [error, setError] = useState(false);
+function ReadFile({ label, read, chart = false }: { label: string; read: (v: unknown) => boolean; chart?: boolean }) {
+  const [error, setError] = useState('');
+  const pending = useRef(0);
+  useEffect(() => () => { pending.current++; }, []);
   const load = async (file: File) => {
+    const attempt = ++pending.current;
+    const message = chart ? t('Invalid file. Check format, version, positions and weights. Maximum 128 KB.')
+      : t('Invalid assignment. Check the format, positions, question and count. Maximum 128 KB.');
     try {
-      setError(file.size > 128 * 1024 || !read(JSON.parse(await file.text())));
-    } catch { setError(true); }
+      const value: unknown = file.size > 128 * 1024 ? null : JSON.parse(await file.text());
+      if (attempt !== pending.current) return;
+      const cell = chart && invalidCell(value);
+      setError(read(value) ? '' : cell && ALL_CLASSES.includes(cell)
+        ? t('Invalid weights for {cell}. Fold, call and raise must add up to 1.', { cell }) : message);
+    } catch {
+      if (attempt === pending.current) setError(message);
+    }
   };
   return (
     <label className="flex flex-col gap-1 text-xs">
@@ -33,7 +44,7 @@ function ReadFile({ label, read }: { label: string; read: (v: unknown) => boolea
         e.target.value = '';
         if (file) void load(file);
       }} />
-      {error && <span role="alert">{t('Invalid file. Check format, version, positions and weights. Maximum 128 KB.')}</span>}
+      {error && <span role="alert">{error}</span>}
     </label>
   );
 }
@@ -79,7 +90,7 @@ export default function Recipe({ assignment: a, change, chart, setChart }: {
   const example: Chart = {
     kind: 'mimir-chart', version: 1, revision: 'example-1', format: 'cash_6max',
     spot: a.spot, position: a.position, opener: a.opener, min_stack_bb: 80, max_stack_bb: 120,
-    open_bb: first ? null : 2.5, cells: { AA: { fold: 0, call: 0.1, raise: 0.9 }, '72o': { fold: 1, call: 0, raise: 0 } },
+    open_bb: first ? null : 2.5, cells: { '88': { fold: 0, call: 0.9, raise: 0.1 }, '72o': { fold: 1, call: 0, raise: 0 } },
   };
   const update = (v: Assignment) => { change(v); setPreview(false); setImported(null); };
   return (
@@ -130,10 +141,12 @@ export default function Recipe({ assignment: a, change, chart, setChart }: {
       <details className="space-y-3" open={!!chart || undefined}>
         <summary className="cursor-pointer font-medium">{t('Strategy chart')} · {chart ? chart.revision : t('Optional')}</summary>
         <p>{t('Use cash 6-max weights from 0 to 1. Fold, call and raise must add up to 1. Without a chart you can still review decisions.')}</p>
-        <ReadFile label={t('Import your chart')} read={v => {
-          setChart(isChart(v) ? v : null);
-          return isChart(v);
+        <ReadFile chart label={t('Import your chart')} read={v => {
+          if (!isChart(v)) return false;
+          setChart(v);
+          return true;
         }} />
+        <p className="text-xs text-muted-foreground">{t('Example weights are for demonstration only.')}</p>
         <Button size="sm" variant="outline" onClick={() => download(example)}>{t('Download example format')}</Button>
         {chart && (
           <>

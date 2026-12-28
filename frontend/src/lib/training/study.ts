@@ -38,6 +38,7 @@ export type Decision = DecisionRef & {
   open_bb: number | null; stack_bb: number; can_raise: boolean; played_at: string;
 };
 export type Page = { revision: string; total: number; decisions: Decision[] };
+export type DrawResult = Page & { eligible: number; reasons: Record<string, number>; stat_version: number };
 export type Weights = Record<Play, number>;
 export type Chart = Pick<Assignment, 'position' | 'opener' | 'spot'> & {
   kind: 'mimir-chart'; version: 1; revision: string; format: 'cash_6max';
@@ -49,7 +50,7 @@ export type FixedScope = StudyScope & {
   checkpoint_id: number | null; checkpoint_date: string | null;
 };
 export type Exercise = {
-  id: string; spot_id: number | null; assignment: Assignment; scope: FixedScope;
+  id: string; spot_id: number | null; spot_instance_id?: string | null; assignment: Assignment; scope: FixedScope;
   chart: Chart | null; created_at: string;
 };
 export type Attempt = DecisionRef & {

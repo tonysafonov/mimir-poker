@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { t } from '@/lib/i18n';
 import { decisionKey } from './exercise';
 import type { Step } from '@/lib/reports/types';
-import type { Decision, Exercise, Journal, Metric, Page, PracticeRequest, Report, Selection, StudyOption, StudyScope } from './study';
+import type { Chart, DecisionRef, DrawResult, Exercise, Journal, Metric, Page, PracticeRequest, Report, Selection, StudyOption, StudyScope } from './study';
 
 export const staleMessage = () => t('This study changed. Refresh both periods and check the selection.');
 async function request<T>(path: string, signal?: AbortSignal, data?: unknown, method = 'POST'): Promise<T> {
@@ -41,38 +41,37 @@ export const journalQuery = (id: number) => queryOptions({
 export const saveJournal = (id: number, journal: Journal) =>
   request<Journal>('journal?workspace_id=' + id, undefined, journal, 'PUT');
 
-/** Reject duplicate or missing decisions, even when the total still matches. */
-export async function readPages(get: (offset: number) => Promise<Page>, expected?: { total: number; revision: string }) {
-  const decisions: Decision[] = [];
-  const seen = new Set<string>();
-  let snapshot = expected;
-  do {
-    const page = await get(decisions.length);
-    snapshot ??= { revision: page.revision, total: page.total };
-    if (page.revision !== snapshot.revision || page.total !== snapshot.total
-      || (page.total > 0 && !page.decisions.length)) throw Error(staleMessage());
-    for (const d of page.decisions) {
-      const id = decisionKey(d);
-      if (seen.has(id) || decisions.length >= snapshot.total) throw Error(staleMessage());
-      seen.add(id);
-      decisions.push(d);
-    }
-  } while (decisions.length < snapshot.total);
-  return { ...snapshot, decisions };
+export const EVIDENCE_PAGE_SIZE = 100;
+
+/** Only fetch the user's current page. Compare its snapshot with the original report. */
+export function checkedPage(page: Page, revision: string, total: number, offset: number) {
+  if (page.revision !== revision || page.total !== total || page.decisions.length !== Math.min(EVIDENCE_PAGE_SIZE, total - offset)
+    || new Set(page.decisions.map(decisionKey)).size !== page.decisions.length) throw Error(staleMessage());
+  return page.decisions;
 }
 
-export function decisionsQuery(s: Selection, total: number) {
+export function decisionsQuery(s: Selection, total: number, index: number) {
+  const offset = index - index % EVIDENCE_PAGE_SIZE;
   return queryOptions({
-    queryKey: ['study', 'evidence', s, total],
-    queryFn: ({ signal }) => readPages(
-      offset => request<Page>('v1/decisions', signal, { ...s, offset, limit: 500 }), { total, revision: s.revision }),
+    queryKey: ['study', 'evidence', s, total, offset],
+    queryFn: async ({ signal }) => checkedPage(await request<Page>('v1/decisions', signal,
+      { ...s, offset, limit: EVIDENCE_PAGE_SIZE }), s.revision, total, offset),
     retry: false, staleTime: 0, gcTime: 0,
   });
 }
-export function practiceQuery(s: PracticeRequest) {
+
+export function drawQuery(s: PracticeRequest, chart: Chart | null) {
   return queryOptions({
-    queryKey: ['study', 'practice', s],
-    queryFn: ({ signal }) => readPages(offset => request<Page>('practice', signal, { ...s, offset, limit: 500 })),
+    queryKey: ['study', 'draw', s, chart],
+    queryFn: ({ signal }) => request<DrawResult>('draw', signal, { ...s, chart }),
+    retry: false, staleTime: 0, gcTime: 0,
+  });
+}
+
+export function practiceQuery(s: PracticeRequest, queue: DecisionRef[]) {
+  return queryOptions({
+    queryKey: ['study', 'practice', s, queue],
+    queryFn: ({ signal }) => request<Page & { stat_version: number }>('practice', signal, { ...s, queue, limit: queue.length }),
     retry: false, staleTime: 0, gcTime: 0,
   });
 }

@@ -4,10 +4,13 @@
 
 ## Try a local study
 
-1. Open **Focus** in an empty workspace and select **Study a fictional example**.
-   Choose **Import fictional study hands here**. This creates 700 six-max cash
-   hands in that workspace and selects January and February 2025. To revisit the
-   comparison, select **Study & practice → Use example periods**.
+1. Open **Home** or **Focus** in an empty workspace and select **Study a fictional
+   example · 700 hands**. Check the database name and choose **Import fictional
+   study hands here**. This adds 700 six-max cash hands to that workspace and selects
+   January and February 2025. The separate **Use sample data** action loads the
+   general 2,000-hand sample. From a populated workspace, open **Study & practice**
+   and choose **Create a database for the example**, then confirm the import.
+   Reopen the comparison with **Study & practice → Use example periods**.
 2. Compare the **Fold** percentages and opportunity shares below. Choose
    **Review decisions** under BTN in B. There are 150 opportunities and 90 folds.
    **Cases only** shows those 90. **Pin and compare** keeps one decision visible
@@ -27,8 +30,12 @@ Spots or Spot Review. **Study this** also appears on BB vs Steal stat details
 and compatible saved spots. Select a single hero account, room and stake.
 Both windows use complete local poker days with the configured start hour.
 The study offers the previous equal-length period for a bounded date range,
-or the two preceding whole months. Confirm any filters to omit. Changes
-stay within the study. Cash and tournament Focus have separate checklists.
+or the two preceding whole months. If either period falls outside the available
+dates, review the suggested windows before applying them. A local report draft
+can reuse its original dates with **Use report periods**. Confirm any filters to omit.
+A compatible spot carries its position and opener into preflop practice. A postflop
+spot links to a separate preflop study. The global filter stays unchanged.
+Cash and tournament Focus have separate checklists.
 The tournament screen leads to Spot Review and retains its stack selection.
 
 ## The first question
@@ -102,7 +109,7 @@ The chart belongs to the player. The illustrative weights below are arbitrary.
   "format": "cash_6max", "spot": "vs_open", "position": "BB", "opener": "BTN",
   "open_bb": 2.5, "min_stack_bb": 80, "max_stack_bb": 120,
   "cells": {
-    "AKs": {"fold": 0, "call": 0.3, "raise": 0.7},
+    "88": {"fold": 0, "call": 0.9, "raise": 0.1},
     "72o": {"fold": 1, "call": 0, "raise": 0}
   }
 }
@@ -110,8 +117,11 @@ The chart belongs to the player. The illustrative weights below are arbitrary.
 
 Each supplied hand class needs all three weights, each from zero to one,
 summing to one. An omitted class means no coverage. The matrix shows raise
-weights. Select a cell to see all three. The open size is exact. Stack limits
-are inclusive and apply to the smaller starting stack of player and opener.
+weights. Select a cell to see all three. The downloaded BB vs BTN example covers
+11 of 150 opportunities in B. An invalid replacement keeps the previous chart
+and coverage. Use **Remove chart** to return to unrestricted practice.
+Open size and inclusive stack limits tolerate only conversion noise up to
+0.00000001 bb. Stack limits apply to the smaller starting stack of player and opener.
 For RFI, use a null opener and open size. Limits then apply to the player's
 own starting stack. A positive raise weight excludes hands without raise rights.
 Both file types have a 128 KB input limit. Old range targets, reference
@@ -136,9 +146,11 @@ A changed checkpoint or missing spot prevents that shortcut. Missing saved
 decisions are never replaced. A changed database revision, including a
 journal write, can trigger a recheck of the saved decision IDs.
 
-**Presentation mode** hides the rail identity, stake, cards and saved notes
-during review. Check any free text you display. The recorded play and chart
-are shown separately after the answer. Neither produces a correctness score.
+**Presentation mode** hides the rail identity, stake, cards, goals and notes,
+including unfinished private drafts. **Show cards** applies to that card for
+the current presentation. Stop sharing before leaving Study or disabling this
+mode. Check questions, chart labels and other free text before showing them.
+The recorded play and chart are shown separately after the answer. Neither produces a correctness score.
 
 ## Product design and future work
 

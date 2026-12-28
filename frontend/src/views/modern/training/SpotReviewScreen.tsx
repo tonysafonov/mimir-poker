@@ -38,7 +38,7 @@ export default function SpotReviewScreen() {
         <ChevronLeft className="size-3.5" aria-hidden />
         {t('Focus')}
       </Link>
-      <div><StudyLink /></div>
+      <div><StudyLink steps={spot ? filter.steps : undefined} /></div>
       {spot ? <SpotReview /> : <SpotPicker />}
     </div>
   );

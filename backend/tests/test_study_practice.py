@@ -106,3 +106,64 @@ def test_rollback_on_storage_limit(session, monkeypatch):
     assert client.post(START, json=start).status_code == 413
     assert client.get(SPOTS).json()["spots"] == []
     assert client.get(JOURNAL).json()["revision"] == 0
+
+
+def test_put_cannot_rewrite_an_exercise_or_prior_answers(session):
+    from copy import deepcopy
+
+    client, _ = session
+    start = make_exercise(session)
+    assert client.put(JOURNAL, json=dict(version=1, revision=0, exercises=[start["exercise"]], attempts=[])).status_code == 422
+    journal = client.post(START, json=make_exercise(session)).json()
+    original = deepcopy(journal)
+    journal["exercises"][0]["scope"]["queue"][0]["action_index"] += 1
+    assert client.put(JOURNAL, json=journal).status_code == 422
+    assert client.get(JOURNAL).json() == original
+    attempt = dict(**original["exercises"][0]["scope"]["queue"][0], exercise_id="a", choice="call",
+                   repeat=False, note="saved", answered_at=start["exercise"]["created_at"])
+    saved = client.put(JOURNAL, json={**original, "attempts": [attempt]}).json()
+    saved["attempts"][0]["choice"] = "raise"
+    assert client.put(JOURNAL, json=saved).status_code == 422
+    assert client.get(JOURNAL).json()["attempts"] == [attempt]
+
+
+def test_reused_spot_number_gets_distinct_identity(session):
+    client, _ = session
+    first = client.post(START, json=make_exercise(session)).json()["exercises"][0]
+    assert client.put(SPOTS, json={"spots": []}).status_code == 200
+    second = make_exercise(session)
+    second["revision"] = 1
+    second["exercise"]["id"] = "b"
+    current = client.post(START, json=second).json()["exercises"][1]
+    assert first["spot_id"] == current["spot_id"]
+    assert first["spot_instance_id"] != current["spot_instance_id"]
+    assert current["spot_instance_id"] == client.get(SPOTS).json()["spots"][0]["instance_id"]
+
+
+def test_draw_counts_without_sending_the_entire_period(session):
+    client, scope = session
+    body = dict(scope=scope, period="B", spot="vs_open", position="BB", opener="BTN", chart=None)
+    result = client.post(BASE + "draw", json=body).json()
+    assert result["total"] == result["eligible"] == 150
+    assert len(set(d["hand_id"] for d in result["decisions"])) == 30
+    queue = [{k: d[k] for k in ("hand_id", "action_index")} for d in result["decisions"][:3]]
+    queue[-1]["action_index"] += 1
+    page = candidates(session, queue=queue).json()
+    assert {d["hand_id"] for d in page["decisions"]} == {d["hand_id"] for d in queue[:2]}
+    chart = dict(kind="mimir-chart", version=1, format="cash_6max", revision="sample",
+                 spot="vs_open", position="BB", opener="BTN", min_stack_bb=100, max_stack_bb=100,
+                 open_bb=2.4999999999999996, cells={"88": {"fold": 0, "call": 0.8, "raise": 0.2}})
+    with_chart = client.post(BASE + "draw", json={**body, "chart": chart}).json()
+    assert 0 < with_chart["eligible"] < 30
+    assert with_chart["eligible"] + with_chart["reasons"]["Missing chart cell"] == 150
+    assert all(d["cards"][0][0] == d["cards"][1][0] == "8" for d in with_chart["decisions"])
+    chart["cells"]["88"]["call"] = 0.9
+    assert client.post(BASE + "draw", json={**body, "chart": chart}).status_code == 422
+
+
+def test_old_sequences_replay_original_text_in_practice(session, db):
+    gold = candidates(session).json()
+    db.execute("UPDATE hand_players SET h2n_seq=? WHERE h2n_seq IS NOT NULL", [bytes([255])])
+    from app import data_generation
+    data_generation.bump()
+    assert candidates(session).json()["decisions"] == gold["decisions"]

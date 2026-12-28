@@ -1,6 +1,6 @@
 /** No spot in the filter: the top spots of the filter's hands, as Focus ranks them. Picking one opens it here. */
 import { t } from '@/lib/i18n';
-import { useMemo } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import EmptyState from '@/components/EmptyState';
 import { ListCard, ListSkeleton } from '@/components/focus/SpotList';
@@ -38,7 +38,8 @@ export default function SpotPicker() {
   const rows = spots.map((s) => spotRowFromNode(s.node, { vs_fold: s.vs_fold }));
   const columns = spotRowColumns(rows, true);
   return (
-    <section aria-label={t('Pick a spot')} className="flex max-w-6xl flex-col gap-1">
+    <section aria-label={t('Pick a spot')} className="spot-picker flex max-w-6xl flex-col gap-1"
+      style={{ '--spot-figures': 4 + Number(columns.vs_fold) + Number(columns.gain) + Number(columns.compare) } as CSSProperties}>
       <h1 className="px-1 text-sm font-medium text-foreground">{t('Pick a spot')}</h1>
       <p className="px-1 text-xs text-muted-foreground">{t('Frequent spots with lower EV relative to folding come first. Small samples need a clear difference from the field. This is a review order, not an estimate of money lost.')}</p>
       {spots.length === 0 ? <p className="px-1 text-sm text-muted-foreground">{t('No spot with enough hands yet.')}</p> : (

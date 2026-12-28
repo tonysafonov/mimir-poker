@@ -4,9 +4,10 @@ import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { bb, grouped, pct, signed } from '@/lib/format';
 import { t } from '@/lib/i18n';
-import { decisionsQuery, staleMessage } from '@/lib/training/api';
+import { decisionsQuery, EVIDENCE_PAGE_SIZE, staleMessage } from '@/lib/training/api';
 import { decisionKey, TEMPLATES } from '@/lib/training/exercise';
-import type { Assignment, Cell, Metric, Period, Report, Selection } from '@/lib/training/study';
+import type { Assignment, Cell, Decision, Metric, Report, Selection } from '@/lib/training/study';
+import { reveal } from './focus';
 import DecisionCard from './DecisionCard';
 
 const metrics: [Metric, string][] = [
@@ -24,16 +25,17 @@ function Reading({ cell }: { cell: Cell }) {
 }
 
 function Evidence({ selected, total, presentation }: { selected: Selection; total: number; presentation: boolean }) {
-  const query = useQuery(decisionsQuery(selected, total));
   const [index, setIndex] = useState(0);
-  const [pin, setPin] = useState<number | null>(null);
+  const [pin, setPin] = useState<Decision | null>(null);
+  const query = useQuery(decisionsQuery(selected, total, index));
   if (query.error) return <p role="alert">{query.error.message}</p>;
-  if (!query.data) return <p role="status">{t('Loading…')}</p>;
-  const decisions = query.data.decisions;
+  // Reserve room for the arriving card so focusing the heading can scroll beyond the table.
+  if (!query.data) return <p role="status" className="min-h-[65vh]">{t('Loading…')}</p>;
+  const decisions = query.data;
   if (!decisions.length) return <p role="status">{t('No matching decisions.')}</p>;
   const jump = (by: number) => setIndex(i => (i + by + total) % total);
-  const current = decisions[index];
-  const pair = pin !== null && pin !== index ? [decisions[pin], current] : [current];
+  const current = decisions[index % EVIDENCE_PAGE_SIZE];
+  const pair = pin && decisionKey(pin) !== decisionKey(current) ? [pin, current] : [current];
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -41,7 +43,7 @@ function Evidence({ selected, total, presentation }: { selected: Selection; tota
         <span role="status">{grouped(index + 1)} / {grouped(total)}</span>
         <Button size="sm" variant="outline" onClick={() => jump(1)}>{t('Next')}</Button>
         {total > 1 && <Button size="sm" variant="secondary" onClick={() => {
-          setPin(pin === null ? index : null);
+          setPin(pin === null ? current : null);
           if (pin === null) jump(1);
         }}>{pin === null ? t('Pin and compare') : t('Unpin')}</Button>}
       </div>
@@ -59,10 +61,11 @@ function Evidence({ selected, total, presentation }: { selected: Selection; tota
 
 interface Props {
   report: Report; initial?: Selection; presentation: boolean;
-  onMetric: (m: Metric) => void; onPractice: (a: Assignment, p: Period) => void;
+  onMetric: (m: Metric) => void; onPractice: (a: Assignment, selection: Selection) => void; restoreFocus?: boolean;
 }
-export default function Compare({ report, initial, presentation, onMetric, onPractice }: Props) {
+export default function Compare({ report, initial, presentation, onMetric, onPractice, restoreFocus }: Props) {
   const [selected, setSelected] = useState<Selection | undefined>(initial);
+  const [returning, setReturning] = useState(restoreFocus);
   const { scope, revision, metric, rows } = report;
   const row = rows.find(r => r.key === selected?.key);
   const stale = !!selected && (selected.revision !== revision || !row || selected.metric !== metric);
@@ -88,9 +91,9 @@ export default function Compare({ report, initial, presentation, onMetric, onPra
                 {(['A', 'B'] as const).map(period => (
                   <TableCell key={period}>
                     <Reading cell={r[period]} />
-                    <Button className="mt-1" size="xs" variant="outline" disabled={!r[period].opps}
+                    <Button ref={returning && initial?.key === r.key && initial?.period === period ? reveal : undefined} className="mt-1 scroll-mt-10" size="xs" variant="outline" disabled={!r[period].opps}
                       aria-label={t('Review decisions — {row}, {period}', { row: r.key === 'all' ? t('All') : r.key, period })}
-                      onClick={() => setSelected({ scope, revision, metric, key: r.key, period, sample: 'opps' })}>{t('Review decisions')}</Button>
+                      onClick={() => { setReturning(false); setSelected({ scope, revision, metric, key: r.key, period, sample: 'opps' }); }}>{t('Review decisions')}</Button>
                   </TableCell>
                 ))}
                 <TableCell className="font-medium tabular-nums">{r.delta_pp === null ? '—' : t('{delta} pp', { delta: signed(r.delta_pp) })}</TableCell>
@@ -108,7 +111,7 @@ export default function Compare({ report, initial, presentation, onMetric, onPra
       {selected && row && !stale && (
         <section className="space-y-2 border-t pt-3">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-semibold">{row.key === 'all' ? t('All') : row.key} · {selected.period}</h3>
+            <h3 key={row.key + selected.period} ref={returning ? undefined : reveal} tabIndex={-1} className="scroll-mt-4 font-semibold">{row.key === 'all' ? t('All') : row.key} · {selected.period}</h3>
             {(['opps', 'hits'] as const).map(sample => (
               <Button key={sample} size="sm" aria-pressed={selected.sample === sample}
                 variant={selected.sample === sample ? 'secondary' : 'ghost'} onClick={() => setSelected({ ...selected, sample })}>
@@ -116,7 +119,7 @@ export default function Compare({ report, initial, presentation, onMetric, onPra
               </Button>
             ))}
             {row.key !== 'all' && !!row[selected.period].opps && (
-              <Button size="sm" onClick={() => onPractice(TEMPLATES[row.key === 'BTN' ? 0 : 1], selected.period)}>{t('Practise all opportunities')}</Button>
+              <Button size="sm" onClick={() => onPractice(TEMPLATES[row.key === 'BTN' ? 0 : 1], selected)}>{t('Practise all opportunities')}</Button>
             )}
           </div>
           <Evidence key={JSON.stringify(selected)} selected={selected} total={row[selected.period][selected.sample]} presentation={presentation} />

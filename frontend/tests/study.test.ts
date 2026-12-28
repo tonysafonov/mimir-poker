@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readPages } from '../src/lib/training/api';
-import { coverage, draw, exclusion, followUp, handClass, isAssignment, isChart, progress, scopeOf, suggestedAssignment, TEMPLATES, validWindows, windows } from '../src/lib/training/exercise';
+import { checkedPage, EVIDENCE_PAGE_SIZE } from '../src/lib/training/api';
+import { availableWindows, coverage, draw, invalidCell, linkedSpot, outsideData, exclusion, followUp, handClass, isAssignment, isChart, progress, scopeOf, suggestedAssignment, TEMPLATES, validWindows, windows } from '../src/lib/training/exercise';
 import type { Attempt, Chart, Decision, Exercise, FixedScope } from '../src/lib/training/study';
 import { FOCUS_PATH, PRACTICE_PATH, SPOT_REVIEW_PATH, modernTabFor, screenTitle } from '../src/lib/screens';
 
@@ -93,18 +93,50 @@ test('the shuffled queue contains only references and a new answer clears only t
   assert.equal(p.history.length, 2);
 });
 
-test('paging checks every decision identity, count and revision before returning the sample', async () => {
-  const page = { decisions: [d], revision: 'r1', total: 2 };
-  const next = { ...page, decisions: [{ ...d, hand_id: 'demo-2' }] };
-  const result = await readPages(async offset => offset === 0 ? page : next);
-  assert.deepEqual(result.decisions, [...page.decisions, ...next.decisions]);
-  for (const bad of [page, { ...next, revision: 'r2' }, { ...next, total: 1 }, { ...next, decisions: [] }]) {
-    await assert.rejects(readPages(async offset => offset === 0 ? page : bad), /Refresh both periods/);
+test('only the requested page is required and it must match the original comparison', () => {
+  const page = { decisions: [d], revision: 'r1', total: EVIDENCE_PAGE_SIZE + 1 };
+  assert.deepEqual(checkedPage(page, 'r1', page.total, EVIDENCE_PAGE_SIZE), [d]);
+  for (const bad of [{ ...page, revision: 'r2' }, { ...page, total: 1 }, { ...page, decisions: [] }]) {
+    assert.throws(() => checkedPage(bad, 'r1', page.total, EVIDENCE_PAGE_SIZE), /Refresh both periods/);
   }
-  await assert.rejects(readPages(async () => page, { total: 3, revision: 'r1' }), /Refresh both periods/);
+  assert.throws(() => checkedPage({ ...page, decisions: [d, d], total: 2 }, 'r1', 2, 0), /Refresh both periods/);
+  assert.throws(() => checkedPage(page, 'r1', page.total, 0), /Refresh both periods/);
+});
+
+test('bb conversion tolerates floating point noise only at opens and inclusive stack limits', () => {
+  const three = { ...chart, open_bb: 3 };
+  assert.equal(exclusion({ ...d, open_bb: 0.30 / 0.10 }, task, three), null);
+  assert.equal(exclusion({ ...d, open_bb: 0.31 / 0.10 }, task, three), 'Different open size');
+  assert.equal(exclusion({ ...d, open_bb: 3.00001 }, task, three), 'Different open size');
+  assert.equal(exclusion({ ...d, effective_stack_bb: 100.00000000001 }, task, chart), null);
+  assert.equal(exclusion({ ...d, effective_stack_bb: 79.9999 }, task, chart), 'Outside the stack range');
+  assert.equal(invalidCell({ cells: { ...chart.cells, '88': { call: 0.9, raise: 0.3, fold: 0 } } }), '88');
+});
+
+test('archived data suggests two complete windows only when both can fit', () => {
+  const now = new Date(2026, 11, 20);
+  const data = { date_from: '2026-01-02', date_to: '2026-01-11' };
+  const pair = availableWindows(data, now)!;
+  assert.equal(outsideData(windows(now), data), true);
+  assert.equal(outsideData(pair, data), false);
+  assert.equal(pair.A.date_to, '2026-01-06');
+  assert.equal(pair.B.date_from, '2026-01-07');
+  assert.equal(availableWindows({ date_from: '2026-12-19', date_to: '2026-12-21' }, now), null);
+});
+
+test('a new spot with a recycled id does not inherit an exercise, even with the same checkpoint', () => {
+  const exercise = { id: 'x', scope, spot_id: 1, spot_instance_id: 'original', assignment: task, created_at: d.played_at, chart };
+  assert.ok(linkedSpot(exercise, { id: 1, instance_id: 'original' }));
+  assert.equal(linkedSpot(exercise, { id: 1, instance_id: 'new' }), false);
+  assert.equal(linkedSpot(exercise, { id: 1 }), false);
+  assert.equal(linkedSpot({ ...exercise, spot_instance_id: undefined }, { id: 1 }), false);
 });
 
 test('a compatible spot suggests an exercise, conflicting seats and unsupported formats stay unresolved', () => {
+  assert.equal(suggestedAssignment([{ k: 'pos', v: ['BB'] }, { k: 'raiser', v: ['BTN'] },
+    { k: 'faced', street: 'preflop', a: 'open_raise' }])?.opener, 'BTN');
+  assert.equal(suggestedAssignment([{ k: 'pos', v: ['BB'] }, { k: 'raiser', v: ['BTN'] },
+    { k: 'row', key: 'F01' }]), null);
   assert.equal(suggestedAssignment([{ k: 'pos', v: ['CO'] }, { k: 'raiser', v: ['MP'] }])?.opener, 'MP');
   assert.equal(suggestedAssignment([{ k: 'pos', v: ['BTN'] }, { k: 'faced', street: 'preflop', a: 'unopened' }])?.spot, 'rfi');
   assert.equal(suggestedAssignment([{ k: 'pos', v: ['MP'] }, { k: 'raiser', v: ['CO'] }]), null);

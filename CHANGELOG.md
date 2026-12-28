@@ -31,6 +31,13 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
 
 ### Study and practice
 
+- Hide private drafts and reset card visibility in presentation mode.
+  Invalid chart imports leave the last valid selection intact. Exercises
+  keep their original spot identity and validate the chart at save time.
+- Count training candidates in one pass, draw a bounded sample and load
+  only selected decisions when returning to an exercise. The recorded tour
+  explains which workflows require the local app.
+
 - Focus and Spot Review link to a two-period comparison of big blind decisions in
   six-max cash games. Review a pair of hands, save an exercise and repeat decisions
   marked for review. Import and export an assignment without sharing hand histories.

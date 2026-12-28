@@ -1,5 +1,6 @@
 /** Local practice only. Rates and eligibility for the BB report always come from Core. */
 import { addDays, differenceInCalendarDays, format, parseISO, startOfMonth, subMonths } from 'date-fns';
+import type { SavedSpot } from '@/lib/spots/types';
 import type { Step } from '@/lib/reports/types';
 import { ALL_CLASSES, RANKS } from '@/lib/reports/range-grid';
 import { t } from '@/lib/i18n';
@@ -51,6 +52,11 @@ function weights(v: unknown): v is Weights {
     && Object.values(v).every(n => typeof n === 'number' && n >= 0 && n <= 1)
     && Math.abs(Number(v.fold) + Number(v.call) + Number(v.raise) - 1) < 1e-8;
 }
+export function invalidCell(v: unknown) {
+  if (!object(v) || !object(v.cells)) return undefined;
+  return Object.entries(v.cells).find(([k, w]) => !ALL_CLASSES.includes(k) || !weights(w))?.[0];
+}
+
 export function isChart(v: unknown): v is Chart {
   return object(v) && exact(v, ['kind', 'version', 'format', 'revision', ...situation,
     'open_bb', 'min_stack_bb', 'max_stack_bb', 'cells'])
@@ -59,14 +65,22 @@ export function isChart(v: unknown): v is Chart {
     && positive(v.min_stack_bb) && positive(v.max_stack_bb) && v.min_stack_bb <= v.max_stack_bb
     && (v.spot === 'rfi' ? v.open_bb === null : positive(v.open_bb) && v.open_bb > 1)
     && object(v.cells) && Object.keys(v.cells).length > 0
-    && Object.entries(v.cells).every(([k, w]) => ALL_CLASSES.includes(k) && weights(w));
+    && invalidCell(v) === undefined;
+}
+
+export function linkedSpot(e: Exercise, spot?: Pick<SavedSpot, 'id' | 'instance_id'>) {
+  return !!e.spot_instance_id && !!spot && e.spot_id === spot.id && e.spot_instance_id === spot.instance_id;
 }
 
 export function suggestedAssignment(steps: Step[]): Assignment | null {
+  if (steps.some(s => (s.k === 'faced' && (s.street !== 'preflop' || !['unopened', 'open_raise'].includes(s.a)))
+    || s.k === 'next' || s.k === 'pot' || (s.k === 'row' && !/^P26[FCR]$/.test(s.key)))) return null;
   const pos = steps.find(s => s.k === 'pos');
   const raiser = steps.find(s => s.k === 'raiser');
   const faced = steps.find(s => s.k === 'faced');
   if (!pos || pos.v.length !== 1 || (raiser && raiser.v.length !== 1)) return null;
+  if (steps.some(s => (s.k === 'pos' && (s.v.length !== 1 || s.v[0] !== pos.v[0]))
+    || (s.k === 'raiser' && (s.v.length !== 1 || s.v[0] !== raiser?.v[0])))) return null;
   const position = pos.v[0];
   const opener = raiser?.v[0] ?? null;
   const rfi = faced?.street === 'preflop' && faced.a === 'unopened';
@@ -84,14 +98,17 @@ export function handClass(cards: Decision['cards']) {
 export function fits(a: Assignment, chart: Chart) {
   return a.position === chart.position && a.opener === chart.opener && a.spot === chart.spot;
 }
+// Match the server's bb conversion tolerance. Display rounding would merge different bets.
+const BB_TOLERANCE = 1e-8;
 export function exclusion(d: Decision, a: Assignment, chart: Chart | null) {
   if (d.opener !== a.opener || (chart && !fits(a, chart))) return t('Different position');
   const cls = handClass(d.cards);
   if (!cls) return t('Unknown cards');
   if (!chart) return null;
-  if (chart.open_bb !== d.open_bb) return t('Different open size');
+  if (chart.open_bb !== d.open_bb && (chart.open_bb === null || d.open_bb === null
+    || Math.abs(chart.open_bb - d.open_bb) > BB_TOLERANCE)) return t('Different open size');
   const stack = a.spot === 'rfi' ? d.stack_bb : d.effective_stack_bb;
-  if (!(stack >= chart.min_stack_bb && stack <= chart.max_stack_bb)) return t('Outside the stack range');
+  if (!(stack >= chart.min_stack_bb - BB_TOLERANCE && stack <= chart.max_stack_bb + BB_TOLERANCE)) return t('Outside the stack range');
   const cell = chart.cells[cls];
   if (!cell) return t('Missing chart cell');
   if (cell.raise > 0 && !d.can_raise) return t('Raise unavailable');
@@ -143,6 +160,23 @@ export function windows(now: Date, selected?: Bounds) {
     B: { date_from: day(subMonths(month, 1)), date_to: yesterday(month) },
   };
 }
+export function outsideData(bounds: Pick<StudyScope, 'A' | 'B'>, data: Bounds) {
+  return [bounds.A, bounds.B].some(p => p.date_to < data.date_from || p.date_from > data.date_to);
+}
+
+/** Offer two non-overlapping windows inside the available complete days. Never apply automatically. */
+export function availableWindows(data: Bounds, now: Date) {
+  const last = data.date_to < day(now) ? data.date_to : yesterday(now);
+  const start = parseISO(data.date_from);
+  const days = differenceInCalendarDays(parseISO(last), start) + 1;
+  if (days < 2) return null;
+  const middle = addDays(start, Math.floor(days / 2));
+  return {
+    A: { date_from: data.date_from, date_to: yesterday(middle) },
+    B: { date_from: day(middle), date_to: last },
+  };
+}
+
 export function validWindows({ A, B }: Pick<StudyScope, 'A' | 'B'>, now: Date) {
   const valid = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(parseISO(s).getTime());
   return [A, B].every(p => valid(p.date_from) && valid(p.date_to) && p.date_from <= p.date_to)

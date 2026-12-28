@@ -7,7 +7,8 @@ import { formatDateTime, grouped } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { savedSpotsQuery } from '@/lib/spots/api';
 import { practiceQuery } from '@/lib/training/api';
-import { actionName, decisionKey, exclusion, followUp, isAssignment, isChart, progress, scopeOf, seatLabel } from '@/lib/training/exercise';
+import { actionName, decisionKey, exclusion, followUp, isAssignment, isChart, linkedSpot, progress, scopeOf, seatLabel } from '@/lib/training/exercise';
+import type { SavedSpot } from '@/lib/spots/types';
 import type { Attempt, DecisionRef, Exercise, Journal, StudyScope } from '@/lib/training/study';
 import DecisionCard from './DecisionCard';
 
@@ -16,9 +17,9 @@ interface Props {
   start: (e: Exercise, queue: DecisionRef[]) => void;
   revisit: (e: Exercise, scope: StudyScope) => void;
   clear: (id: string | null) => void;
-  spotId?: number;
+  source?: SavedSpot;
 }
-export default function History({ workspaceId, journal, busy, start, revisit, clear, presentation, spotId }: Props) {
+export default function History({ workspaceId, journal, busy, start, revisit, clear, presentation, source }: Props) {
   const { checkpoints } = useWorkspace();
   const startHour = useDayStartHour();
   const spots = useQuery(savedSpotsQuery(workspaceId));
@@ -32,7 +33,7 @@ export default function History({ workspaceId, journal, busy, start, revisit, cl
       <Button variant="ghost" size="sm" onClick={() => setConfirm(undefined)}>{t('Cancel')}</Button>
     </div>
   ) : <Button variant="ghost" size="sm" disabled={busy} onClick={() => setConfirm(id)}>{id ? t('Remove exercise') : t('Clear history')}</Button>;
-  if (spotId) exercises.sort((a, b) => Number(b.spot_id === spotId) - Number(a.spot_id === spotId));
+  if (source) exercises.sort((a, b) => Number(linkedSpot(b, source)) - Number(linkedSpot(a, source)));
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
@@ -42,7 +43,7 @@ export default function History({ workspaceId, journal, busy, start, revisit, cl
       {exercises.map(e => {
         const { scope: s } = e;
         const { history, completed, pending, review } = progress(e, journal.attempts);
-        const saved = spots.data?.spots.find(item => item.id === e.spot_id);
+        const saved = spots.data?.spots.find(item => linkedSpot(e, item));
         const invalid = !isAssignment(e.assignment) || (e.chart !== null && !isChart(e.chart));
         const lost = e.spot_id !== null && (!saved || saved.work?.checkpoint_id !== s.checkpoint_id);
         const checkpoint = checkpoints.find(c => c.id === s.checkpoint_id);
@@ -86,17 +87,17 @@ export default function History({ workspaceId, journal, busy, start, revisit, cl
 
 interface RoundProps {
   exercise: Exercise; queue: DecisionRef[]; presentation: boolean; busy: boolean;
-  finish: () => void; record: (a: Attempt) => (Promise<void>); statVersion: number;
+  finish: () => void; record: (a: Attempt) => (Promise<void>);
 }
-export function Round({ exercise: e, queue, finish, record, presentation, busy, statVersion }: RoundProps) {
+export function Round({ exercise: e, queue, finish, record, presentation, busy }: RoundProps) {
   const [index, setIndex] = useState(0);
   const { assignment: a, scope: s } = e;
-  const query = useQuery(practiceQuery({ scope: scopeOf(s), period: s.period, spot: a.spot, position: a.position, opener: a.opener }));
+  const query = useQuery(practiceQuery({ scope: scopeOf(s), period: s.period, spot: a.spot, position: a.position, opener: a.opener }, queue));
   if (query.error) return <p role="alert">{query.error.message}</p>;
   if (!query.data) return <p role="status">{t('Loading…')}</p>;
   const ref = queue[index];
   const d = query.data.decisions.find(item => decisionKey(item) === decisionKey(ref));
-  if (!d || s.stat_version !== statVersion || exclusion(d, a, e.chart)) {
+  if (!d || s.stat_version !== query.data.stat_version || exclusion(d, a, e.chart)) {
     return <p role="alert">{t('The original decision or definition is unavailable. No replacement was made.')}</p>;
   }
   return (
