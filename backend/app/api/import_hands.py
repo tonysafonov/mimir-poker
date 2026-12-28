@@ -274,6 +274,7 @@ def _insert_tables(
     touched: set[int] | None = None,
     inserted: list[str] | None = None,
     heroes: set[int] | None = None,
+    import_source: str | None = None,
 ) -> int:
     """Write one batch of app.import_worker tables: resolve the players, insert, and for a
     rebuild write the re-parsed hands columns back (`rit`). `facts`: the batch's hp_row_facts
@@ -296,6 +297,9 @@ def _insert_tables(
         pa_facts = _shift_ids(facts, hp_base, ("hp_id",))
         pa_bets = _shift_ids(bets, hp_base, ("hp_id",))
         pa_answers = _shift_ids(answers, hp_base, ("hp_id", "bet_hp_id"))
+    if hands is not None and import_source is not None:
+        import pyarrow as pa
+        hands = hands.append_column("import_source", pa.repeat(import_source, hands.num_rows))
     _insert_arrays(db, hands, pa_hp, board, in_transaction=in_transaction, pa_facts=pa_facts,
                    pa_bets=pa_bets, pa_answers=pa_answers)
     n_tournament = 0
@@ -632,6 +636,7 @@ def _run_import(
     workspace_id: int,
     *,
     unsupported: list[str],
+    import_source: str | None = None,
     cancel: threading.Event | None = None,
     date_range: tuple | None = None,
     pre_errors: list[str] | None = None,
@@ -753,7 +758,8 @@ def _run_import(
                         st["tournament_hands"] += _insert_tables(
                             db, res.hands, res.hp, res.board, facts=res.facts,
                             bets=res.bets, answers=res.answers,
-                            touched=st["touched"], inserted=st["inserted"], heroes=st["heroes"])
+                            import_source=import_source, touched=st["touched"],
+                            inserted=st["inserted"], heroes=st["heroes"])
                         st["t_db"] += time.perf_counter() - t0
                         st["imported"] += res.hand_count - len(gone)
                     elif replace:
@@ -766,6 +772,8 @@ def _run_import(
                 if on_batch is not None:
                     on_batch(st)
             results.close()  # a cancelled job's pool stops before the player pass
+            if import_source == "study_sample" and (st["errors"] or st["imported"] != total):
+                raise HTTPException(409, "sample_import_failed")
             _finalize_writes(db, workspace_id, st["touched"], st["heroes"])
     finally:
         results.close()  # stops the pool (cancel, failure, shutdown)
@@ -1024,6 +1032,7 @@ def _stream_source(
     date_from: str | None = None,
     date_to: str | None = None,
     on_end: "Callable[[], None] | None" = None,
+    import_source: str | None = None,
     additional_errors: int = 0,
     summaries: "Callable[[], Iterable[str]] | None" = None,
 ) -> StreamingResponse:
@@ -1107,7 +1116,7 @@ def _stream_source(
             st = _run_import(db, _chunks(batches, unsupported), total, workspace_id,
                              unsupported=unsupported, cancel=cancel, date_range=date_range,
                              pre_errors=pre_errors, additional_errors=additional_errors,
-                             on_batch=progress, summaries=summaries)
+                             on_batch=progress, summaries=summaries, import_source=import_source)
             _announce(workspace_id, st["inserted"], replaced=bool(st["replaced"]))
             _checkpoint_after_bulk(db)
         finally:
@@ -1377,7 +1386,7 @@ def import_files(files: list[UploadFile] = File(...), workspace_id: int = 1):
         items, _, summaries = _prepare_upload(files, root)
         with db_lock(), closing(_upload_batches(items)) as batches:
             return _process_batches(get_db(), batches, sum(i.count for i in items), workspace_id,
-                                    lambda: _spooled_summaries(summaries))
+                                    lambda: _spooled_summaries(summaries), import_source="upload")
 
 
 @router.post("/import/files/stream")
@@ -1392,7 +1401,7 @@ def import_files_stream(
         items, file_count, summaries = _prepare_upload(files, spool.name)
         return _stream_source(
             lambda: _upload_batches(items), sum(i.count for i in items), file_count, workspace_id,
-            date_from=date_from, date_to=date_to, on_end=spool.cleanup,
+            date_from=date_from, date_to=date_to, on_end=spool.cleanup, import_source="upload",
             summaries=(lambda: _spooled_summaries(summaries)) if summaries else None,
         )
     except BaseException:
@@ -1401,7 +1410,7 @@ def import_files_stream(
 
 
 def import_hand_texts(db, hands: list[tuple[str, object]], workspace_id: int, *,
-                      full_finalize: bool = True) -> dict:
+                      full_finalize: bool = True, import_source: str | None = None) -> dict:
     """Import a small set of (hand_text, parser) without streaming (auto-import: a few
     hands per tick). Caller holds the write lock.
 
@@ -1456,7 +1465,8 @@ def import_hand_texts(db, hands: list[tuple[str, object]], workspace_id: int, *,
             for res in results:
                 n_tournament += _insert_tables(db, res.hands, res.hp, res.board, facts=res.facts,
                                                bets=res.bets, answers=res.answers,
-                                               touched=touched, inserted=inserted, heroes=heroes)
+                                               import_source=import_source, touched=touched,
+                                               inserted=inserted, heroes=heroes)
                 imported += res.hand_count
             if full_finalize:
                 _finalize_writes(db, workspace_id, touched, heroes)
@@ -1495,11 +1505,11 @@ def _process_hands(db, text_contents: list[str], workspace_id: int = 1) -> Impor
                             (lambda: summary_texts) if summary_texts else None)
 
 
-def _process_batches(db, batches, total, workspace_id, summaries) -> ImportResult:
+def _process_batches(db, batches, total, workspace_id, summaries, *, import_source=None) -> ImportResult:
     unsupported: list[str] = []
     try:
         st = _run_import(db, _chunks(batches, unsupported), total, workspace_id,
-                         unsupported=unsupported, summaries=summaries)
+                         unsupported=unsupported, summaries=summaries, import_source=import_source)
         _announce(workspace_id, st["inserted"], replaced=bool(st["replaced"]))
         _checkpoint_after_bulk(db)
     finally:
@@ -1870,6 +1880,9 @@ def _restore_file(path: str) -> int:
         _check_shutdown()
         with replace_database(path) as db:
             config_sections.quarantine_restored_folders(db)
+            # A backup can contain arbitrary provenance claims. Never let it mint a
+            # trusted sample, even when it came from a previous Mimir installation.
+            db.execute("UPDATE hands SET import_source = 'restored' WHERE import_source = 'study_sample'")
             auto_import.forget_all(db)
             data_version.new_identity(db)
             _check_shutdown()

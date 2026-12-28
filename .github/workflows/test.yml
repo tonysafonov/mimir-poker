@@ -1,14 +1,14 @@
 name: Tests
 
 # Backend (pytest, parallel) and frontend (unit tests, lint, type check, app and landing builds)
-# on every push and pull request to main. Actions are pinned to commit SHAs like in
+# on main and pull requests in the release stack. Actions are pinned to commit SHAs like in
 # release.yml. Dependency caches are fine here: nothing built by this workflow is shipped.
 
 on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, dev, core/release-readiness, feat/study]
   workflow_dispatch:
   workflow_call:
 

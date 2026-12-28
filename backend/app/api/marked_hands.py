@@ -347,7 +347,7 @@ def import_marked(files: list[UploadFile] = File(...), workspace_id: int = Query
             total = sum(item.count for item in items) + len(json_hands)
             if total or summaries:
                 r = ih._process_batches(db, iter([hands_to_import()]), total, workspace_id,
-                                        lambda: ih._spooled_summaries(summaries))
+                                        lambda: ih._spooled_summaries(summaries), import_source="marked")
                 result.imported += r.imported
                 result.duplicates += r.duplicates
                 result.errors += r.errors

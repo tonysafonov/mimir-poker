@@ -64,6 +64,8 @@ SESSION_KEY = "data_version.session"
 
 # POST endpoints that only read (their bodies carry a query): they don't move the revision
 READ_ONLY_POSTS = frozenset({
+    "/api/study/v1/compare",
+    "/api/study/v1/decisions",
     "/api/reports/spot",
     "/api/reports/split",
     "/api/reports/preflop-range",

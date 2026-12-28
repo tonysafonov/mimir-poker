@@ -19,6 +19,7 @@ _SCOPED = re.compile(r"session_scope|is_tournament|session_type|hp_scope|hands_s
 
 # Modules whose reads mean every hand, cash and tournament
 UNSCOPED = {
+    "api/study.py": "sample import requires a workspace empty of cash and tournament hands",
     "clock_db.py": "re-localises every stored time after a time zone change (a write)",
     "config_sections.py": "'has the database any hands' for the rebuild-required check",
     "data_version.py": "the data fingerprint: changes with every hand",
@@ -54,6 +55,8 @@ READS = {
     "api/session_types.py": 1,
     "api/sessions.py": 2,
     "api/stats.py": 5,
+    "api/study.py": 1,  # sample import checks the whole workspace for emptiness
+    "study.py": 5,  # six-max cash scope and sequence / opener seats
     "api/workspaces.py": 2,       # + Data's hands by month (cash and tournament counted apart)
     "bet_facts_backfill.py": 6,   # the fill reads every hand of both types (UNSCOPED)
     "unsupported_hands.py": 3,    # moves a room no longer read out of the stats (UNSCOPED)

@@ -865,6 +865,9 @@ def _init_schema(conn: duckdb.DuckDBPyConnection, *, new_file: bool) -> None:
         # step); bb_amount stays the main blind every bb value divides by. NULL until the
         # STAT_VERSION 32 rebuild: readers fall back to bb_amount.
         ("limit_bb", "DECIMAL(18,3)"),
+        # Ingestion path, never inferred from file names, rooms or existing history.
+        # NULL on older rows. Rebuilds update facts without changing this value.
+        ("import_source", "VARCHAR"),
     ]:
         _add_column_if_missing(conn, "hands", col, default)
     # hand_players copy of the session type (readers of hand_players alone filter without a
