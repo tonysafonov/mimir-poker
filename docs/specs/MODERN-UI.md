@@ -2,8 +2,8 @@
 
 The 0.1.0 source alpha uses a single layout. The earlier classic layout was
 removed before 0.1.0. Its screen URLs redirect to the corresponding tabs.
-Focus and Spot Review are planned for 0.2.0. While `FOCUS_HIDDEN` is set,
-their URLs open Home. See [screen definitions](../../frontend/src/lib/screens.ts)
+Focus opens separate cash and tournament checklists. Spot Review and Practice
+are screens within Focus. See [screen definitions](../../frontend/src/lib/screens.ts)
 and the [architecture guide](../ARCHITECTURE.md).
 
 ## Why
@@ -1481,8 +1481,20 @@ are tooltips.
   the tournament checklist's stack switch.
 - "Work on this" saves the spot as a work item and stays on the page.
 
-Practice (`views/modern/training/PracticeScreen.tsx`, `lib/training/practice.ts`) has no route: it is
-frozen until a reference to check answers against exists.
+## Study and practice
+
+`/training/practice` opens from cash Focus, Stats, Spots and Spot Review. It keeps
+Focus lit. Its own selector shows the exact player, room, stake and dates and
+requires acknowledgement of filters omitted from the study. Returning to
+the previous tab leaves the global filter intact. The comparison and the
+exercises cover six-max cash hands. Tournament Focus retains its stack controls
+and leads to Spot Review.
+
+The [study guide](STUDY.md) describes the decision queue, optional strategy
+chart, portable assignments and saved progress. See
+[`PracticeScreen.tsx`](../../frontend/src/views/modern/training/PracticeScreen.tsx)
+for navigation and [the local model](../../frontend/src/lib/training/exercise.ts)
+for eligibility, dates and queue rules.
 
 ## Import
 

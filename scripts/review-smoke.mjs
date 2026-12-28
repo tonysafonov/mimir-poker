@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { studySmoke } from './study-smoke.mjs';
 import { chromium } from 'playwright-core';
 import { checkLocalPort, worktreePorts } from './dev.mjs';
 
@@ -92,6 +93,7 @@ try {
   await page.evaluate(() => localStorage.setItem('ohm.locale', 'ru'));
   await page.reload();
   assert.equal(await page.getByRole('textbox', { name: 'Заметки', exact: true }).inputValue(), note);
+  await studySmoke(page, base, evidence);
   assert.deepEqual(errors, []);
   console.log('Review smoke check passed.');
 } finally {

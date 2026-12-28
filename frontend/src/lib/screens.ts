@@ -45,16 +45,8 @@ export interface ModernTab {
   group?: 'explore';
 }
 
-/**
- * Focus is hidden until 0.2.0 (the study features): no rail item, `/focus` and Spot Review (opened only from Focus) redirect
- * to Home, and nothing links to it. The code stays; set this to false to bring it back.
- */
-export const FOCUS_HIDDEN = true;
-
-const HIDDEN_TABS: ReadonlySet<ModernTabId> = new Set(FOCUS_HIDDEN ? ['focus'] : []);
-
 /** Rail order. Paths sit under /explore so they never meet the old-URL redirects (/stats, /hands). */
-const ALL_MODERN_TABS: readonly ModernTab[] = [
+export const MODERN_TABS: readonly ModernTab[] = [
   { id: 'home', path: '/home', label: t('Home') },
   { id: 'focus', path: '/focus', label: t('Focus') },
   { id: 'review', path: '/review', label: t('Review') },
@@ -68,19 +60,15 @@ const ALL_MODERN_TABS: readonly ModernTab[] = [
   { id: 'opponents', path: '/field', label: t('Field') },
 ];
 
-/** The tabs the app shows: the rail, the routes and `/` read only these. */
-export const MODERN_TABS: readonly ModernTab[] = ALL_MODERN_TABS.filter((tab) => !HIDDEN_TABS.has(tab.id));
-
-/** Paths of hidden screens: they redirect to Home. */
-export const HIDDEN_MODERN_PATHS: readonly string[] = FOCUS_HIDDEN ? ['/focus', '/training/*'] : [];
-
 /** The screen a first start opens, any unknown URL lands on, and the logo's target. */
 export const MODERN_HOME = '/home';
 
 /** Focus: where Spot Review belongs and goes back to. */
 export const FOCUS_PATH = '/focus';
 
-/** Spot Review: a screen, not a tab. Focus opens it and stays lit in the rail; `/` never returns to it. */
+/** Practice and Spot Review belong to Focus. Neither becomes the default launch page. */
+export const PRACTICE_PATH = '/training/practice';
+export const PRACTICE_SCREEN: ScreenLoader = () => import('@/views/modern/training/PracticeScreen');
 export const SPOT_REVIEW_PATH = '/training/spot';
 export const SPOT_REVIEW_SCREEN: ScreenLoader = () => import('@/views/modern/training/SpotReviewScreen');
 
@@ -164,6 +152,7 @@ export function resolveModernRoute(stored: string | null | undefined): string {
 
 /** The name the header shows for a path: a tab's label, Spot Review, Data (route /databases), Settings; null for the legacy Extras. */
 export function screenTitle(pathname: string): string | null {
+  if (pathname === PRACTICE_PATH) return t('Practice');
   if (pathname === SPOT_REVIEW_PATH) return t('Spot Review');
   const tab = modernTabFor(pathname);
   if (tab) return tab.label;

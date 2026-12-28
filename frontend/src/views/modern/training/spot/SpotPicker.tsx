@@ -12,17 +12,10 @@ import { focusStartRequest, focusTreeRequest, openSteps, rankFocus } from '@/lib
 import { NO_HERO_MESSAGE, noHeroYet } from '@/lib/import-ui';
 import { hasTarget } from '@/lib/players/target';
 import { spotRowColumns, spotRowFromNode } from '@/lib/spots/row';
-import type { Step } from '@/lib/reports/types';
 import { useModernFilter } from '../../filter/FilterContext';
 import { SPOT_PICK_SIZE } from './model';
 
-export interface PickedSpot {
-  name: string;
-  steps: Step[];
-}
-
-/** `onPick`: use the spot here instead of opening it in the filter (Practice). */
-export default function SpotPicker({ actionLabel = t('Review'), onPick }: { actionLabel?: string; onPick?: (spot: PickedSpot) => void }) {
+export default function SpotPicker() {
   const { filter, query, openSpot, clearEverything } = useModernFilter();
   const { activeWorkspace } = useWorkspace();
   const start = useQuery(spotTreeOptions('start', focusStartRequest(query)));
@@ -47,6 +40,7 @@ export default function SpotPicker({ actionLabel = t('Review'), onPick }: { acti
   return (
     <section aria-label={t('Pick a spot')} className="flex max-w-6xl flex-col gap-1">
       <h1 className="px-1 text-sm font-medium text-foreground">{t('Pick a spot')}</h1>
+      <p className="px-1 text-xs text-muted-foreground">{t('Frequent spots with lower EV relative to folding come first. Small samples need a clear difference from the field. This is a review order, not an estimate of money lost.')}</p>
       {spots.length === 0 ? <p className="px-1 text-sm text-muted-foreground">{t('No spot with enough hands yet.')}</p> : (
         <ListCard>
           <SpotRowHeader columns={columns} />
@@ -56,7 +50,7 @@ export default function SpotPicker({ actionLabel = t('Review'), onPick }: { acti
                 <SpotRow
                   row={rows[i]}
                   columns={columns}
-                  action={<Button variant="outline" size="sm" onClick={() => (onPick ? onPick({ name: rows[i].name, steps: [...spot.steps] }) : openSpot({ steps: openSteps(filter, spot.steps) }))}>{actionLabel}</Button>}
+                  action={<Button variant="outline" size="sm" onClick={() => openSpot({ steps: openSteps(filter, spot.steps) })}>{t('Review')}</Button>}
                 />
               </li>
             ))}

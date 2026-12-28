@@ -1,3 +1,5 @@
+import { Link, useLocation } from 'react-router-dom';
+import { FOCUS_PATH, PRACTICE_PATH } from '@/lib/screens';
 import type { ReactNode } from 'react';
 import { FolderUp, Database, FlaskConical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -18,6 +20,7 @@ export default function WelcomeGate({ children }: { children: ReactNode }) {
   const { activeWorkspace, activeWorkspaceId } = useWorkspace();
   const { phase, progress, importKind, importWorkspaceId, importWasEmpty, openImport, startSampleImport } = useImport();
 
+  const { pathname } = useLocation();
   const busy = phase !== 'idle';
   const busyTitle = busy ? BUSY_TITLE : undefined;
 
@@ -63,6 +66,9 @@ export default function WelcomeGate({ children }: { children: ReactNode }) {
             <Button variant="ghost" disabled={busy} title={busyTitle} onClick={() => void startSampleImport()}>
               <FlaskConical /> {t('Use sample data')}
             </Button>
+            {pathname === FOCUS_PATH && !busy && <Button variant="outline" asChild>
+              <Link to={PRACTICE_PATH} state={{ fromStudyLink: true }}>{t('Study a fictional example')}</Link>
+            </Button>}
           </div>
           <div className="max-w-lg space-y-1 text-sm text-muted-foreground">
             <p>{t('You can also drop {kinds} files anywhere.', { kinds: IMPORT_FILE_KINDS })}</p>

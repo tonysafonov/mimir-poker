@@ -13,7 +13,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { RouteFallback } from '@/components/shell/RouteFallback';
 import { ShellFallback } from '@/components/shell/ShellFallback';
 import {
-  FOCUS_HIDDEN, FOCUS_PATH, HIDDEN_MODERN_PATHS, MODERN_HOME, MODERN_SHELL, MODERN_TABS, MODERN_TAB_SCREENS, OLD_SCREEN_REDIRECTS, SCREENS, SCREEN_IDS, SPOT_REVIEW_PATH, SPOT_REVIEW_SCREEN,
+  FOCUS_PATH, PRACTICE_PATH, PRACTICE_SCREEN, MODERN_HOME, MODERN_SHELL, MODERN_TABS, MODERN_TAB_SCREENS, OLD_SCREEN_REDIRECTS, SCREENS, SCREEN_IDS, SPOT_REVIEW_PATH, SPOT_REVIEW_SCREEN,
   type ModernTabId, type ScreenId, type ScreenLoader,
 } from '@/lib/screens';
 
@@ -26,6 +26,7 @@ const TAB_COMPONENTS = Object.fromEntries(
   Object.entries(MODERN_TAB_SCREENS).map(([id, loader]) => [id, lazy(loader)]),
 ) as Record<ModernTabId, LazyExoticComponent<ComponentType>>;
 const ModernShell = lazy(MODERN_SHELL);
+const PracticeScreen = lazy(PRACTICE_SCREEN);
 const SpotReviewScreen = lazy(SPOT_REVIEW_SCREEN);
 
 /** A page without a tab (Databases, Configuration, the Extras). */
@@ -86,14 +87,9 @@ export default function App({ Router = BrowserRouter, children }: AppProps) {
             {MODERN_TABS.map((t) => (
               <Route key={t.id} path={t.path} element={<WelcomeGate><Tab id={t.id} /></WelcomeGate>} />
             ))}
-            {FOCUS_HIDDEN ? (
-              HIDDEN_MODERN_PATHS.map((p) => <Route key={p} path={p} element={<Navigate to={MODERN_HOME} replace />} />)
-            ) : (
-              <>
-                <Route path={SPOT_REVIEW_PATH} element={<WelcomeGate><SpotReviewScreen /></WelcomeGate>} />
-                <Route path="/training/*" element={<Navigate to={FOCUS_PATH} replace />} />
-              </>
-            )}
+            <Route path={SPOT_REVIEW_PATH} element={<WelcomeGate><SpotReviewScreen /></WelcomeGate>} />
+            <Route path={PRACTICE_PATH} element={<PracticeScreen />} />
+            <Route path="/training/*" element={<Navigate to={FOCUS_PATH} replace />} />
             {Object.entries(OLD_SCREEN_REDIRECTS).map(([from, to]) => (
               <Route key={from} path={from} element={<ToTab to={to} />} />
             ))}

@@ -505,3 +505,8 @@ body {
     background: transparent;
   }
 }
+
+/* A study can be presented while the rest of the workspace remains private. */
+body:has([data-study-presentation]) :is([data-sidebar="header"], [data-sidebar="footer"]) {
+  display: none;
+}

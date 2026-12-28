@@ -94,6 +94,15 @@ iPoker imports are discontinued. On first startup existing iPoker hands leave al
 - In cash **Stats**, turn on **Reference values** to compare your numbers with [estimates for 6-max](docs/specs/REFERENCE-VALUES.md). Use **Edit reference values** to set your own bounds or restore the defaults. This leaves your stats and samples unchanged.
 - **Spots** lets you follow a line street by street. Compare win rates in **Results** and see how opponents react to bets in [**Field**](docs/specs/FIELD.md). Check the filter bar to see which filters apply. **Home** and **Money** have their own [scope](docs/specs/MODERN-UI.md).
 
+### Study a decision
+
+In an empty workspace, open **Focus → Study a fictional example**. Import the
+700 fictional hands and compare the same two periods by opener. Select a row to
+inspect all opportunities or just the cases. Pin a decision to compare two hands.
+Choose **Practice** to answer before revealing your recorded play. A local goal,
+your answers and the repeat queue stay in this workspace. A coach can exchange a
+[reusable assignment](docs/specs/STUDY.md) without a database.
+
 ## Hand histories
 
 Where room rules allow, import `.txt` files or ZIP archives, watch a folder, or read

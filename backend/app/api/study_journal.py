@@ -1,0 +1,207 @@
+"""Workspace-owned study journal. Snapshots travel with a database backup, never an assignment."""
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Annotated, Literal, Self
+
+from fastapi import APIRouter, HTTPException, Query
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
+
+from app.api import saved_spots
+from app.db import STAT_VERSION, db_lock, get_db, get_read_cursor
+from app.study import revision
+
+router = APIRouter()
+Key = Annotated[str, Field(min_length=1, max_length=160)]
+Seat = Literal["EP", "MP", "CO", "BTN", "SB", "BB"]
+MAX_BYTES = 4 * 1024 * 1024
+
+
+class Record(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
+
+
+class Assignment(Record):
+    kind: Literal["mimir-assignment"]
+    version: Literal[1]
+    spot: Literal["vs_open", "rfi"]
+    position: Seat
+    opener: Seat | None
+    count: int = Field(ge=1, le=30)
+    question: str = Field(max_length=1000)
+
+
+class Decision(Record):
+    hand_id: Key
+    action_index: int = Field(ge=0)
+
+
+class Period(Record):
+    date_from: Key
+    date_to: Key
+
+
+class FixedScope(Record):
+    workspace_id: int
+    site_id: int
+    player_id: int
+    stakes: Key
+    A: Period
+    B: Period
+    period: Literal["A", "B"]
+    stat_version: int
+    revision: Key
+    queue: list[Decision] = Field(max_length=500)
+    checkpoint_id: int | None
+    checkpoint_date: Key | None
+
+
+class Exercise(Record):
+    id: Key
+    spot_id: int | None
+    assignment: Assignment
+    scope: FixedScope
+    # An opaque, local snapshot. The practice UI validates chart versions and weights before use.
+    chart: dict[str, JsonValue] | None
+    created_at: Key
+
+
+class Attempt(Decision):
+    exercise_id: Key
+    choice: Literal["fold", "call", "raise", "unsure"]
+    repeat: bool
+    note: str = Field(max_length=1000)
+    answered_at: Key
+
+
+class Journal(Record):
+    version: Literal[1]
+    revision: int = Field(ge=0)
+    exercises: list[Exercise] = Field(max_length=250)
+    attempts: list[Attempt] = Field(max_length=5000)
+
+    @model_validator(mode="after")
+    def check_references(self) -> Self:
+        queues = {x.id: {(d.hand_id, d.action_index) for d in x.scope.queue} for x in self.exercises}
+        if len(queues) != len(self.exercises):
+            raise ValueError("Duplicate exercise")
+        for a in self.attempts:
+            if (a.hand_id, a.action_index) not in queues.get(a.exercise_id, ()):
+                raise ValueError("Attempt does not belong to this exercise")
+        return self
+
+
+def journal_key(workspace_id: int) -> str:
+    return f"study.journal.v1.{workspace_id}"
+
+
+def _load(db, workspace_id: int) -> Journal:
+    row = db.execute(
+        "SELECT s.value FROM workspaces w LEFT JOIN settings s ON s.key = ? WHERE w.id = ?",
+        [journal_key(workspace_id), workspace_id],
+    ).fetchone()
+    if row is None:
+        raise HTTPException(404, "Workspace not found")
+    if row[0] is None:
+        return Journal(version=1, revision=0, exercises=[], attempts=[])
+    try:
+        return Journal.model_validate_json(row[0])
+    except ValueError:
+        # Refuse to overwrite newer or damaged journals.
+        raise HTTPException(409, "Unreadable study journal") from None
+
+
+@router.get("/journal")
+def get_journal(workspace_id: int = Query(ge=1)) -> Journal:
+    return _load(get_read_cursor(), workspace_id)
+
+
+@router.put("/journal")
+def put_journal(doc: Journal, workspace_id: int = Query(ge=1)) -> Journal:
+    if any(x.scope.workspace_id != workspace_id for x in doc.exercises):
+        raise HTTPException(422, "Study scope belongs to another workspace")
+    saved = doc.model_copy(update={"revision": doc.revision + 1})
+    payload = saved.model_dump_json()
+    if len(payload.encode()) > MAX_BYTES:
+        raise HTTPException(413, "Journal exceeds 4 MiB")
+    with db_lock():
+        db = get_db()
+        if _load(db, workspace_id).revision != doc.revision:
+            raise HTTPException(409, "Study journal changed. Reload before saving.")
+        db.execute(
+            "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value=excluded.value",
+            [journal_key(workspace_id), payload],
+        )
+    return saved
+
+
+class Start(Record):
+    exercise: Exercise
+    revision: int = Field(ge=0)
+    target: str = Field(max_length=saved_spots.MAX_TARGET)
+    spot_name: str = Field(min_length=1, max_length=saved_spots.MAX_NAME)
+    spot_steps: list[dict] = Field(min_length=1, max_length=saved_spots.MAX_STEPS)
+    attach: bool
+
+
+@router.post("/start")
+def start_exercise(request: Start, workspace_id: int = Query(ge=1)) -> Journal:
+    """Save the spot and the exercise together. A rejected journal must leave neither."""
+    exercise = request.exercise
+    scope = exercise.scope
+    if scope.workspace_id != workspace_id or exercise.spot_id is not None:
+        raise HTTPException(422, "Invalid exercise scope")
+    ids = [d.hand_id for d in scope.queue]
+    if not ids or len(ids) > exercise.assignment.count or len(ids) != len(set(ids)):
+        raise HTTPException(422, "Invalid decision queue")
+
+    with db_lock():
+        db = get_db()
+        journal = _load(db, workspace_id)
+        if journal.revision != request.revision:
+            raise HTTPException(409, "Study journal changed")
+        if len(journal.exercises) >= 250:
+            raise HTTPException(413, "Study journal full")
+        if any(x.id == exercise.id for x in journal.exercises):
+            raise HTTPException(409, "Exercise already saved")
+        if scope.revision != revision(db) or scope.stat_version != STAT_VERSION:
+            raise HTTPException(409, "study_changed")
+        if scope.checkpoint_id is not None:
+            checkpoint = db.execute(
+                "SELECT checkpoint_at FROM checkpoints WHERE workspace_id=? AND id=?",
+                [workspace_id, scope.checkpoint_id],
+            ).fetchone()
+            if checkpoint is None or checkpoint[0].isoformat() != scope.checkpoint_date:
+                raise HTTPException(409, "Checkpoint changed")
+        if db.execute(
+            "SELECT COUNT(*) FROM hands WHERE workspace_id=? AND id IN (SELECT unnest(?))",
+            [workspace_id, ids],
+        ).fetchone()[0] != len(ids):
+            raise HTTPException(409, "Missing decisions")
+        spots = saved_spots._load(db, workspace_id)
+        if len(spots.spots) >= saved_spots.MAX_SPOTS:
+            raise HTTPException(413, "Saved spots full")
+        spot_id = 1 + max((s.id for s in spots.spots), default=0)
+        now = datetime.now().isoformat(timespec="seconds")
+        try:
+            spot = saved_spots.SavedSpot(
+                id=spot_id, name=request.spot_name, steps=request.spot_steps, session_type="cash",
+                created_at=now, hand_ids=ids if request.attach else [],
+                work=saved_spots.Work(
+                    status="active", started_at=now, checkpoint_id=scope.checkpoint_id, target=request.target,
+                ),
+            )
+        except ValueError:
+            raise HTTPException(422, "Invalid spot") from None
+        new = exercise.model_copy(update={"spot_id": spot_id})
+        journal.exercises.append(new)
+        spots.spots.append(spot)
+        db.execute("BEGIN")
+        try:
+            saved_spots.put_saved_spots(spots, workspace_id)
+            result = put_journal(journal, workspace_id)
+            db.execute("COMMIT")
+        except Exception:
+            db.execute("ROLLBACK")
+            raise
+        return result
