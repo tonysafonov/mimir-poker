@@ -23,11 +23,13 @@ FIXTURES = Path(__file__).parent / "fixtures"
 # Regenerate the 20k fixture with backend/tools/generate_sample.py.
 # Cash digests for the five other rooms cover synthetic examples only.
 # PokerStars mucked_cards.txt exercises reading cards by seat for names with spaces.
+# Only the euro_table and side_pot stake labels changed when the parser retained EUR.
+# Replacing their euro signs with dollar signs reproduces the previous cash digest.
 DIGESTS = {
     "ggpoker": "e6395567ebe911611a3b23921250ffd1f0b554e1139e419c0da91fef34cd7eb8",
     "partypoker": "c221db1497b90e3732eeea0b7c2de5f192226c235df7d5a868ef256476e133a9",
     "poker888": "4b95929453113dc02f53103f5c086c7b0317d70ef873e3f00ebfd0dd542746c9",
-    "pokerstars": "ad113c4e0d784361e82e3e211452ff267047edd2c880feed2c0ea12723a3b0bf",
+    "pokerstars": "fa1eb59a69f53453a39f558c7c466c76977c92e4ed1e708accf4f0681f887dd8",
     "winamax": "c3c1d14cf543d079e1cfbe0de5e05ac60bbf2ffd56840ffdd4ec5ae41ea1bc66",
     "wpn": "9988ef2843cb0138c4bb0de3437c01f2ff35d1e0e9e339fd243b4c460bbee9d3",
 }
@@ -110,6 +112,16 @@ def test_site_digest(site):
                    if not f.name.startswith("tournament_"))
     assert files
     assert _digest(site, files) == DIGESTS[site]
+
+
+@pytest.mark.parametrize(("name", "stakes"), [
+    ("euro_table", "€0.50/€1"),
+    ("side_pot", "€0.05/€0.10"),
+])
+def test_stars_cash_stakes_keep_euros(name, stakes):
+    from app.parsers import pokerstars
+    text = (FIXTURES / "pokerstars" / f"{name}.txt").read_text(encoding="utf-8")
+    assert pokerstars.parse_hand_history(text).stakes == stakes
 
 
 def test_gg_tournament_digest():
