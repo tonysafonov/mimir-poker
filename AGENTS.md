@@ -20,3 +20,13 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and the relevant section of
 - Follow the [maintainer workflow](docs/MAINTAINING.md) for PR checks and
   packaging. A build rehearsal uses workflow_dispatch on main. Running
   `make release` creates and pushes a tag and requires a release decision.
+
+## Parallel worktrees
+
+Use a separate worktree per change. On macOS or Linux, run
+`bash scripts/codex.sh setup` in a new worktree unless the local environment
+already ran it. Run `bash scripts/codex.sh preview` for a browser preview.
+It uses that checkout's `data/codex-sample` and prints its own loopback ports.
+Use fictional data only. If a port is busy, leave its owner running.
+Reserve 4242/4243 for one standard dev or Electron session. Run heavy suites
+one at a time on shared hosts, e.g. `make test ARGS="-n 2"`.

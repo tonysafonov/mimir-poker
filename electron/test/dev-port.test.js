@@ -32,3 +32,12 @@ for (const host of ['127.0.0.1', '::1']) {
   test(`dev refuses an occupied port and leaves the listener usable on ${host}`,
     t => assertPortProtected(t, host));
 }
+
+test('worktree previews use stable unprivileged port pairs outside the default pair', async () => {
+  const { worktreePorts } = await import('../../scripts/dev.mjs');
+  const ports = worktreePorts('/example/a');
+  assert.deepEqual(worktreePorts('/example/a'), ports);
+  assert.notEqual(worktreePorts('/example/b').ui, ports.ui);
+  assert.equal(ports.api, ports.ui + 1);
+  assert.ok(ports.ui >= 12000 && ports.api < 32000);
+});
