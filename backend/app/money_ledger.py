@@ -27,11 +27,10 @@ only. Mimir Poker's own: nothing here has a Hand2Note number to match.
 
 from __future__ import annotations
 
+from app.cash_currency import CASH_CURRENCY
 from app.date_filters import calendar_sql
 from app.reports.chain import case_row_filter
 
-# a cash hand's currency from its stakes text (module docstring)
-_CURRENCY = "CASE WHEN h.stakes LIKE '€%' THEN 'EUR' WHEN h.stakes LIKE '£%' THEN 'GBP' ELSE 'USD' END"
 
 
 def months(db, res) -> dict:
@@ -43,7 +42,7 @@ def months(db, res) -> dict:
     pred, params = case_row_filter(db, res, "h.id")
     sql = f"""
         SELECT strftime({calendar_sql(res.day_start)}, '%Y-%m') AS month, s.code, hp.player_id, p.username,
-               {_CURRENCY} AS currency,
+               {CASH_CURRENCY} AS currency,
                COUNT(*),
                SUM(CAST(COALESCE(hp.won, 0) AS DOUBLE)),
                SUM(CAST(COALESCE(hp.rake, 0) AS DOUBLE)),

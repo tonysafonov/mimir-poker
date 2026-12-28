@@ -3,7 +3,7 @@
  * the same in the split grids, their summary rows and the Stats tab.
  * All rounding via lib/format.
  */
-import { duration, formatBb100, formatBlinds, formatChips, formatHands, formatMoney, formatNumber, formatPercent } from '@/lib/format';
+import { cashSymbol, duration, formatBb100, formatBlinds, formatChips, formatHands, formatMoney, formatNumber, formatPercent } from '@/lib/format';
 import type { ValueFormat } from './types';
 
 export const NO_VALUE = '--';
@@ -16,7 +16,7 @@ export const NO_VALUE = '--';
 const fromWire = (v: number): number =>
   v === Number.MAX_VALUE ? Infinity : v === -Number.MAX_VALUE ? -Infinity : v;
 
-export function formatReportValue(wire: number | null | undefined, format: ValueFormat, sample: number | null = null): string {
+export function formatReportValue(wire: number | null | undefined, format: ValueFormat, sample: number | null = null, currency?: string | null): string {
   if (wire === null || wire === undefined || Number.isNaN(wire)) return NO_VALUE;
   const v = fromWire(wire);
   switch (format) {
@@ -24,7 +24,7 @@ export function formatReportValue(wire: number | null | undefined, format: Value
     case 'rate': return formatHands(v);
     case 'pct': return formatPercent(v, sample);
     case 'ratio': return formatNumber(v);
-    case 'money': return formatMoney(v);
+    case 'money': return currency === null ? NO_VALUE : formatMoney(v).replace('$', cashSymbol(currency));
     case 'chips': return formatChips(v);
     case 'bb': return formatBlinds(v);
     case 'bb100':

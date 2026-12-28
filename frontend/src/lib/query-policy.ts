@@ -336,12 +336,13 @@ export interface SessionRowLike {
   filter: { k: string; start?: unknown; end?: unknown };
   hands: number;
   last_hand_at: string;
-  won: number;
+  currency?: string | null;
+  won: number | null;
   won_bb: number;
-  won_ev: number;
+  won_ev: number | null;
 }
 
-const fingerprint = (r: SessionRowLike) => `${r.hands}|${r.last_hand_at}|${String(r.filter.end)}|${r.won}|${r.won_bb}|${r.won_ev}`;
+const fingerprint = (r: SessionRowLike) => `${r.hands}|${r.last_hand_at}|${String(r.filter.end)}|${r.currency}|${r.won}|${r.won_bb}|${r.won_ev}`;
 
 function rowsByStart(rows: readonly SessionRowLike[]): Map<string, SessionRowLike> {
   const m = new Map<string, SessionRowLike>();

@@ -189,8 +189,16 @@ def _build(db, res: Resolution, cat: stat_sets.Category, recipe_name: str | None
            "hit_label": res.ctx.name if res.has_spot else None, "stats": stats}
     if recipe_name is None:
         out["total_hands"] = res.total_hands
-    if "rakeback" in ids or "bonus" in ids:
-        out["_money"] = money_inputs(db, res)
+    if cat.session == "cash":
+        from app.reports.chain import report_currency
+        out["currency"] = report_currency(db, res)
+        for stat in stats:
+            if stat["format"] == "money":
+                stat["currency"] = out["currency"]
+                if out["currency"] is None:
+                    stat["value"] = None
+    if ("rakeback" in ids or "bonus" in ids) and out.get("currency", "USD"):
+        out["_money"] = {**money_inputs(db, res), "currency": out.get("currency", "USD")}
     return out
 
 
@@ -253,7 +261,7 @@ def money_values(db, money: dict) -> dict:
     if has_bonus and money["first"] is not None:
         lo, hi = money["first"], money["last"]
         bonus = sum(float(b["amount"]) for b in cfg.bonuses_of(db, pids)
-                    if lo <= b["date"] <= hi)
+                    if lo <= b["date"] <= hi and b.get("currency", "USD") == money.get("currency", "USD"))
     return {"rakeback": rakeback, "bonus": bonus, "has_rakeback": has_rb,
             "has_bonuses": has_bonus}
 

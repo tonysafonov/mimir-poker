@@ -18,9 +18,12 @@ function seededRng(seed: number) {
   };
 }
 
-function generateGraphPoints(count: number): GraphPoint[] {
+// This fixture has one USD stake, so every money series is present.
+type SamplePoint = { [K in keyof GraphPoint]: NonNullable<GraphPoint[K]> };
+
+function generateGraphPoints(count: number): SamplePoint[] {
   const rng = seededRng(42);
-  const points: GraphPoint[] = [];
+  const points: SamplePoint[] = [];
 
   let cumBB = 0;
   let cumEvBB = 0;

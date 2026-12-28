@@ -2,6 +2,8 @@ import type { Dictionary } from '..';
 
 /** Results tab: the answer, "Where it comes from", the tournament money (lib/results/, components/results/). */
 const entries: Dictionary = {
+  'Shared hands use different currencies.': 'В общих раздачах разные валюты.',
+  'These hands use different currencies. Totals are shown in bb.': 'В раздачах разные валюты. Итоги показаны в bb.',
   'bb/100': 'bb/100',
   'EV bb/100': 'EV bb/100',
   // the answer

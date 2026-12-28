@@ -114,3 +114,6 @@ jobs:
       - name: Build landing page
         working-directory: frontend
         run: npm run build:landing
+
+      - name: Verify the four recorded tour interactions in English and Russian
+        run: node scripts/tour-smoke.mjs

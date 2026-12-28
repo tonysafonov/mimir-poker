@@ -42,7 +42,7 @@ function HandRow({ item, reading, money, onRead }: { item: FactHand; reading: bo
         <span className="w-9 shrink-0 text-sm text-muted-foreground">{hand.position}</span>
         <span className="flex w-20 shrink-0 flex-col items-end leading-tight tabular-nums">
           <span className={cn('text-sm', toneClass(winningsTone(hand.won_bb)))}>{t('{bb} bb', { bb: signedBb(hand.won_bb) })}</span>
-          {money && <span className={cn('text-2xs', toneClass(handMoneyTone(amount)))}>{handMoney(amount)}</span>}
+          {money && <span className={cn('text-2xs', toneClass(handMoneyTone(amount)))}>{handMoney(amount, false, hand.stakes)}</span>}
         </span>
         <span className="min-w-0 text-xs text-muted-foreground">{factLine(hand, item.call)}</span>
       </button>

@@ -33,7 +33,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
-import { fixed, usd, moneyClass, bbUnits } from '@/lib/format';
+import { cashUnit } from '@/lib/results/graph-prefs';
+import { cashSymbol, fixed, moneyGrouped, moneyClass, bbUnits } from '@/lib/format';
 import { chartColors } from '@/lib/chart-theme';
 import ResultsChart, { sessionDurationHours } from '@/components/results/ResultsChart';
 import { graphHands } from '@/components/results/graph-hands';
@@ -117,6 +118,8 @@ export default function GraphPage() {
 
   const data = useMemo(() => graphResp?.points ?? [], [graphResp]);
   const sessions = useMemo(() => graphResp?.sessions ?? [], [graphResp]);
+  const currency = graphResp?.currency;
+  const usd = (v: number) => currency === null ? '—' : moneyGrouped(v, currency);
   const variance = graphResp?.variance ?? null;
 
   // Breakdown query
@@ -250,9 +253,9 @@ export default function GraphPage() {
 
   const displayToolbar = (
     <div className="flex items-center gap-2.5 px-2 py-1">
-      <ToggleGroup type="single" value={unit} onValueChange={(v) => { if (v) setUnit(v as 'bb' | 'usd'); }}>
+      <ToggleGroup type="single" value={currency === null ? 'bb' : unit} onValueChange={(v) => { if (v) setUnit(v as 'bb' | 'usd'); }}>
         <ToggleGroupItem value="bb" className="h-7 text-xs px-3">BB</ToggleGroupItem>
-        <ToggleGroupItem value="usd" className="h-7 text-xs px-3">$</ToggleGroupItem>
+        <ToggleGroupItem value="usd" disabled={currency === null} className="h-7 text-xs px-3">{cashSymbol(currency ?? undefined)}</ToggleGroupItem>
       </ToggleGroup>
       {toggleBtn('ev', 'EV', LINE_COLORS.ev, hasEVData)}
       {toggleBtn('showdown', 'SD', LINE_COLORS.showdown)}
@@ -306,7 +309,7 @@ export default function GraphPage() {
             points={data}
             sessions={sessions}
             variance={variance}
-            unit={unit}
+            unit={cashUnit(unit, currency)}
             lines={lines}
             checkpoints={showCheckpoints ? checkpoints : []}
           />
@@ -518,8 +521,8 @@ function BreakdownTable<T>({
   );
 }
 
-function renderRake(r: { rake_usd: number }) {
-  return <span className="text-red">${fixed(r.rake_usd, 2)}</span>;
+function renderRake(r: { rake_usd: number; currency?: string }) {
+  return <span className="text-red">{moneyGrouped(r.rake_usd, r.currency)}</span>;
 }
 
 const COL_WIDTHS = { label: '22%', hands: '16%', won: '18%', bb100: '16%', ev_bb100: '16%', rake: '12%' };
@@ -536,7 +539,7 @@ const stakeColumns: Column<StakeBreakdown>[] = [
     width: COL_WIDTHS.won,
     render: (r) => {
       const v = r.won_usd;
-      return <span className={moneyClass(v)}>{usd(v)}</span>;
+      return <span className={moneyClass(v)}>{moneyGrouped(v, r.currency)}</span>;
     },
   },
   {
@@ -572,7 +575,7 @@ const positionColumns: Column<PositionBreakdown>[] = [
     width: COL_WIDTHS.won,
     render: (r) => {
       const v = r.won_usd;
-      return <span className={moneyClass(v)}>{usd(v)}</span>;
+      return <span className={moneyClass(v)}>{moneyGrouped(v, r.currency)}</span>;
     },
   },
   {
@@ -608,7 +611,7 @@ const monthColumns: Column<MonthBreakdown>[] = [
     width: COL_WIDTHS.won,
     render: (r) => {
       const v = r.won_usd;
-      return <span className={moneyClass(v)}>{usd(v)}</span>;
+      return <span className={moneyClass(v)}>{moneyGrouped(v, r.currency)}</span>;
     },
   },
   {

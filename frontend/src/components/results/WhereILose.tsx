@@ -28,6 +28,7 @@ import { cn } from '@/lib/utils';
 import IntervalBar from './IntervalBar';
 import { HintWord } from './ResultsAnswer';
 import { t } from '@/lib/i18n';
+import { cashUnit } from '@/lib/results/graph-prefs';
 
 // Abbreviations players read in English (lib/i18n/README.md): not translated
 const BB100 = 'bb/100';
@@ -82,20 +83,21 @@ function RakeCells({ row, unit, muted, strong }: { row: SplitRow; unit: RowUnit;
 }
 
 /** One split report as rows with interval bars, Rake and Rake bb/100, and a Total line. */
-function SplitBars({ type, query, unit, filter }: { type: SplitType; query: ReportQuery; unit: RowUnit; filter: BreakdownFilter }) {
+function SplitBars({ type, query, unit: preference, filter }: { type: SplitType; query: ReportQuery; unit: RowUnit; filter: BreakdownFilter }) {
   const { steps, clean, narrow } = filter;
   // a facet breakdown leaves its own step out: every option stays, the picked one highlighted
   const reportQuery = useMemo(() => reportQueryFor(type, query, clean), [type, query, clean]);
   const q = useQuery({ ...splitQuery(type, reportQuery), placeholderData: keepPreviousData });
   const data = q.data?.type === type ? q.data : undefined;
+  const unit = cashUnit(preference, data?.currency);
   const rows = useMemo(() => (data ? breakdownRows(data.rows, unit, type) : []), [data, unit, type]);
   const cash = query.session_type !== 'tournament';
   // the Total: the graph of the breakdown's own query (the answer's when no row is picked)
   const graph = useQuery({ ...reportGraphQuery(reportQuery), enabled: cash });
   const total = useMemo(() => {
-    const r = cash ? totalRow(graph.data) : null;
+    const r = cash && !q.isPlaceholderData ? totalRow(graph.data) : null;
     return r ? breakdownRows([r], unit, type)[0] : null;
-  }, [cash, graph.data, unit, type]);
+  }, [cash, graph.data, unit, type, q.isPlaceholderData]);
   const scale = useMemo(() => barScale(total ? [...rows, total] : rows), [rows, total]);
   const selected = data ? selectedRowKey(type, steps, data.rows) : null;
 
@@ -124,7 +126,7 @@ function SplitBars({ type, query, unit, filter }: { type: SplitType; query: Repo
               <ScaleHead scale={scale} />
             </TableHead>
             <TableHead className={head}>{BB100}</TableHead>
-            <TableHead className={head}>{unit === 'usd' ? t('Won') : t('Won, bb')}</TableHead>
+            <TableHead className={head}>{unit !== 'bb' ? t('Won') : t('Won, bb')}</TableHead>
             <TableHead className={head}>{EV_BB100}</TableHead>
             {cash && <TableHead className={head} title={t('Rake taken from the pots won (the jackpot fee apart)')}>{t('Rake')}</TableHead>}
             {cash && <TableHead className={head}>{t('Rake bb/100')}</TableHead>}

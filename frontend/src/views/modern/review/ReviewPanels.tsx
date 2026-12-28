@@ -24,7 +24,7 @@ import UsualStats from '@/components/review/UsualStats';
 import type { SessionHandsState } from '@/components/review/useSessionHands';
 import type { HandSummary } from '@/lib/api';
 import type { GeneralFilterParams } from '@/lib/api-general';
-import { count, duration, grouped, moneyClass, signedBb, signedUsd } from '@/lib/format';
+import { count, duration, grouped, moneyClass, signedBb, signedMoneyGrouped } from '@/lib/format';
 import { SESSION_LINK } from '@/lib/modern/filter';
 import { recipeSpotQuery, reportGraphQuery, spotQuery } from '@/lib/reports/queries';
 import { sessionHeader, tournamentFacts } from '@/lib/review/figures';
@@ -259,7 +259,7 @@ export function SessionPanel({ step, row, notListed, dateLabel, onAllDates, onAl
         </Section>
       )}
       <Section title={t('Hands')} meta={filteredMeta}>
-        <SessionHands hands={hands} readingKey={readingKey} onRead={onRead} money={!tournament && !hideMoney} />
+        <SessionHands hands={hands} readingKey={readingKey} onRead={onRead} money={!tournament && !hideMoney && spot.data?.currency !== null} />
       </Section>
     </>
   ) : notReady;
@@ -326,7 +326,7 @@ function ScopeStats({ query, onNarrow, omit, hideMoney }: { query: ReportQuery; 
   }
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-1 p-2">
-      {data.stats.filter((s) => !omit?.has(s.id) && !(hideMoney && s.format === 'money')).map((s) => <ScopeStat key={s.id} stat={s} onNarrow={onNarrow} />)}
+      {data.stats.filter((s) => !omit?.has(s.id) && !((hideMoney || data.currency === null) && s.format === 'money')).map((s) => <ScopeStat key={s.id} stat={s} onNarrow={onNarrow} />)}
     </div>
   );
 }
@@ -401,15 +401,15 @@ export function ScopePanel({ title, rows, list, query, onNarrow, tournament, nar
             <Skeleton className="h-control w-96" aria-busy />
           ) : (
             <>
-              {brief && (hideMoney ? (
+              {brief && (hideMoney || brief.result === null || brief.ev === null ? (
                 <>
                   <Kpi label={t('Result')} value={t('{bb} bb', { bb: signedBb(brief.resultBb) })} className={moneyClass(brief.resultBb, 1)} />
                   <Kpi label={t('All-in EV result')} value={t('{bb} bb', { bb: signedBb(brief.evBb) })} className={moneyClass(brief.evBb, 1)} />
                 </>
               ) : (
                 <>
-                  <Kpi label={t('Result · {bb} bb', { bb: signedBb(brief.resultBb) })} value={signedUsd(brief.result)} className={moneyClass(brief.result)} />
-                  <Kpi label={t('All-in EV result · {bb} bb', { bb: signedBb(brief.evBb) })} value={signedUsd(brief.ev)} className={moneyClass(brief.ev)} />
+                  <Kpi label={t('Result · {bb} bb', { bb: signedBb(brief.resultBb) })} value={signedMoneyGrouped(brief.result, brief.currency ?? undefined)} className={moneyClass(brief.result)} />
+                  <Kpi label={t('All-in EV result · {bb} bb', { bb: signedBb(brief.evBb) })} value={signedMoneyGrouped(brief.ev, brief.currency ?? undefined)} className={moneyClass(brief.ev)} />
                 </>
               ))}
               <Kpi label={t('Sessions')} value={grouped(rows.length)} />

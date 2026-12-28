@@ -50,12 +50,13 @@ export function HandPlayersTable({ players, dense = false }: { players: HandPlay
  * blind, then the all-in EV and what the cards did when it differs (plain text colour: luck is not
  * the play's result). `large`: the reader's headline size.
  */
-export function HandResultLine({ wonBb, evBb, isCashout, bbAmount, chips = false, large = false }: {
+export function HandResultLine({ wonBb, evBb, isCashout, bbAmount, stakes, chips = false, large = false }: {
   wonBb: number;
   evBb?: number | null;
   isCashout?: boolean;
   /** The hand's big blind in money (or chips): adds the result in money. */
   bbAmount?: number;
+  stakes?: string;
   chips?: boolean;
   large?: boolean;
 }) {
@@ -69,7 +70,7 @@ export function HandResultLine({ wonBb, evBb, isCashout, bbAmount, chips = false
         {isCashout && <span className="ml-1 font-normal text-muted-foreground">{t('(EV cashout)')}</span>}
       </span>
       {money !== null && r.tone !== 'zero' && (
-        <span className="text-sm text-muted-foreground tabular-nums">{handMoney(money, chips)}</span>
+        <span className="text-sm text-muted-foreground tabular-nums">{handMoney(money, chips, stakes)}</span>
       )}
       {r.ev && (
         <span className="text-sm text-muted-foreground">

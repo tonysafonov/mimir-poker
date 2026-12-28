@@ -5,14 +5,25 @@
  * Units are remembered per graph type, as Hand2Note keeps the cash and the tournament hand graph units apart:
  * a cash graph offers Big Blinds / Money, a tournament hand graph Big Blinds / Chips, defaulting to Chips.
  */
-import { fixed, formatMoney, formatHands } from '@/lib/format';
+import { cashSymbol, fixed, formatMoney, formatHands } from '@/lib/format';
 
 /** The unit of a cash graph. */
 export type GraphUnit = 'bb' | 'usd';
 /** The unit of a tournament hand graph. */
 export type TournamentGraphUnit = 'bb' | 'chips';
 /** The unit a chart draws in: chips are the money series of tournament rows, without a currency. */
-export type ChartUnit = 'bb' | 'usd' | 'chips';
+export type CashUnit = GraphUnit | 'eur' | 'gbp';
+export type ChartUnit = CashUnit | 'chips';
+
+/** 'usd' is the saved Money option. Resolve it for this sample without changing the preference. */
+export function cashUnit(preference: CashUnit, currency: string | null = 'USD'): CashUnit {
+  if (preference === 'bb' || currency === null) return 'bb';
+  return currency === 'EUR' ? 'eur' : currency === 'GBP' ? 'gbp' : 'usd';
+}
+
+export function isMoney(unit: ChartUnit): boolean {
+  return unit !== 'bb' && unit !== 'chips';
+}
 
 export interface GraphPrefs {
   unit: GraphUnit;
@@ -38,9 +49,7 @@ export interface GraphPrefs {
  * Hand2Note's graph defaults: a cash graph starts in money (the main currency when no unit is
  * set), a tournament hand graph in chips;
  * All-in EV, both showdown lines and points of interest on, the rakeback line off.
- * Where we differ: Hand2Note converts each hand to the main currency; our hands carry no currency
- * (lib/format/h2n.ts), so the money line sums the amounts as stored and shows "$", as every money
- * value in the app does.
+ * No currency conversion. Mixed cash samples use bb even when Money is selected.
  */
 export const DEFAULT_GRAPH_PREFS: GraphPrefs = {
   unit: 'usd', tournamentUnit: 'chips', ev: true, showdown: true, nonShowdown: true, rakeback: false, poi: true,
@@ -108,7 +117,7 @@ export function graphLines(p: GraphPrefs, tournament = false): Set<GraphLine> {
  * tournament hand graph's money series) and big blinds without one.
  */
 export function chartAmount(value: number, unit: ChartUnit, digits: number): string {
-  return unit === 'usd' ? `$${fixed(value, digits)}` : fixed(value, digits);
+  return isMoney(unit) ? `${cashSymbol(unit.toUpperCase())}${fixed(value, digits)}` : fixed(value, digits);
 }
 
 /**
@@ -116,8 +125,8 @@ export function chartAmount(value: number, unit: ChartUnit, digits: number): str
  * trailing zeros) and an explicit plus on positives ("+$86.67"); bb and chips keep chartAmount.
  */
 export function graphAmount(value: number, unit: ChartUnit, plus: boolean): string {
-  if (unit !== 'usd') return (plus && value > 0 ? '+' : '') + chartAmount(value, unit, unit === 'bb' ? 1 : 0);
-  return (plus && value > 0 ? '+' : '') + formatMoney(value);
+  if (!isMoney(unit)) return (plus && value > 0 ? '+' : '') + chartAmount(value, unit, unit === 'bb' ? 1 : 0);
+  return (plus && value > 0 ? '+' : '') + formatMoney(value).replace('$', cashSymbol(unit.toUpperCase()));
 }
 
 /** X axis end label: Hand2Note's count format ("103k"). */

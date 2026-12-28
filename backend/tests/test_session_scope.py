@@ -85,12 +85,13 @@ READS = {
     "opponents_field.py": 2,      # the Field: the distinct field players and the scope's hands
                                   # (Target.hp_scope); the aggregate pass is in api/general.py
     "player_classification.py": 3,  # + the main blind per hand for bb_hands (cash rows)
-    "player_notes.py": 8,         # + optional six-max cash sample (hp and hands),
+    "player_notes.py": 9,         # + optional six-max cash sample (hp and hands),
                                   # the name card's hands (hp_scope), won from you and its
-                                  # hero-seat subquery (hp_scope); + a note's hand_id exists
+                                  # hero-seat subquery and currency join (hp_scope); + a note's hand_id exists
                                   # (by id, in its workspace or any: no screen reads); + a
                                   # workspace-less link's hand still stored (unlink_workspace)
-    "reports/chain.py": 16,        # + HU_SQL: players seated per hand (heads-up positions);
+    "reports/chain.py": 18,        # + case currency (workspace, target.hp_scope and case_row_filter)
+                                  # + HU_SQL: players seated per hand (heads-up positions);
     #                                the `nohu` seat count (same read); the `bounty` step's hand lines
     #                                (tournament rows only: t_bounty_won);
                                   # a subquery of the scoped hand_players rows (same hand), reads no other hand

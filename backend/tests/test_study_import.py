@@ -152,3 +152,21 @@ def test_same_pokerstars_limit_is_separate_by_currency(client, db):
     app_db.init_schema(db)
     import_hands._run_rebuild_sync(db)
     verify()
+
+
+def test_restore_revokes_direct_upload_status(monkeypatch, tmp_path):
+    db = _app_db(monkeypatch, tmp_path / "poker.duckdb")
+    client = TestClient(app)
+    try:
+        body = "\n\n".join(t for _, t in study_sample.sample_hands()[:30])
+        assert _upload(client, "own.txt", body).json()["imported"] == 30
+        scope = _scope(client)
+        assert study_sources(db, scope) == {"upload"}
+        archive = client.get("/api/import/export")
+        archive.raise_for_status()
+        restored = client.post("/api/import/database", files={"file": ("copy.duckdb", archive.content)})
+        restored.raise_for_status()
+        assert study_sources(app_db.get_db(), scope) == {"restored"}
+        assert _scope(client) == scope
+    finally:
+        app_db.close_db()

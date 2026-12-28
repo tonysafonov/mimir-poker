@@ -27,6 +27,7 @@ from app.h2n.seqcodec import decode_sequence
 from app.h2n.sequence import FOLD, CALL, RAISE, P_RAISE
 from app.reports.spot_tree import frequency
 from app.session_scope import H_CASH, HP_CASH, hp_cash
+from app.stats_engine import ResultCache
 
 Metric = Literal["bb_vs_steal.fold", "bb_vs_steal.call", "bb_vs_steal.reraise"]
 Group = Literal["BTN", "SB", "all"]
@@ -265,14 +266,18 @@ def revision(db) -> str:
     return fp["version"]
 
 
+def decision_sequence(blob, raw, site):
+    """Old or absent sequence caches can still have a valid original history."""
+    try:
+        seq = decode_sequence(blob) if blob else None
+    except (ValueError, IndexError):
+        seq = None
+    return seq if seq is not None else replay(raw, site)
+
+
 def _response(blob, raw, site, name, cases):
     try:
-        try:
-            seq = decode_sequence(blob)
-        except (ValueError, IndexError):
-            seq = None
-        if seq is None:
-            seq = replay(raw, site)
+        seq = decision_sequence(blob, raw, site)
         actor = seq.index[name]
         _, hit = steal.evaluate("P26F", seq, actor)
         if hit is None or seq.pos[actor] != "BB":
@@ -326,20 +331,46 @@ def _opportunities(db, scope, period=None):
             )
 
 
+# All three action frequencies share all four partitions. Retain only one
+# bounded, revision-keyed index in memory. Never cache raw histories or grants.
+_INDEX = ResultCache("study.bb", capacity=1)
+_MAX_INDEX = 50_000
+
+
+def _index(db, scope, version):
+    def compute():
+        counts = Counter()
+        by_group = {}
+        for n, (period, d) in enumerate(_opportunities(db, scope)):
+            if n == _MAX_INDEX:
+                by_group = None  # Large studies retain counts only.
+            for group in ("all", d.opener):
+                for action in ("opps", d.action):
+                    key = period, group, action
+                    counts[key] += 1
+                    if by_group is not None:
+                        by_group.setdefault(key, []).append(d)
+        if revision(db) != version:
+            raise HTTPException(409, "study_changed")
+        return counts, by_group
+    return _INDEX.get_or_compute(db, (version, scope.model_dump_json()), compute)
+
+
+def study_counts(db, scope: StudyScope) -> Counter:
+    """Read-only counts for a single validated scope and revision."""
+    return _index(db, scope, revision(db))[0].copy()
+
+
 def compare_study(db, scope: StudyScope, metric: Metric) -> dict:
     """Use a single read cursor. The caller owns the transaction and any grant."""
     version = revision(db)
     action = CompareRequest(scope=scope, metric=metric).metric.split(".")[1]
-    counts = Counter()
-    for period, d in _opportunities(db, scope):
-        for key in ("all", d.opener):
-            counts[period, key, "opps"] += 1
-            counts[period, key, "hits"] += int(d.action == action)
+    counts, _ = _index(db, scope, version)
 
     def cell(period, key):
         n = counts[period, key, "opps"]
         total = counts[period, "all", "opps"]
-        return {**frequency(counts[period, key, "hits"], n),
+        return {**frequency(counts[period, key, action], n),
                 "share_pct": round(100 * n / total, 4) if total else None}
 
     rows = []
@@ -377,16 +408,17 @@ def study_decisions(db, request: DecisionRequest) -> DecisionPage:
     if request.revision != revision(db):
         raise HTTPException(409, "study_changed")
     action = request.metric.split(".")[1]
-    page = []
-    total = 0
-    for _, decision in _opportunities(db, request.scope, request.period):
-        if request.key != "all" and request.key != decision.opener:
-            continue
-        if request.sample == "hits" and decision.action != action:
-            continue
-        if request.offset <= total < request.offset + request.limit:
-            page.append(decision)
-        total += 1
+    counts, index = _index(db, request.scope, request.revision)
+    key = request.period, request.key, action if request.sample == "hits" else "opps"
+    total = counts[key]
+    if index is not None:
+        page = index.get(key, [])[request.offset:request.offset + request.limit]
+    else:
+        from itertools import islice
+        matches = (d for _, d in _opportunities(db, request.scope, request.period)
+                   if request.key in ("all", d.opener)
+                   and (request.sample == "opps" or d.action == action))
+        page = list(islice(matches, min(total, request.offset), min(total, request.offset + request.limit)))
     if request.revision != revision(db):
         raise HTTPException(409, "study_changed")
     return DecisionPage(revision=request.revision, total=total, decisions=page)

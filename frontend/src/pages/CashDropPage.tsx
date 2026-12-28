@@ -9,7 +9,8 @@ import { queryKeys } from '@/lib/query-keys';
 import FilterBar from '@/components/FilterBar';
 import EmptyState from '@/components/EmptyState';
 import { Card, CardContent } from '@/components/ui/card';
-import { fixed } from '@/lib/format';
+import { t } from '@/lib/i18n';
+import { fixed, moneyGrouped, signedMoneyGrouped } from '@/lib/format';
 import { heat } from '@/lib/chart-theme';
 
 // ── Heatmap helpers ──────────────────────────────────────────────────
@@ -180,11 +181,11 @@ export default function CashDropPage() {
         />
       ) : (
         <>
-          {/* ── Financial Summary ── */}
+          {s.currency === null && <p className="text-xs text-muted-foreground">{t('These hands use different currencies. Totals are shown in bb.')}</p>}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
-            <SummaryCard label="Paid to Fund" value={`${fixed(s.total_paid_bb, 0)} BB`} sub={`$${fixed(s.total_paid_usd, 2)} (${s.pots_won} pots won)`} color="text-red" />
-            <SummaryCard label="Received (EV)" value={`${fixed(s.total_received_bb, 0)} BB`} sub={`$${fixed(s.total_received_usd, 2)} (${s.cash_drop_hands} drops)`} color="text-green" />
-            <SummaryCard label="Net" value={`${s.net_bb >= 0 ? '+' : ''}${fixed(s.net_bb, 0)} BB`} sub={`$${s.net_usd >= 0 ? '+' : ''}${fixed(s.net_usd, 2)}`} color={s.net_bb >= 0 ? 'text-green' : 'text-red'} />
+            <SummaryCard label="Paid to Fund" value={`${fixed(s.total_paid_bb, 0)} BB`} sub={`${s.total_paid_usd === null ? "" : moneyGrouped(s.total_paid_usd, s.currency ?? undefined)} (${s.pots_won} pots won)`} color="text-red" />
+            <SummaryCard label="Received (EV)" value={`${fixed(s.total_received_bb, 0)} BB`} sub={`${s.total_received_usd === null ? "" : moneyGrouped(s.total_received_usd, s.currency ?? undefined)} (${s.cash_drop_hands} drops)`} color="text-green" />
+            <SummaryCard label="Net" value={`${s.net_bb >= 0 ? '+' : ''}${fixed(s.net_bb, 0)} BB`} sub={s.net_usd === null ? undefined : signedMoneyGrouped(s.net_usd, s.currency ?? undefined)} color={s.net_bb >= 0 ? 'text-green' : 'text-red'} />
             <SummaryCard label="Frequency" value={s.cash_drop_hands > 0 ? `1 in ${fixed(s.frequency, 0)}` : '--'} sub={`${s.cash_drop_hands} drops in ${s.total_hands.toLocaleString()} hands`} />
           </div>
 
@@ -244,7 +245,7 @@ export default function CashDropPage() {
                   <div key={t.drop_bb} className="flex items-baseline gap-2">
                     <span className="font-medium">{fixed(t.drop_bb, 0)} BB</span>
                     <span className="text-text-muted text-sm">{t.count}x</span>
-                    <span className="text-green text-sm">${fixed(t.total_usd, 2)}</span>
+                    <span className="text-green text-sm">{t.total_usd === null ? null : moneyGrouped(t.total_usd, s.currency ?? undefined)}</span>
                   </div>
                 ))}
               </div>

@@ -1880,9 +1880,11 @@ def _restore_file(path: str) -> int:
         _check_shutdown()
         with replace_database(path) as db:
             config_sections.quarantine_restored_folders(db)
-            # A backup can contain arbitrary provenance claims. Never let it mint a
-            # trusted sample, even when it came from a previous Mimir installation.
-            db.execute("UPDATE hands SET import_source = 'restored' WHERE import_source = 'study_sample'")
+            # A database file cannot prove that its past uploads belong to the
+            # current user. Keep the hands usable locally but revoke both kinds of
+            # export eligibility, even for a backup from this installation.
+            db.execute("UPDATE hands SET import_source = 'restored' "
+                       "WHERE import_source IN ('upload', 'study_sample')")
             auto_import.forget_all(db)
             data_version.new_identity(db)
             _check_shutdown()

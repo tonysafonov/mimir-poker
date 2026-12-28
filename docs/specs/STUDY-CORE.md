@@ -71,8 +71,13 @@ when a hand is written. Existing rows stay unknown and need no rebuild. Uploads
 (TXT and ZIP), watched folders, Hand2Note and marked imports use `upload`,
 `auto`, `h2n` and `marked`. Reimporting a duplicate preserves the original path.
 Rebuilds leave the column intact. Only the built-in generator sets `study_sample`.
-A database restore changes that marker to `restored` and changes the data
-identity. Restored histories remain available for local study.
+A database restore replaces both `study_sample` and `upload` with `restored`
+and changes the data identity. Restored histories remain available for local
+study. A backup cannot establish ownership or grant access to an external client.
+
+The local service indexes direct decisions once per data revision and scope.
+It retains at most one index of up to 50,000 direct decisions. Larger
+comparisons keep only the counters and stream evidence on demand.
 
 For integrations check `study_sources(db, scope)` before computing any report,
 including non-BB and rejected hands within the selected windows. Only a set

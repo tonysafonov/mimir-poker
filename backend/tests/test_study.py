@@ -144,9 +144,13 @@ def test_real_change_edges_and_unknown_cards(client, db, replies):
             assert d["cards"] is None
             assert d["can_raise"] == (expected != 4)
     # Missing packed annotation as well as missing card facts uses the raw hand.
+    from app import study
+    # These two direct fixture edits bypass the application's write notifications.
     db.execute("UPDATE hand_players SET h2n_seq = NULL")
+    study._INDEX.clear()
     assert client.post(f"{BASE}/compare", json=body).json() == result
     db.execute("UPDATE hands SET raw_text = '' WHERE id = 'RC000000001'")
+    study._INDEX.clear()
     failed = client.post(f"{BASE}/compare", json=body)
     assert failed.status_code == 409 and failed.json()["detail"] == "evidence_unavailable"
 
@@ -233,3 +237,43 @@ def test_one_opener_absent_is_not_a_measured_zero(client, db, replies):
     assert r["rows"][1]["B"] == dict(hits=0, opps=0, pct=None, ci=None, share_pct=0)
     assert r["rows"][1]["delta_pp"] is None
     assert not r["mix_explains_gap"] and r["predicted_hits"] is None
+
+
+def test_report_and_pages_share_one_pass_per_revision(client, scope, monkeypatch):
+    from app import study, data_version
+
+    calls = 0
+    read = study._opportunities
+
+    def traced(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        yield from read(*args, **kwargs)
+
+    monkeypatch.setattr(study, "_opportunities", traced)
+    body = dict(scope=scope, metric="bb_vs_steal.fold")
+    version = client.post(f"{BASE}/compare", json=body).json()["revision"]
+    for metric in ("call", "reraise"):
+        assert client.post(f"{BASE}/compare", json=dict(scope=scope, metric=f"bb_vs_steal.{metric}")).status_code == 200
+    req = dict(**body, period="B", key="BTN", sample="opps", revision=version, limit=50)
+    hands = []
+    for offset in (0, 50, 100):
+        page = client.post(f"{BASE}/decisions", json=dict(**req, offset=offset)).json()
+        hands.extend(d["hand_id"] for d in page["decisions"])
+    assert len(set(hands)) == 150 and calls == 1
+    data_version.note_change()
+    assert client.post(f"{BASE}/decisions", json=req).status_code == 409
+    assert client.post(f"{BASE}/compare", json=body).status_code == 200
+    assert calls == 2
+
+
+def test_bounded_index_fallback_preserves_paging(client, scope, monkeypatch):
+    from app import study
+
+    monkeypatch.setattr(study, "_MAX_INDEX", 5)
+    body = dict(scope=scope, metric="bb_vs_steal.fold")
+    version = client.post(f"{BASE}/compare", json=body).json()["revision"]
+    req = dict(**body, period="B", key="BTN", sample="hits", revision=version, limit=50, offset=75)
+    page = client.post(f"{BASE}/decisions", json=req).json()
+    assert page["total"] == 90 and len(page["decisions"]) == 15
+    assert all(d["opener"] == "BTN" and d["action"] == "fold" for d in page["decisions"])

@@ -42,7 +42,7 @@ import { idbStore, type KeyValueStore } from './idb';
 
 export const STORAGE_KEY = 'ohm.queryCache';
 /** Bump when the snapshot's shape or the meaning of a persisted key changes. */
-export const FORMAT = 1;
+export const FORMAT = 2; // cash totals and graph points now carry currency and can be null
 export const SIZE_CAP = 2 * 1024 * 1024;
 export const THROTTLE_MS = 1000;
 /** The fingerprint decides validity; the age limit only drops snapshots nobody comes back to. */

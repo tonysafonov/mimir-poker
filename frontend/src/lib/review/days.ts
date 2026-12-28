@@ -71,7 +71,8 @@ export interface PeriodTotal {
   sessions: number;
   hands: number;
   /** Cash money; a tournament list's chips are never summed (0 there). */
-  won: number;
+  currency?: string | null;
+  won: number | null;
   /** The same in big blinds (money hidden); 0 for tournaments too. */
   wonBb: number;
   /** Tournament list: tournaments of the period's sessions, as each row counts them. */
@@ -80,12 +81,20 @@ export interface PeriodTotal {
 
 const EMPTY_TOTAL: PeriodTotal = { sessions: 0, hands: 0, won: 0, wonBb: 0, tournaments: 0 };
 
+/** Old recorded USD rows omit currency. A null amount is a mixed session. */
+export function sessionCurrency(rows: readonly SessionRow[]): string | null {
+  const first = rows[0]?.currency ?? 'USD';
+  return rows.some((r) => r.won === null || r.currency === null || (r.currency ?? 'USD') !== first) ? null : first;
+}
+
 /** The rows together. Money only for cash: chips of different tournaments don't add up. */
 export function totalOf(rows: readonly SessionRow[], tournament: boolean): PeriodTotal {
+  const currency = tournament ? undefined : sessionCurrency(rows);
   return rows.reduce<PeriodTotal>((acc, r) => ({
     sessions: acc.sessions + 1,
     hands: acc.hands + r.hands,
-    won: tournament ? 0 : acc.won + r.won,
+    ...(currency !== undefined ? { currency } : {}),
+    won: tournament ? 0 : !currency || acc.won === null || r.won === null ? null : acc.won + r.won,
     wonBb: tournament ? 0 : acc.wonBb + r.won_bb,
     tournaments: acc.tournaments + (r.tournaments ?? 0),
   }), EMPTY_TOTAL);

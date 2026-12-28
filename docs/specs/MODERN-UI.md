@@ -178,7 +178,17 @@ checked against Hand2Note: our own screen.
   use (`reports/spot`, `reports/graph`, `tournaments/focus`, Review's `GET /api/sessions`), so Home,
   Stats and Review can't disagree. The career endpoint adds only what no report has: career
   counts, record hands, milestones, study work (for the study badges). Cash and tournament figures
-  are read apart; money never adds up across them or across currencies.
+  are read apart. Money never adds up across them or across currencies.
+- **Cash currencies** follow the symbol in each stored stake. Home, Review and Results
+  calculate the currency of the filtered hands before sampling a graph. A single currency
+  keeps its symbol ($, € or £). When currencies differ, the UI explains why it shows
+  totals and curves in bb. A session or a period can have its own currency. Home ranks
+  records in bb across currencies. Individual hands keep their own amounts.
+  The cash API returns a null `currency` and null money fields for mixed samples.
+  Legacy graph names ending in `_usd` refer to the stated currency. A bonus enters
+  a graph only when it matches that currency. No exchange rates are applied.
+  Hand counts, opportunities and bb/100 denominators stay the same. The change
+  invalidates saved query results and requires no hand rebuild.
 - **Whose Home** (`lib/home/view.ts` `isProfile`): the rail stores the active hero as no player, so
   any target (another player, an alias, a multi-select) is someone else and gets the **profile**
   below; the hero gets the **career**.
@@ -196,7 +206,7 @@ checked against Hand2Note: our own screen.
   total becomes the ROI, the curve draws bb, rake paid leaves. The share dialog starts with money
   off. The same stored choice hides money on Review (`hooks/useHideMoney.ts`, the eye in Review's
   title row too).
-- **Formats** (`lib/format` `usdGrouped`, `signedUsdGrouped`, `signedGrouped`; `ResultsChart`
+- **Formats** (`lib/format` `moneyGrouped`, `signedMoneyGrouped`, `signedGrouped`; `ResultsChart`
   `plainMoney`): the sign before the dollar on the axis and in figures ("-$100", "-$441.66"),
   thousands separators on money and bb ("$1,267.28", "-3,636.8 bb"); the curve's end label in the
   same format, no high/low call-outs (the total is above the curve). Tournament axes count

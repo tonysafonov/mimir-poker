@@ -1225,10 +1225,29 @@ def is_chip_stakes(stakes: str | None) -> bool:
     return bool(stakes) and re.fullmatch(r"[\d.]+/[\d.]+", stakes) is not None
 
 
-def stakes_caption(bb: float | None, stakes: str) -> str:
+def report_currency(db, res: Resolution) -> str | None:
+    """Currency across the case rows of a report, independent of row grouping or paging."""
+    from app.cash_currency import CASH_CURRENCY, single_currency
+
+    def read():
+        t = res.target
+        if t is None or not t.ids or not res.n_cases:
+            return "USD"
+        pred, params = case_row_filter(db, res, "h.id")
+        rows = db.execute(
+            f"SELECT DISTINCT {CASH_CURRENCY} FROM hand_players hp JOIN hands h "
+            f"ON hp.hand_id = h.id AND hp.workspace_id = h.workspace_id "
+            f"WHERE hp.workspace_id = ? AND {t.pred('hp.player_id')} AND {t.hp_scope('hp')} AND {pred}",
+            [res.workspace_id, t.param, *params]).fetchall()
+        return single_currency(row[0] for row in rows)
+
+    return res.memo(("currency",), read, heavy=False)
+
+
+def stakes_caption(bb: float | None, stakes: str, currency: str | None = "USD") -> str:
     """Results row caption of a stake: Hand2Note writes the
     limit, a space, then 100 x the main blind as money ("NL $10", "NL $2", "NL $1k"). The
-    symbol is always "$": hands carry no currency here. No "Ante": antes are not stored.
+    symbol is omitted when the sample mixes currencies. No "Ante": antes are not stored.
 
     A tournament hand's stakes label has no currency symbol ("125/250", chips): it is shown
     as is, never as a cash limit ("NL $25k"). Hand2Note's tournament Results rows are not
@@ -1238,7 +1257,8 @@ def stakes_caption(bb: float | None, stakes: str) -> str:
         return stakes
     if bb:
         cents = round(float(bb) * 100, 2)
-        return f"NL ${shorten_amount(cents)}"
+        symbol = {"USD": "$", "GBP": "£", "EUR": "€"}.get(currency, "")
+        return f"NL {symbol}{shorten_amount(cents)}"
     return stakes
 
 

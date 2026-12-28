@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any, Iterable, Sequence
 
+from app.cash_currency import CASH_CURRENCY, single_currency
 from app.date_filters import bound_datetime
 from app.targets import Target
 
@@ -331,11 +332,12 @@ class SessionRow:
     end: _dt.datetime
     total_hands: int
     hands: int
-    won: float
-    won_ev: float
+    won: float | None
+    won_ev: float | None
     won_bb: float
     won_ev_bb: float
     tournaments: int = 0
+    currency: str | None = "USD"
 
     @property
     def id(self) -> int:
@@ -357,6 +359,7 @@ class _Row:
     ev_bb: Decimal
     bb: Decimal
     tournament: int | None
+    currency: str
 
 
 # What each session type reads as Won / Won EV (cash: money, tournament: chips).
@@ -374,7 +377,7 @@ def _target_rows(db, workspace_id: int, target) -> list[_Row]:
     won_col, ev_col = _WON_COLUMNS[target.session]
     sql = f"""
         SELECT hp.id, h.played_at, {won_col}, {ev_col}, hp.won_bb,
-               COALESCE(hp.all_in_ev_bb, hp.won_bb), h.bb_amount, h.tournament_id
+               COALESCE(hp.all_in_ev_bb, hp.won_bb), h.bb_amount, h.tournament_id, {CASH_CURRENCY}
         FROM hand_players hp
         JOIN hands h ON h.id = hp.hand_id
         WHERE hp.workspace_id = ? AND h.workspace_id = ?
@@ -387,7 +390,7 @@ def _target_rows(db, workspace_id: int, target) -> list[_Row]:
     zero = Decimal(0)
     return [_Row(int(r[0]), r[1], r[2] if r[2] is not None else 0, r[3],
                  r[4] if r[4] is not None else zero, r[5] if r[5] is not None else zero,
-                 r[6] if r[6] is not None else zero, r[7])
+                 r[6] if r[6] is not None else zero, r[7], r[8])
             for r in db.execute(sql, [workspace_id, workspace_id, target.param]).fetchall()]
 
 
@@ -428,7 +431,8 @@ def _float_sum(values: Iterable) -> float:
     return total
 
 
-def _session_money(rows: list[_Row], tournament: bool) -> tuple[float, float, float, float]:
+def _session_money(rows: list[_Row], tournament: bool, currency: str | None
+                   ) -> tuple[float | None, float | None, float, float]:
     """(won, won_ev, won_bb, won_ev_bb) of rows already in the order they were written.
 
     Cash Won and won_bb are exact decimal sums turned into a double once; the EV numbers are
@@ -440,6 +444,8 @@ def _session_money(rows: list[_Row], tournament: bool) -> tuple[float, float, fl
     if tournament:
         won = _float_sum(r.won for r in rows)
         won_ev = _float_sum(r.won if r.won_ev is None else r.won_ev for r in rows)
+    elif currency is None:
+        return None, None, won_bb, ev_bb
     else:
         won = float(sum((Decimal(r.won) for r in rows), Decimal(0)))
         won_ev = _float_sum(Decimal(r.ev_bb) * Decimal(r.bb) for r in rows)
@@ -472,7 +478,8 @@ def build_sessions(db: Any, workspace_id: int, target: Any, max_break_s: int,
         counted = sorted(rid for rid in session.members
                          if inside is None or inside(by_id[rid].start))
         picked = [by_id[rid] for rid in counted]
-        won, won_ev, won_bb, won_ev_bb = _session_money(picked, tournament)
+        currency = None if tournament else single_currency(r.currency for r in picked)
+        won, won_ev, won_bb, won_ev_bb = _session_money(picked, tournament, currency)
         events = {r.tournament for r in picked if r.tournament is not None} if tournament else ()
         out.append(SessionRow(
             number=number,
@@ -482,6 +489,6 @@ def build_sessions(db: Any, workspace_id: int, target: Any, max_break_s: int,
             total_hands=len(session.members),
             hands=len(picked),
             won=won, won_ev=won_ev, won_bb=won_bb, won_ev_bb=won_ev_bb,
-            tournaments=len(events),
+            tournaments=len(events), currency=currency,
         ))
     return out
