@@ -33,6 +33,8 @@ let appQuitting = false; // any quit has begun: a backend exit is expected, not 
 
 // Lets only this Electron process call POST /api/shutdown
 const apiToken = crypto.randomBytes(32).toString('hex');
+const brokerToken = crypto.randomBytes(32).toString('hex');
+let stopBroker = null;
 const shutdownToken = crypto.randomBytes(32).toString('hex');
 // How long to wait for the backend to checkpoint and exit before killing it
 const BACKEND_SHUTDOWN_TIMEOUT_MS = 15000;
@@ -167,6 +169,7 @@ function startBackend(onSlow) {
         OHM_SESSION_TOKEN: apiToken,
         OHM_DESKTOP_PORT: String(port),
         OHM_SHUTDOWN_TOKEN: shutdownToken,
+        MIMIR_BROKER_TOKEN: brokerToken,
         // Part of the data fingerprint the persisted query cache is keyed by (app/data_version.py)
         OHM_APP_VERSION: app.getVersion(),
       };
@@ -320,6 +323,7 @@ async function proxyToBackend(request, url) {
   }
   const headers = new Headers(request.headers);
   headers.delete('X-OHM-Shutdown-Token');
+  headers.delete('X-Mimir-Broker');
   headers.set('X-OHM-Session', apiToken);
   // Only this fixed loopback destination may receive the per-launch credential.
   const init = { method: request.method, headers, redirect: 'error' };
@@ -444,6 +448,15 @@ handle('open-data-folder', async () => {
 // Startup phase of the backend ('starting' | 'ready' | 'failed'), for the renderer's progress notice
 handle('get-backend-state', () => backendState);
 
+const studyBroker = isDev ? Promise.resolve(null) : backendReady.then(async port => {
+  const { startBroker, backendRequest } = require('./study-broker');
+  const close = await startBroker(backendRequest(port, apiToken, brokerToken));
+  if (appQuitting) { close(); return null; }
+  stopBroker = close;
+  return getResourcePath('backend', process.platform === 'win32' ? 'ohm-backend.exe' : 'ohm-backend');
+}).catch(() => { console.warn('Study connections unavailable'); return null; });
+handle('study-command', () => studyBroker);
+
 app.whenReady().then(() => {
   if (!isDev) protocol.handle('app', handleAppRequest);
   // Dev: the Vite dev server should already be running (make electron-dev). Packaged: the UI
@@ -467,6 +480,8 @@ app.on('window-all-closed', () => {
 
 app.on('before-quit', (event) => {
   appQuitting = true;
+  stopBroker?.();
+  stopBroker = null;
   if (quitting || !backendProcess) return;
   // Hold the quit until the backend has shut down, then quit for real
   event.preventDefault();

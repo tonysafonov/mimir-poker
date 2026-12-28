@@ -25,6 +25,7 @@ import { WorkspaceItems } from '@/components/WorkspaceSwitcher';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { count } from '@/lib/format';
 import RailStatus, { RailVersion } from '@/components/shell/RailStatus';
+import { ConnectionIndicator } from '@/components/configuration/ConnectionsSection';
 import RailFeedback from '@/components/shell/RailFeedback';
 import { useImport } from '@/contexts/ImportContext';
 import { BUSY_TITLE } from '@/lib/import-ui';
@@ -177,6 +178,7 @@ export default function ModernRail() {
       </SidebarContent>
 
       <SidebarFooter className="gap-2">
+        <ConnectionIndicator />
         <RailStatus />
         <RailFeedback />
         <RailWorkspace />

@@ -114,6 +114,10 @@ def pool_check(path: str, workers: int, limit: int = 2000, batch: int = 250):
 
 
 def main():
+    if sys.argv[1:2] and sys.argv[1] in ("mcp", "api", "study"):
+        from app.platform.helper import main as helper
+        helper(sys.argv[1:])
+        return
     parser = argparse.ArgumentParser(description="Mimir Poker backend server")
     parser.add_argument("--port", type=int, default=4243)
     parser.add_argument("--host", type=str, default="127.0.0.1")

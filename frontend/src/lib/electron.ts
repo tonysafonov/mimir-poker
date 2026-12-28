@@ -1,6 +1,7 @@
 /** The bridge `electron/preload.js` exposes as `window.electronAPI` (absent in the browser). */
 export interface ElectronAPI {
   platform: string;
+  studyCommand?: () => Promise<string | null>;
   /** process.arch: arm64, x64 (the feedback form's technical info). */
   arch?: string;
   isElectron?: boolean;

@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useCallback, type ReactNode } from
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getWorkspaces, getCheckpoints } from '@/lib/api';
 import { totalHands as sumHands } from '@/lib/import-ui';
+import { stopAccess, type Status } from '@/lib/platform/connections';
 import { WS_STORAGE_KEY, getStoredWorkspaceId } from '@/lib/workspace-storage';
 
 export interface Workspace {
@@ -68,6 +69,10 @@ function WorkspaceProvider({ children }: { children: ReactNode }) {
   const checkpoints = checkpointsQuery.data ?? [];
 
   const setActiveWorkspaceId = useCallback((id: number) => {
+    const state = queryClient.getQueryData<Status>(['platform-status', activeWorkspaceId]);
+    if (id !== activeWorkspaceId && state && state.state !== 'closed') {
+      void stopAccess().catch(() => queryClient.invalidateQueries({ queryKey: ['platform-status'] }));
+    }
     try {
       localStorage.setItem(WS_STORAGE_KEY, String(id));
     } catch {
@@ -75,7 +80,7 @@ function WorkspaceProvider({ children }: { children: ReactNode }) {
     }
     setActiveId(id);
     queryClient.invalidateQueries();
-  }, [queryClient]);
+  }, [activeWorkspaceId, queryClient]);
 
   const refetchWorkspaces = useCallback(async () => {
     await queryClient.invalidateQueries({ queryKey: ['workspaces'] });

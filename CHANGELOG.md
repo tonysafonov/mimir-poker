@@ -58,6 +58,15 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
 - Replaced settlement, blind, hand strength and replay examples with purpose-built scenarios.
   No statistics rebuild is required for this change.
 
+### Local study integrations
+
+- Settings → Connections previews exactly what a local MCP client or script can read.
+  Each connection needs approval and lasts up to 30 minutes. Stop it from the sidebar.
+- Try the fictional study or compare eligible personal PokerStars uploads after play.
+  Field and session breakdowns use fictional data only. See the [privacy notice](frontend/landing/public/privacy.html#connections).
+- Install [declarative study templates](docs/specs/PLATFORM-TEMPLATES.md), compare
+  breakdowns and preview exercise drafts before saving locally.
+
 ### Building and contributing
 
 - See the [project map](docs/ARCHITECTURE.md) and [asset notes](docs/specs/ASSETS.md).

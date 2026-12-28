@@ -65,6 +65,7 @@ jobs:
           npm ci
           npm ci --prefix frontend
           node scripts/review-smoke.mjs
+          node scripts/study-broker-smoke.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fictional-review

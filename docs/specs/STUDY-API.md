@@ -1,263 +1,152 @@
-# Study API and MCP implementation plan
+# Local study API and MCP
 
-Proposed v1 · [Experience](STUDY.md) · [Roadmap](../../ROADMAP.md)
+Version 1 · [Player workflow](STUDY.md) · [Counts and evidence](STUDY-CORE.md) · [Templates](PLATFORM-TEMPLATES.md)
 
-**Release unit:** a working desktop study, a documented API callable from a script and
-a local MCP server. Ship them together for one question before widening coverage.
-Nothing here documents an already available external endpoint.
+## Connect a local client
 
-## System boundary
+1. Start the packaged desktop app. In a new, empty workspace open Focus and complete
+   the [fictional study](STUDY.md#try-a-local-study). Alternatively choose an eligible
+   personal report in Practice and click **Allow assistant access**.
+2. Open **Settings → Connections → Set up an MCP client** and copy the generated
+   entry to a local client that can launch an MCP stdio subprocess. It uses the
+   installed backend executable with one argument, `mcp`. No credential goes into
+   the configuration. A remote client without a local adapter cannot launch it.
+3. Ask the client to list studies. Discovery works offline. The first data request
+   opens a channel and reports `approval_required` with a six-digit code. Match that
+   code in the desktop app. Reject an unexpected connection.
+4. Select the reports. Check **Preview shared data** before approving. Changing the
+   selection requires a fresh preview. For a personal study confirm ownership, that
+   sharing these aggregates is permitted and that the poker client is closed.
+5. Ask the client to list studies again on the **same process**. Try “Explain the
+   change in BB folds between A and B. Check the opener mix, show the counts and cite
+   each row.” Use the activity list to open the evidence in the app.
+6. Click **Stop access**. Another read must fail. Reconnect and approve anew to
+   change the report. Remove the client entry to uninstall the integration.
 
-```text
-Stats or Spots ── desktop session ──────────────────────────────┐
-                                                               ↓
-MCP host ── stdio ── mimir-study mcp ──┐                FastAPI study service
-                                      ├─ local broker ── restricted operations
-Script ──── JSON ─── mimir-study api ──┘                       ↓
-                                                existing matcher and DuckDB
+This is optional. The tracker and local training work without a client, key or network.
+Browser previews can demonstrate the disclosure but cannot issue an executable path.
+After updating the desktop app, recopy the entry if the installation path changes.
+
+## Supported interface
+
+The same executable supports three mutually exclusive modes. Run a single process
+per connection. The desktop app owns the database. The helper never opens it.
+
+| Argument | Client |
+|---|---|
+| `mcp` | [MCP stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) with initialization, tool discovery and calls. Preferred revision 2025-11-25. Also negotiates 2025-06-18, 2025-03-26 and 2024-11-05 |
+| `api` | UTF-8 JSON Lines over stdin and stdout. One object per line, one outstanding request. See below |
+| `study` | Interactive CLI. Enter `list_studies`, approve in the app, repeat, then enter a method followed by its JSON arguments. Type `quit` to close |
+
+The [machine-readable manifest](../../backend/app/platform/tools.json) contains input and
+output schemas, operation descriptions and annotations. Each successful MCP tool call
+returns JSON as text, plus structured content on versions that support it. An MCP tool
+error has `isError: true`. Invalid protocol requests receive JSON-RPC errors.
+The local FastAPI developer UI, Electron session header and internal endpoints are
+private to the app. Do not publish the development server.
+
+| Tool | Arguments | Output |
+|---|---|---|
+| `list_studies` | none | Authorized descriptions, including handles, metrics, groups, versions, expiry and demo flag |
+| `describe_study` | optional `study` | A single description, defaulting to the first |
+| `compare_stat` | `study`, `metric`, `group_by` | Counts and opportunities, percent, 95% Wilson intervals, opportunity shares, percentage-point changes, warnings and row references |
+| `explain_cell` | `study`, `ref` | Definition, scope of the metric, exclusions and the cited row |
+| `compare_breakdowns` | `studies` | Approved breakdowns for up to four distinct handles |
+| `list_sessions` | `study` | Completed example sessions by period, ordinal and count. Empty on personal data |
+| `list_spots` | `study` | Available row references. An optional saved-spot match requires explicit preview |
+| `prepare_exercise` | `study`, `ref`, `count` | Draft for an eligible BTN or SB response row, 1–30 decisions. Only the player can choose to save it |
+
+### JSON Lines
+
+Start with a read. Use a unique nonempty request ID for correlation. The same
+arguments are accepted by the MCP tool. Replace example handles with those from
+the current approved connection. IDs are opaque and expire.
+
+```json
+{"v":1,"id":"first","method":"list_studies","params":{}}
 ```
 
-Use one backend process that already owns the database. Keep the current
-[desktop session check](../../backend/app/local_access.py) on every internal route.
-Electron main brokers a small allowlist over a per-user local pipe (Unix socket with
-owner-only permissions, Windows named pipe restricted to the current user). The broker
-owns the internal credential. Neither the helper nor an extension gets it. Reject unknown
-verbs before forwarding and validate the grant again in the service. Do not forward
-arbitrary URLs, headers, paths or queries. No listening network service for integrations.
+```json
+{"v":1,"id":"folds","method":"compare_stat","params":{"study":"EXAMPLE_ONLY","metric":"bb_vs_steal.fold","group_by":"opener"}}
+```
 
-Expose the public v1 JSON API through a persistent child process. A script starts
-`mimir-study api` and writes one request per line on stdin, one response per line on
-stdout. Diagnostics go to stderr. The companion `mimir-study mcp` uses the official
-[MCP stdio binding](https://modelcontextprotocol.io/specification/latest/basic/transports)
-and [tool conventions](https://modelcontextprotocol.io/specification/latest/server/tools).
-Generate both adapters from the same operation definitions. Publish the schemas,
-examples, version matrix and a small Python example with the release. Select a supported
-SDK and pin the tested protocol revisions during the compatibility spike. Smoke-test two
-local hosts. A remote assistant without a local connector cannot use this transport.
+A successful reply echoes `v` and `id` with a `result` matching the tool's output
+schema. A failed reply uses `error` instead.
 
-REST remains internal initially. Use typed POST handlers under `/api/study/v1/` for
-structured reads, with separate desktop-only paths for preparing a study, approval,
-revocation and local decision retrieval. Keep development Swagger and the unversioned
-UI endpoints separate from the supported API. A future HTTP adapter must enforce the
-same grant and conformance suite. No direct DuckDB connection from plugins.
+```json
+{"v":1,"id":"first","error":{"code":"app_closed","message":"Open Mimir Poker and check Settings → Connections."}}
+```
+
+Do not retry automatically. Open the app for `app_closed`. Match the code for
+`approval_required`. For `access_ended`, `study_changed` or `reference_expired`,
+reopen the report and obtain a fresh grant. For `scope_denied` review locally.
+For `invalid_request`, `unsupported_version` or `unsupported_filter` check the schema.
+For `busy` or `timeout` finish the previous task or try a smaller report.
+
+### Python
+
+Install the local [package](../../sdk/python/pyproject.toml) with
+`python -m pip install ./sdk/python` or run the [example](../../sdk/python/example.py)
+directly from this checkout with Python 3.10 or newer. Pass the full path shown
+in Settings as its sole argument. The SDK uses only the standard library at runtime.
+
+```python
+from mimir_poker import Client, StudyError
+
+with Client(helper_path) as client:
+    try:
+        studies = client.list_studies()
+    except StudyError as error:
+        if error.code != "approval_required":
+            raise
+        print(error)
+        input("Check the preview and approve in Mimir Poker, then press Enter.")
+        studies = client.list_studies()
+    first = studies[0]
+    report = client.compare_stat(first["study"], first["metrics"][0])
+    print(report["rows"])
+```
 
 ## Access and data boundaries
 
-1. **Start closed.** Install does not start a server. The helper gets a new channel bound
-   to its process connection. Show a pairing code on both ends and require the user to
-   match it in Settings. Client names are self-reported. A local OS account is a trust
-   boundary. This does not isolate a malicious program already able to read the user's files.
-2. **Choose the report inside the app.** Bind a grant to one channel, workspace, hero,
-   eligible room, format, stake, two fixed completed windows, supported filters, data
-   revision, stat version and allowed breakdowns. Use the canonical applied scope.
-   No “latest”, live sessions, directory watching, cross-workspace lookup or changing
-   players from the client. An import can invalidate a grant. It never adds new hands to it.
-3. **Check source before computing or revealing data.** Start with fictional data.
-   Maintain an explicit allowlist reviewed per room, source and operation. Deny unknown
-   provenance, mixed sources with any disallowed hands and GGPoker, including through
-   aliases or third-party imports. Check the [room notice](../../README.md#using-mimir-poker-with-ggpoker)
-   and [operator guidance](https://help.ggpoker.com/article/Can-I-share-my-results-or-data-online-1717473484875).
-   Do not assume redaction or running locally grants permission. No live client access.
-4. **Preview the whole disclosure.** Show every accessible aggregate, period labels,
-   format, position and approved dimensions. Default to anonymous period A/B and no
-   room, dates, stake amounts or exact timestamps in the external output. Show their
-   actual values locally. No histories, individual actions, cards, IDs, aliases, notes,
-   results, filenames, balances, saved titles or user-authored text. Arbitrarily narrow
-   queries can reconstruct records. Restrict v1 to the previewed cells. Proposed privacy
-   floor of 20 opportunities per nonempty opener × period is separate from statistical
-   reliability. If any cell is below it, deny the whole external report, including totals
-   that could reveal the hidden cell. Keep the local review usable.
-5. **Approve once per study connection.** Expire after 30 minutes or earlier on Stop,
-   channel close, workspace or permission change, revision drift or app exit. Issue opaque
-   in-memory handles scoped to this channel. Never persist them in client configuration.
-   Check before and after work, drop pending responses and invalidate all handles on revoke.
-   Keep only a session-local activity list with operation, time, reference and status.
-   Do not log payloads. State that the client may send results elsewhere and revoking
-   cannot recall earlier disclosures. Update both privacy notices before distribution.
-6. **Bound work.** Initial limits are product choices. Allow one in-flight operation per
-   connection, 16 KiB input, 64 KiB output and five seconds per read. Apply overall
-   concurrency limits via the backend scheduler. Cancel on disconnect. No auto-retries,
-   free-form SQL, imports, mutable tools, arbitrary code, remote callbacks or model keys.
+- One pending or active connection for up to 30 minutes. A grant binds the
+  connection to the approved workspace, hero, cash six-max scope, stake,
+  closed windows, revision and reports. It cannot select new filters or players.
+- The synthetic example uses exactly the built-in dataset. Personal reports require
+  direct PokerStars uploads, an automatically identified hero and matching dealt
+  cards. Unknown or mixed origins, GGPoker, live play and shared databases are
+  outside this scope. Check the [room's rules](https://www.pokerstars.com/poker/room/prohibited/)
+  and [history guidance](https://www.pokerstars.com/help/articles/save-hand-histories/).
+  Mimir Poker does not check running poker clients or claim room endorsement.
+- Only previewed aggregates leave the desktop for the client. Names, raw hands,
+  card values, local IDs, dates, amounts and private notes stay out. Field and
+  session detail are example-only. The client may send any received data to
+  its provider. Stop cannot recall data already delivered. Overlapping releases
+  across separate approvals can reveal more than a single report.
+- The minimum nonempty group is 20 opportunities. If a partition fails this rule
+  the report is withheld, including totals. This disclosure rule does not imply
+  statistical reliability. The user can always inspect unsupported studies locally.
+- The desktop broker uses a local socket or Windows named pipe. The rendezvous
+  file under the user's home directory has a process-specific secret. Never share
+  this file. Treat the OS account as trusted. Software running as the same user
+  may already have access to local data. No remote listener is added by the helper.
+- The internal broker has dedicated credentials and only three operations to
+  connect, call and disconnect. The renderer cannot supply those credentials.
+  A connection cannot navigate the desktop, edit goals, run SQL or execute plugins.
+  A draft can only be opened and saved by the player. Closing the process, stopping
+  access, changing workspace or invalidating the data revision ends access.
+- Keep input under 16 KiB, including framing and metadata. Approved tool results
+  are limited to 64 KiB before transport encoding. Older study handles remain
+  invalid after reconnection. Extensions use [validated templates](PLATFORM-TEMPLATES.md).
+  New wire requirements need a new major version. A changed counting definition
+  needs a new stat version even if the response shape is unchanged.
 
-## Public contract
+## Developer checks
 
-The first release has three read-only tools. Every tool acts on the one approved study.
-Discovery of tool schemas can happen before pairing. Data access always requires a grant.
-MCP arguments are the `params` object below. The helper supplies the channel context.
-
-| Public method and MCP tool | Required arguments | Result |
-|---|---|---|
-| `describe_study` | Empty object | Study handle, scope labels, period order, stat version, allowed metric and group IDs, counting definition, exclusions and expiry |
-| `compare_stat` | `study`, `metric`, `group_by` | Rows for A and B, total, counts, rates, Wilson intervals, opportunity shares, percentage-point changes and evidence references |
-| `explain_cell` | `study`, `ref` | One row's definition, numerator, denominator, exclusions, uncertainty and the local review reference. No hand data |
-
-Use `bb_vs_steal.fold`, `bb_vs_steal.call` and `bb_vs_steal.reraise` with `group_by` equal to `all` or
-`opener`. Return the total only for `all`. For `opener` return BTN and SB in that order,
-then the total. A row represents a pair of periods. In the app the reference opens the
-row with separate A/B and cases/opportunities choices. An external read cannot navigate
-the desktop. References are opaque, short-lived and meaningless outside the grant.
-
-Example script request and full success response for the [fictional comparison](STUDY.md#the-first-question).
-Each object occupies one line on the wire. Pretty-printed here for review.
-
-```json
-{"v":1,"id":"q1","method":"compare_stat","params":{"study":"s7","metric":"bb_vs_steal.fold","group_by":"all"}}
-```
-
-```json
-{
-  "v": 1, "id": "q1",
-  "result": {
-    "study": "s7", "revision": "r9", "stat_version": 41,
-    "scope": {"format":"cash_6max","seat":"BB","periods":["A","B"]},
-    "metric":"bb_vs_steal.fold", "group_by":"all",
-    "definition":"Folds among direct BB replies to BTN or SB opens",
-    "interval":"wilson_95_pct",
-    "rows":[{
-      "key":"all","ref":"D4",
-      "A":{"hits":90,"opps":200,"pct":45,"ci":[38.2639,51.9245],"share_pct":100},
-      "B":{"hits":110,"opps":200,"pct":55,"ci":[48.0755,61.7361],"share_pct":100},
-      "delta_pp":10
-    }],
-    "warnings":["check_opener_mix"]
-  }
-}
-```
-
-Reject unknown input keys. Echo a bounded request ID on valid envelopes. A failure
-replaces the result with an error. Map domain errors to MCP tool errors with the same code
-and a safe message. Use protocol errors for malformed MCP requests. Return structured
-content plus a short equivalent text summary for clients. No stack traces or raw input.
-
-```json
-{"v":1,"id":"q1","error":{"code":"study_changed","message":"Refresh both periods in Mimir Poker."}}
-```
-
-| Code | Client action |
-|---|---|
-| `app_closed`, `approval_required`, `access_ended` | Open the app or request a new pairing. Never fall back to development routes |
-| `scope_denied` | Return to local review. No hints about excluded data |
-| `unsupported_version`, `invalid_request`, `unsupported_filter` | Read supported schemas and edit the request |
-| `study_changed`, `reference_expired` | Reopen the study and recompute both sides |
-| `busy`, `timeout` | Let the user retry or narrow the study in the app |
-
-Use a versioned registry with public ID, internal mapping, definition, allowed
-dimensions, units, inclusion rules, output schema, sensitivity and fixture for each metric.
-Require additive outputs within v1. Breaking contract changes require a new major version.
-A counting change must bump the stat version and invalidate old comparisons even when
-the wire schema is unchanged. Never let a model resolve an ambiguous metric silently.
-
-## Counting and persistence
-
-- Resolve the same player, filters and eligibility as [General](../../backend/app/api/general.py).
-  Limit the first slice to one hero and a single six-max cash scope. Resolve local times
-  to two nonoverlapping half-open intervals using the app's date handling. Reject unsupported
-  steps. Return an explicit distinction between unknown and empty.
-- Use [BB General cells](../../backend/app/general_cells.py) P26F/C/R and the
-  [direct reply matcher](../../backend/app/h2n/steal.py). Retain the opener associated
-  with the matched decision, adding a fact or deriving it in the shared resolver if needed.
-  The BB cell includes both BTN and SB opens. An intervening call or raise ends the spot.
-  A covering shove still contributes to the shared response denominator. Standalone
-  3-bet opportunities differ. Never filter to cases before counting opportunities.
-- Resolve both periods from one consistent read. Reuse [frequency and Wilson](../../backend/app/reports/spot_tree.py).
-  Compute deltas from unrounded ratios, round output to four decimals and display fewer.
-  No opportunities means null rate, interval and delta. Opportunity share uses the
-  period total. No mix calculation if a required group is absent. Check the exact
-  weighted equality before explaining the full gap. Intervals describe individual
-  rates and cannot establish significance of a change.
-- Local evidence binds workspace, hero, hand and action index to the resolved cell and
-  revision. Use [the reports chain](../../backend/app/reports/chain.py) where exact.
-  Compare the selected decision set with the aggregate, including excluded hands and
-  duplicates. If opener cannot round-trip as a step, add a validated step before enabling
-  save. Preserve [Field's limits](FIELD.md) on opening cohorts.
-- Keep [saved spots](../../frontend/src/lib/spots/types.ts) compatible. Store a reusable
-  situation without period, stake or session steps. Persist its fixed comparison scope
-  separately in a versioned workspace study record keyed by spot ID. Include baseline
-  bounds, checkpoint, definition version and optional reference version. Store practice
-  answers locally by study, decision and attempt. No cached rates, grants or external
-  handles in either document. Detect stale saves, deleted spots, missing hands and
-  changed checkpoints. Include study data in backup, restore and workspace deletion tests.
-  Reruns use the recorded scope with an explicit prompt to change it.
-
-## Implementation sequence
-
-Estimates are engineering days for one developer, to revisit after the first spike.
-They exclude external approvals, release-wide QA and unrelated alpha work. Finish current
-alpha correctness checks first. Do not wait for a HUD or built-in chat.
-
-| Order | Work and owner | Estimate | Exit criterion |
-|---|---|---:|---|
-| 0 | Product + backend. Fictional two-period fixture, wire schemas, policy matrix, local transport spike | 2–3 | Pair a dummy client, reject a second connection and prove counts on paper |
-| 1 | Backend. Shared resolver, opener split, evidence, validated spot step, internal study routes | 4–7 | General total, partitions and exact decision IDs agree. Cover folds, calls, raises, cold calls, shoves and date edges |
-| 2 | Desktop + integrations. Broker, CLI, MCP, consent preview, activity and revoke, fictional mode | 5–8 | A script and two MCP hosts reproduce the fixture. Denial and revocation leave no accessible data |
-| 3 | Frontend. Stats entry, comparison, hidden-result queue, local references, save and revisit | 5–8 | Complete the [player test](STUDY.md#how-to-decide-whether-to-ship) with and without an assistant in EN and RU |
-| 4 | Release. Permissions, privacy copy, compatibility matrix, performance and installer tests | 3–5 | All gates below pass per platform and permitted source. Keep unapproved sources disabled |
-| 5 | Study follow-up. Coach recipe preview, assignment import, local answers and fresh-hand follow-up | 4–7 | Two coaches reproduce the same task without exchanging private hands |
-
-First integrated slice through step 4 totals **19–31 engineering days**. Steps 2 and 3
-can proceed independently once step 1 fixes the contract. Keep the feature disabled in
-production until both work. Removing the helper must leave normal application startup,
-local studies and old saved spots usable.
-
-### Release gates
-
-- Run a shared golden fixture through the UI service, script and MCP. Test exact counts,
-  interval units, no-opportunity nulls, split reconciliation, case vs opportunity selection
-  and equal rates under a changed mix. Include one counterexample where rates change too.
-- Deny unapproved rooms, mixed imports, unknown sources, tiny groups, unsupported filters,
-  cross-client handles, writes and stale requests. Test cancellation during revoke,
-  workspace change, backup restore and app restart. Check stdout, errors and logs for
-  disclosure. Verify no network traffic from the helper.
-- Test without a developer environment on macOS Intel and Apple Silicon, Windows and
-  Linux. Cover paths with spaces, launch before app, old client, upgrade and uninstall.
-  Compare first and warm reads on synthetic 20k and 1M hands. Target warm aggregate
-  reads under one second at p95 and record hardware. Publish actual results before claims.
-- Document a minimal external client, example exercise, operation limits and compatibility
-  policy. Run the repository frontend, Electron and backend suites and relevant performance
-  tests. Recheck [privacy operations](PRIVACY-OPERATIONS.md) and keyboard/screen-reader flows.
-
-### Extension sequence after parity
-
-1. Add a second report (flop c-bet by formation) through the registry. Reuse the
-   transport. Require a new preview and approval for each expansion of scope.
-2. Publish a declarative study template schema and validator. Allowlisted metrics, filters,
-   chart requirements and presentation hints only. Reject scripts, HTML, URLs, SQL and
-   unknown fields. A third party should ship a drill without a fork.
-3. Add Field and strategy reference adapters. Require source, version, game, stack, size,
-   positions and action matching. Keep solver data and observed frequencies distinct.
-4. Consider an explicit one-time preview of selected redacted decisions, independently
-   gated by room and consent. Separately evaluate opt-in local study-complete events and
-   parser plugins in isolated workers. Keep arbitrary database access, live events and
-   third-party executable UI code outside the study grant.
-
-### How a developer adds a study
-
-For the second report, test a recipe like this against the registry. This example
-describes a future template and cannot be sent to the v1 tools.
-
-```json
-{
-  "kind": "mimir-study-template",
-  "version": 1,
-  "format": "cash_6max",
-  "metric": "flop.cbet",
-  "filters": {"pot": "three_bet", "role": "preflop_raiser", "position": "IP"},
-  "group_by": "formation",
-  "exercise": {"count": 3, "hide_outcome": true}
-}
-```
-
-The author runs a validator on a fictional database and bundles expected counts and
-failure cases. The player previews the resolved filters and maps local periods. Reject
-unsupported combinations before executing. A template has no authority to expand access.
-Adding an existing metric to another template needs no backend changes. A new metric
-requires a reviewed registry entry, a shared matcher, an evidence resolver, translated
-labels, parity fixtures and an explicit coverage rule.
-
-For exploratory research, allow the player to approve a **set of studies**. Extend
-discovery with `list_studies` returning only the granted handles and definitions.
-Add `compare_breakdowns` to retrieve a bounded matrix in one call, with a per-cell
-reference, eligible count and missing count. Preview the union of all results and
-test for hidden values recoverable across overlapping totals before approval. If the
-union cannot be validated, keep single-study access. A later `prepare_exercise`
-may return a declarative draft. Only the desktop user can inspect it and choose Save.
+Run `node scripts/review-smoke.mjs` for the browser flow. Then run
+`node scripts/study-broker-smoke.mjs` for a real subprocess, native broker and
+isolated database. After building the backend, pass the path of the packaged
+executable to the second command to test its bundled resources. Neither test
+uses the user's database or existing connections. To regenerate the manifest
+run `.venv/bin/python -m app.platform.contracts` in backend. The corresponding
+test compares the generated schemas with the committed file.

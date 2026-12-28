@@ -103,6 +103,14 @@ Choose **Practice** to answer before revealing your recorded play. A local goal,
 your answers and the repeat queue stay in this workspace. A coach can exchange a
 [reusable assignment](docs/specs/STUDY.md) without a database.
 
+### Local integrations
+
+Open **Settings → Connections** in the desktop build for the [MCP configuration,
+CLI, JSON Lines API and Python client](docs/specs/STUDY-API.md). Start with the
+fictional study. Match the code in the client, check the exact preview and approve
+only that connection. Personal reports are limited to eligible PokerStars uploads.
+Use **Stop access** to end the session.
+
 ## Hand histories
 
 Where room rules allow, import `.txt` files or ZIP archives, watch a folder, or read
@@ -130,6 +138,7 @@ Imports and analysis use a local DuckDB database. The browser or Electron profil
 
 | Action | What leaves your computer |
 |---|---|
+| Approve a study client | The local client can read the selected aggregates and may forward them to its provider. The grant expires within 30 minutes. Stopping access cannot recall delivered answers. |
 | Use **Share hand** | Copying is local. All names, including yours, are replaced unless you opt in. Anyone with the URL can decode the hand, cards, bets and results. Links never expire and cannot be revoked. The new viewer reads `#d=…` in the browser. The fragment stays out of the initial HTTP request but the page can read it. Older `?d=…` links send the hand to the website and preview services. |
 | Send **Feedback** | The service receives your message, optional email, source, language and form duration. It limits requests by IP and can forward messages to the developer via Telegram. Technical details are off by default. If enabled, review the preview for app and OS information, language, counts, screen and up to ten error codes. |
 | Open a prefilled GitHub report | GitHub can receive the app version, stat name, displayed value and counts in the URL before you submit the issue. |
