@@ -61,7 +61,7 @@ SEATS = {
     'limp_fold': 'Folded after limping.',
     'faced_steal': 'Faced a late-position steal.',
     'faced_squeeze': 'Faced a squeeze.',
-    'went_to_showdown': 'Reached showdown. For WTSD, divide by seats that saw the flop.',
+    'went_to_showdown': 'Reached showdown. Stats WTSD requires a legal flop action. A dealt board alone does not qualify.',
     'won_at_showdown': 'Won at showdown. Count non-NULL values as opportunities.',
     'is_winner': 'Showdown winner, or still in when the hand ended without showdown.',
     'h2n_valid': 'Valid for Mimir report calculations. Basic seat flags may use different rules.',

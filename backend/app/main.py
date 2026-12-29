@@ -18,7 +18,7 @@ from app.db import (
 from app.api import import_hands, import_h2n, import_tracker, stats, reports, settings, hands, cash_drop, sessions, session_types, players, population, workspaces, checkpoints, compare, identities
 from app.api import general
 from app.api import study as study_api
-from app.api import general_popup
+from app.api import general_popup, general_audit
 from app.api import reports_lite
 from app.api import heroes as heroes_api
 from app.api import app_settings as app_settings_api
@@ -194,6 +194,7 @@ app.include_router(compare.router, prefix="/api", tags=["compare"])
 app.include_router(identities.router, prefix="/api", tags=["identities"])
 app.include_router(general.router, prefix="/api", tags=["general"])
 app.include_router(general_popup.router, prefix="/api", tags=["general"])
+app.include_router(general_audit.router, prefix="/api", tags=["general"])
 app.include_router(reports_lite.router, prefix="/api", tags=["reports"])
 app.include_router(heroes_api.router, prefix="/api", tags=["heroes"])
 app.include_router(app_settings_api.router, prefix="/api", tags=["settings"])
