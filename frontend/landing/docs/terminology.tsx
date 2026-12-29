@@ -1,6 +1,8 @@
 /** @jsxRuntime classic */
 import * as React from 'react';
 import type { Chapter, Guide } from './guide';
+import { STATS_URL } from '../i18n';
+import { openStats } from '../../src/lib/open-stats/catalog';
 import { rowDefinitionLines } from '../../src/lib/statistics/definitions';
 import russian from '../../src/lib/i18n/ru/stats-reading';
 
@@ -14,13 +16,21 @@ function definition(line: string, ru: boolean) {
 }
 
 export function terminology({ t, ru, demo }: Guide): Chapter {
+  const lang = ru ? 'ru' : 'en';
+  const stats = openStats(lang);
   function stat(key: string, title: string) {
+    const pages = stats.filter(s => s.rowId === key);
     const [counts, ...notes] = rowDefinitionLines(key);
     if (!counts) throw new Error('Missing stat definition for ' + key);
     return <div key={key}>
       <h3 id={'stat-' + key.replace(/[._]/g, '-')}>{title}</h3>
       <p>{definition(counts, ru)}</p>
       {notes.length > 0 && <ul>{notes.map(note => <li key={note}>{definition(note, ru)}</li>)}</ul>}
+      <p className="stat-links">
+        {pages.map(s => <a key={s.id} href={STATS_URL[lang] + '/' + s.slug} aria-label={'Mimir Open Stats · ' + s.title}>
+          {pages.length === 1 ? 'Mimir Open Stats' : s.column}
+        </a>)}
+      </p>
     </div>;
   }
 

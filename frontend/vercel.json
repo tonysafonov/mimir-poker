@@ -58,6 +58,22 @@
     {
       "source": "/ru",
       "destination": "/ru.html"
+    },
+    {
+      "source": "/stats",
+      "destination": "/stats.html"
+    },
+    {
+      "source": "/stats/:slug",
+      "destination": "/stats/:slug.html"
+    },
+    {
+      "source": "/ru/stats",
+      "destination": "/ru/stats.html"
+    },
+    {
+      "source": "/ru/stats/:slug",
+      "destination": "/ru/stats/:slug.html"
     }
   ]
 }

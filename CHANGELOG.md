@@ -8,6 +8,14 @@ notes on GitHub are drafted from this file.
 The first release since v0.0.10 (February 2026). Open Holdem Manager, now Mimir Poker, grows from
 a GGPoker-only tracker into a tracker for six sites. One filter applies across views.
 
+### Mimir Open Stats
+
+- Inspect any cell of the Stats matrix. Check formula inputs, eligible
+  decisions, missed opportunities and exclusions, then replay a hand by ID.
+- Compare the sample with seven report filters, including continuation bets
+  in reraised pots. Search the English and Russian reference on the website
+  or open it offline in the app.
+
 ### Player guide and setup
 
 - Search the English and Russian player guides with poker abbreviations or

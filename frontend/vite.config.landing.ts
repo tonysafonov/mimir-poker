@@ -1,10 +1,11 @@
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, type Connect, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 import { existsSync, readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { bundledPackages } from './scripts/bundled-packages'
+import { statsPages } from './landing/stats/pages'
 import { renderGuide } from './landing/docs/guide'
 import { REPO_URL } from './src/lib/electron'
 
@@ -30,18 +31,47 @@ function sourceUrl() {
 const pages = new Map([['/ru', '/ru.html'], ['/docs', '/docs.html'], ['/ru/docs', '/docs-ru.html']])
 
 function landingPages(source: string): Plugin {
+  const stats = statsPages(source, rootPkg.version)
+  const route = (preview: boolean): Connect.NextHandleFunction => (req, res, next) => {
+    const url = req.url ?? ''
+    const pathname = url.split('?')[0]
+    const key = pathname.replace(/\/$/, '')
+    const page = pages.get(key)
+    if (page) req.url = page + url.slice(pathname.length)
+    else if (stats.has(key)) req.url = (preview ? key + '.html' : '/stats.html') + url.slice(pathname.length)
+    else if (/^\/(?:ru\/)?stats\/[^.]+$/.test(key)) {
+      res.statusCode = 404
+      res.end('Not found')
+      return
+    }
+    next()
+  }
   return {
     name: 'landing-pages',
     configureServer(server) {
-      server.middlewares.use((req, _res, next) => {
-        const url = req.url ?? ''
-        const pathname = url.split('?')[0]
-        const page = pages.get(pathname.replace(/\/$/, ''))
-        if (page) req.url = page + url.slice(pathname.length)
-        next()
-      })
+      server.middlewares.use(route(false))
     },
-    transformIndexHtml(html, { filename }) {
+    configurePreviewServer(server) {
+      server.middlewares.use(route(true))
+    },
+    // Bundle styles and scripts once, then reuse their hashed paths on every static page.
+    generateBundle: {
+      order: 'post',
+      handler(_options, bundle) {
+        const entry = bundle['stats.html']
+        if (entry?.type !== 'asset' || typeof entry.source !== 'string') this.error('Missing stats template')
+        const template = entry.source
+        for (const [route, render] of stats) {
+          if (route === '/stats') entry.source = render(template)
+          else this.emitFile({ type: 'asset', fileName: route.slice(1) + '.html', source: render(template) })
+        }
+      },
+    },
+    transformIndexHtml(html, { filename, server, originalUrl }) {
+      if (server && html.includes('<!--stats-body-->')) {
+        const key = originalUrl?.split('?')[0].replace(/\/$/, '') ?? ''
+        return (stats.get(key) ?? stats.get('/stats')!)(html)
+      }
       if (!html.includes('<!--guide-->')) return
       const lang = filename.endsWith('docs-ru.html') ? 'ru' : 'en'
       return html.replace('<!--guide-->', () => renderGuide(lang, source, rootPkg.version))
@@ -73,6 +103,7 @@ export default defineConfig(({ command }) => {
           main: path.resolve(__dirname, 'landing/index.html'),
           ru: path.resolve(__dirname, 'landing/ru.html'),
           docs: path.resolve(__dirname, 'landing/docs.html'),
+          stats: path.resolve(__dirname, 'landing/stats.html'),
           docsRu: path.resolve(__dirname, 'landing/docs-ru.html'),
           demo: path.resolve(__dirname, 'landing/demo.html'),
         },

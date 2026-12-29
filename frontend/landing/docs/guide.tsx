@@ -7,7 +7,7 @@ import {
   ListFilter, LockKeyhole, Menu, MessageSquareText, Monitor, Moon, Play, Plug, Rows3, Search,
   SlidersHorizontal, Sun, Target, Terminal, Upload, type LucideIcon,
 } from 'lucide-react';
-import { DOCS_URL, PAGE_URL, type Lang } from '../i18n';
+import { DOCS_URL, PAGE_URL, STATS_URL, type Lang } from '../i18n';
 import { Example, Overview } from './overview';
 import { gettingStarted, review } from './play';
 import { terminology } from './terminology';
@@ -81,6 +81,7 @@ function SearchDialog({ t }: Pick<Guide, 't'>) {
       <span className="suggestions">
         <a href="#cbet">{t('C-bet', 'Контбет')}</a>
         <a href="#basics">VPIP / PFR</a>
+        <a href={t(STATS_URL.en, STATS_URL.ru)}>Mimir Open Stats</a>
         <a href="#mcp">MCP</a>
       </span></p>
     <div role="listbox" id="hits" aria-label={t('Results', 'Результаты поиска')} />
@@ -135,6 +136,7 @@ export function renderGuide(lang: Lang, source: string, version: string) {
           });
           if (chapters[index] === reference) return <details key={title} open>
             <summary>{title}<ChevronDown size={15} /></summary>
+            <a href={STATS_URL[lang]}><ChartColumnBig size={16} />Mimir Open Stats</a>
             {links}
           </details>;
           return <div key={title}>
@@ -167,6 +169,7 @@ export function renderGuide(lang: Lang, source: string, version: string) {
         </nav>
         <footer>
           <span>Mimir Poker {version} · {t('Source alpha', 'Альфа из исходников')}</span>
+          <a href={STATS_URL[lang]}>Mimir Open Stats</a>
           <a href="#install">{t('Run locally', 'Запуск')}</a>
           <a href={t('/privacy.html', '/privacy-ru.html')}>{t('Privacy', 'Конфиденциальность')}</a>
           <a href={source}>{t('Source code', 'Исходный код')}</a>

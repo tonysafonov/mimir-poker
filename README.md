@@ -89,6 +89,11 @@ iPoker imports are discontinued. On first startup existing iPoker hands leave al
 
 ## Reviewing your play
 
+[Mimir Open Stats](https://mimirpoker.com/stats) shows formulas, examples and links to the code.
+Open **Stats → Open Stats** in the app. With the unfiltered 2,000-hand sample, flop c-bet
+is 30/61 in the matrix and 45/91 in Reports. Both round to 49%. Inspect the exclusions
+and replay a 3-bet pot. [How to check the sample](docs/specs/OPEN-STATS.md).
+
 - **Home**, **Review** and **Hands** show career and session results. Mark a hand, add a note or replay it street by street.
 - **Stats** breaks down decisions by position and street. The [General grid](docs/specs/STATS-GRID.md) has 102 cells. Action stats open details for ranges, boards, [bet sizes](docs/specs/BET-SIZING.md) and hands. Counts can differ across trackers. The [counting rules](docs/specs/H2N-COMPATIBLE-STATS.md) explain who had an opportunity and which actions counted.
 - In cash **Stats**, turn on **Reference values** to compare your numbers with [estimates for 6-max](docs/specs/REFERENCE-VALUES.md). Use **Edit reference values** to set your own bounds or restore the defaults. This leaves your stats and samples unchanged.

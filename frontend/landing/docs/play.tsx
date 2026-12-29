@@ -123,6 +123,25 @@ export function review({ t, ru, file, demo }: Guide): Chapter {
       {
         id: 'stats', title: t('Stats and opportunities', 'Статистика и возможности'),
         body: <>
+          <p><a href={t('/stats', '/ru/stats')}>Mimir Open Stats</a>
+            {t(' lists the formula, sample and examples for each stat.', ' показывает формулу, выборку и примеры для каждого стата.')}</p>
+          <h3>{t('Why do two c-bet stats both show 49%?', 'Почему два разных контбета показывают 49%?')}</h3>
+          <p>{t('In the desktop app, use the 2,000-hand sample and clear filters. In Stats → Open Stats, look up ',
+            'В приложении откройте пример на 2 000 рук и сбросьте фильтры. В «Статистика → Open Stats» найдите ')}
+            <a href={t('/stats/cbet-flop', '/ru/stats/cbet-flop')}>{t('Flop C-Bet', 'контбет флопа')}</a>
+            {t(' (30/61) and ', ' (30/61) и ')}
+            <a href={t('/stats/reports-cbet-flop', '/ru/stats/reports-cbet-flop')}>{t('Reports C-Bet', 'контбет отчётов')}</a>
+            {t(' (45/91). With whole percentages both round to 49%. Reports includes reraised pots. The first stat requires exactly one preflop raise.',
+              ' (45/91). При округлении до целых оба дают 49%. Отчёты включают банки с ререйзом. Для первого стата нужен ровно один префлоп-рейз.')}</p>
+          <ol>
+            <li>{t('Choose Compare counting rules to see the second value with the same filters. Open Denominator for the first stat. You have 30 bets and 31 other decisions. Only the bets count in Numerator.',
+              'Нажмите «Сравнить правила расчёта», чтобы увидеть второе значение с теми же фильтрами. Откройте «Знаменатель» первого стата. Здесь 30 ставок и 31 другое решение. В «Числитель» входят только ставки.')}</li>
+            <li>{t('Choose Excluded, select a reason and replay a hand. Look up its number in both stats. The list controls leave the total unchanged.',
+              'Нажмите «Исключено», выберите причину и откройте руку в реплеере. Найдите её по номеру в обоих статах. Фильтры списка не меняют общий расчёт.')}</li>
+          </ol>
+          <p>{t('Open Stats checks the main value under the current Stats filters. A report may have a narrower selection. For reference entries, use the source report for actual figures.',
+            'Open Stats проверяет основное значение с текущими фильтрами «Статистики». В отчёте выборка может быть уже. Для справочных карточек смотрите фактические числа в исходном отчёте.')}</p>
+          <h3>{t('Reading the sample', 'Как читать выборку')}</h3>
           <p>{t('In Stats choose a 3-Bet value. Read the action count and its opportunities. Three raises in 25 eligible decisions give 12%, even in a session of 500 hands. A dash means no opportunities. Zero means you had a chance and never took it.',
             'В «Статистике» нажмите на значение 3-Bet. Проверьте число действий и возможностей. Три рейза в 25 подходящих ситуациях дают 12%, даже если за сессию сыграно 500 раздач. Прочерк означает, что возможностей не было. Ноль означает, что они были, но действие ни разу не выбрали.')}</p>
           <figure>
