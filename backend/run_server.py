@@ -118,7 +118,7 @@ def pool_check(path: str, workers: int, limit: int = 2000, batch: int = 250):
 
 
 def main():
-    if sys.argv[1:2] and sys.argv[1] in ("mcp", "api", "study"):
+    if sys.argv[1:2] and sys.argv[1] in ("mcp", "api"):
         from app.platform.helper import main as helper
         helper(sys.argv[1:])
         return

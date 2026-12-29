@@ -77,11 +77,10 @@ READ_ONLY_POSTS = frozenset({
     "/api/study/draw",
     "/api/money/months",
     "/api/shutdown",
-    # Local permissions use a separate file. No study operation writes to DuckDB.
+    # Local permissions use a separate file. No MCP operation writes to DuckDB.
     "/api/platform/v1/connect",
     "/api/platform/v1/disconnect",
     "/api/platform/v1/call",
-    "/api/platform/v1/preview",
     "/api/platform/v1/preview-database",
     "/api/platform/v1/approve",
     "/api/platform/v1/stop",

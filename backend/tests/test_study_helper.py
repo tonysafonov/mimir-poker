@@ -16,8 +16,8 @@ def exchange(mode, *messages):
 def test_no_desktop_does_not_leak_paths(monkeypatch, tmp_path):
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
-    req = dict(v=1, id="r1", method="list_studies", params={})
-    invalid, version, bad, closed = exchange("api", b"{garbage\n", {**req, "v": 2}, {**req, "extra": 1}, req)
+    req = dict(v=2, id="r1", method="connect", params={})
+    invalid, version, bad, closed = exchange("api", b"{garbage\n", {**req, "v": 1}, {**req, "extra": 1}, req)
     assert invalid["id"] is None and invalid["error"]["code"] == "invalid_request"
     assert version["error"]["code"] == "unsupported_version"
     assert bad["error"]["code"] == "invalid_request"
@@ -42,7 +42,7 @@ def test_mcp_survives_desktop_closing_between_calls(monkeypatch):
     client = helper.Mcp(desktop)
     client.dispatch(dict(jsonrpc="2.0", id=1, method="initialize", params={"protocolVersion": "2025-11-25"}))
     client.dispatch(dict(jsonrpc="2.0", method="notifications/initialized"))
-    request = dict(jsonrpc="2.0", id=2, method="tools/call", params={"name": "list_studies"})
+    request = dict(jsonrpc="2.0", id=2, method="tools/call", params={"name": "connect"})
     result = client.dispatch(request)["result"]
     assert result["isError"]
     assert json.loads(result["content"][0]["text"])["code"] == "app_closed"
@@ -61,12 +61,14 @@ def test_mcp_handshake_discovery_and_closed_methods(monkeypatch):
     tools = {**base, "method": "tools/list"}
     def call(name):
         return {**base, "method": "tools/call", "params": {"name": name, "arguments": {}}}
-    stub = {"studies": []}
+    stub = {"connected": True, "workspace_id": 1, "session_type": "cash", "expires_at": 0}
     monkeypatch.setattr(helper.Desktop, "call", lambda self, name, params: {"result": stub})
     early, hello, listing, denied, answer = exchange(
-        "mcp", tools, init, ready, tools, call("export_hands"), call("list_studies"))
+        "mcp", tools, init, ready, tools, call("export_hands"), call("connect"))
     assert early["error"]["code"] == -32002
     assert hello["result"]["protocolVersion"] == "2025-11-25"
     assert listing["result"]["tools"] == helper.TOOLS
+    assert hello["result"]["serverInfo"]["version"] == "2.0.0"
+    assert [tool["name"] for tool in helper.TOOLS] == ["connect", "describe", "query"]
     assert denied["error"]["code"] == -32602
     assert answer["result"]["structuredContent"] == json.loads(answer["result"]["content"][0]["text"]) == stub

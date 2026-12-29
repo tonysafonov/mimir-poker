@@ -1,1 +1,1 @@
-"""Closed, preview-only study grants for local integrations."""
+"""Mimir Poker read-only analytics for local MCP and SDK clients."""

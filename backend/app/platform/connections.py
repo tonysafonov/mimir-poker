@@ -3,6 +3,8 @@ from dataclasses import dataclass
 import hmac
 import json
 import os
+import re
+from secrets import token_urlsafe
 from pathlib import Path
 import tempfile
 from threading import Lock
@@ -11,7 +13,6 @@ from app import data_version, db as app_db
 from app.study import revision
 from .errors import Denied
 from .grants import Grants, Preview
-from .projection import handle
 
 
 @dataclass(frozen=True)
@@ -21,12 +22,15 @@ class Permission:
     db_id: str
     workspace_id: int
     name: str
+    session_type: str
+    analytics_version: int
 
     @classmethod
     def load(cls, path):
         try:
             value = cls(**json.loads(path.read_text(encoding='utf-8')))
-            if (isinstance(value.codex_id, str) and value.codex_id.isascii() and len(value.codex_id) == 64
+            if (isinstance(value.codex_id, str) and re.fullmatch("[a-f0-9]{64}", value.codex_id)
+                    and value.analytics_version == 2 and value.session_type in ("cash", "tournament")
                     and isinstance(value.db_id, str) and value.db_id
                     and type(value.workspace_id) is int and isinstance(value.name, str)):
                 return value
@@ -79,7 +83,8 @@ class Connections:
         name, db_id = _identity(db, saved.workspace_id)
         if saved.db_id != db_id:
             raise Denied('access_ended')
-        preview = Preview(handle(), revision(db), {'workspace_id': saved.workspace_id}, [], 0, {'name': name})
+        scope = dict(workspace_id=saved.workspace_id, session_type=saved.session_type)
+        preview = Preview(token_urlsafe(12), revision(db), scope, 0, {'name': name})
         with self.lock:
             if self.saved is not saved:
                 raise Denied('access_ended')
@@ -92,18 +97,17 @@ class Connections:
         with self.lock:
             grant = self.temporary
             if body.remember_codex:
-                if (self.saved or not self.pending_key or not body.full_read_confirmed
-                        or not grant.preview or not grant.preview.database):
+                if (self.saved or not self.pending_key or not body.analytics_confirmed):
                     raise Denied()
                 db = app_db.get_read_cursor()
                 name, db_id = _identity(db, body.workspace_id)
                 if revision(db) != version:
-                    raise Denied('study_changed')
-            result = grant.approve(body.preview, body.code, body.workspace_id, version,
-                                   body.personal_rights_confirmed, body.full_read_confirmed)
+                    raise Denied('data_changed')
+            result = grant.approve(body, version)
             if not body.remember_codex:
                 return result
-            permission = Permission(self.pending_key, db_id, body.workspace_id, name)
+            permission = Permission(self.pending_key, db_id, body.workspace_id, name,
+                                    grant.preview.scope['session_type'], analytics_version=2)
             try:
                 permission.save(self.path)
             except OSError:
@@ -166,7 +170,8 @@ class Connections:
             if result['state'] == 'waiting' and self.pending_key and not saved:
                 result['can_remember'] = True
             if saved:
-                meta = dict(name=saved.name, workspace_id=saved.workspace_id, sessions=len(self.sessions))
+                meta = dict(name=saved.name, workspace_id=saved.workspace_id, session_type=saved.session_type,
+                            sessions=len(self.sessions))
                 if self.sessions and workspace_id == saved.workspace_id and result['state'] == 'closed':
                     latest = next(reversed(self.sessions.values()))
                     if latest.preview.revision == version:

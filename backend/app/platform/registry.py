@@ -4,11 +4,14 @@ No identifiers, labels or free text supplied by an extension reach the public
 surface. Each valid set of actions has exactly one canonical name.
 """
 from dataclasses import dataclass
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import Field, model_validator
 
-from .contracts import Count, Group, Model
+from .contracts import Model
+
+Count = Annotated[int, Field(ge=1, le=30)]
+Group = Literal['all', 'opener', 'formation']
 
 
 @dataclass(frozen=True)
@@ -37,7 +40,6 @@ def replies(actions: tuple[str, ...]) -> MetricSpec:
                       ' or '.join(actions).capitalize() + ' among ' + DENOMINATOR, EXCLUSIONS)
 
 
-DEFAULT = tuple(P26 + move for move in MOVES)
 BUILTINS = {P26 + move: replies((move,)) for move in MOVES}
 BUILTINS[FLOP] = MetricSpec(
     FLOP, (), 'formation', 'Flop bets among first opportunities to bet as the single preflop raiser (C01)',

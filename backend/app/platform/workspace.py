@@ -1,159 +1,209 @@
-"""Read the poker data of one explicitly approved workspace. No client SQL or paths."""
-import json
-from typing import get_args
+"""Only trusted, fixed projections run on the live cursor. Stream batches to a fresh process."""
+from __future__ import annotations
 
-from app.api import saved_spots, study_journal
-from app.api.hands import get_hand
-from app.models import HandAction
+import json
+import multiprocessing
+from threading import Lock, Timer
+import time
+
+import pyarrow as pa
+
 from app.concurrency import try_heavy_slot
 from app.db import get_read_cursor
+from app.duck import finish
 from app.session_scope import hands_scope, hp_scope
-from app.study import StudyScope, study_options
 
-from .contracts import ReadWorkspace
-from .errors import Denied
-from .projection import build
-from .registry import BUILTINS, DEFAULT
+from .catalog import TOURNAMENTS, catalog, describe
+from .contracts import Describe, TIMEOUT_MS
+from .decisions import ACTIONS_TYPES, DECISIONS_SQL, action_rows
+from .errors import Denied, MESSAGES
+from .sandbox import worker
 
-# Stable order within a data revision. Every identifier here is server-owned.
-_HAND_TABLES = {
-    'board_cards': 'hand_id, board_number, card_order, street, card',
-    'hand_tags': 'hand_id, tag',
-    'hand_notes': 'hand_id',
-}
-_TOURNAMENTS = {'tournaments', 'tournament_results', 'tournament_summaries'}
-_DOCUMENTS = {'journal': study_journal.journal_key, 'saved_spots': saved_spots.settings_key}
-
-
-def _source(dataset, session, workspace):
-    args = [workspace]
-    if dataset == 'hands':
-        return f'SELECT h.* FROM hands h WHERE h.workspace_id=? AND {hands_scope(session)}', args, 'played_at DESC, id'
-    if dataset == 'hand_players':
-        return f"""SELECT hp.*, p.username FROM hand_players hp JOIN players p ON p.id=hp.player_id
-                   WHERE hp.workspace_id=? AND {hp_scope(session)}""", args, 'hand_id, seat, id'
-    if dataset in _HAND_TABLES:
-        return f"""SELECT t.* FROM {dataset} t JOIN hands h
-                   ON h.id=t.hand_id AND h.workspace_id=t.workspace_id
-                   WHERE t.workspace_id=? AND {hands_scope(session)}""", args, _HAND_TABLES[dataset]
-    if dataset in _TOURNAMENTS:
-        fields = '* EXCLUDE (source_name)' if dataset == 'tournament_summaries' else '*'
-        order = 'site_id, tournament_id' + (', username' if dataset == 'tournament_results' else '')
-        return f'SELECT {fields} FROM {dataset} WHERE workspace_id=?', args, order
-    if dataset in _DOCUMENTS:
-        return 'SELECT value FROM settings WHERE key=?', [_DOCUMENTS[dataset](workspace)], 'value'
-    if dataset == 'hero_accounts':
-        return 'SELECT * FROM hero_accounts WHERE workspace_id=?', args, 'site_id, username, source'
-    if dataset == 'player_notes':
-        return '''SELECT n.*, p.username FROM player_notes n JOIN players p ON p.id=n.player_id
-                  WHERE n.workspace_id=?''', args, 'id'
-    if dataset == 'checkpoints':
-        return 'SELECT * FROM checkpoints WHERE workspace_id=?', args, 'id'
-    raise Denied('invalid_request')
+# One transient cache, bounded across all clients and keyed by data fingerprint and scope.
+# No histories or live cursors survive the export.
+_CACHE_BYTES = 96 * 1024**2
+_cache_lock = Lock()
+_cache = None
+_EXPORT_SECONDS = 45
+_TYPES = {'VARCHAR': pa.string(), 'DOUBLE': pa.float64(), 'INTEGER': pa.int32(), 'BOOLEAN': pa.bool_()}
+_ACTION_SCHEMA = pa.schema([(key, _TYPES[value]) for key, value in ACTIONS_TYPES.items()])
 
 
-def _columns(db, source):
-    sql, args, _ = source
-    return [name for name, typ, *_ in db.execute(sql + ' LIMIT 0', args).description
-            if name != 'workspace_id' and str(typ) != 'BLOB']
+def _sources(workspace_id, session_type):
+    tables = catalog(session_type)
+
+    def fields(name, alias):
+        return ', '.join(f'{alias}.{column}' for column in tables[name][2])
+
+    scope = f'h.workspace_id=? AND {hands_scope(session_type)}'
+    seated = f"""FROM hand_players hp JOIN hands h ON h.workspace_id=hp.workspace_id AND h.id=hp.hand_id
+                 WHERE {scope} AND {hp_scope(session_type)}"""
+    queries = {
+        'hands': (f"SELECT {fields('hands', 'h')} FROM hands h WHERE {scope}", [workspace_id]),
+        'hand_players': (f"SELECT {fields('hand_players', 'hp')} {seated}", [workspace_id]),
+        'board_cards': (f"""SELECT {fields('board_cards', 'b')} FROM board_cards b JOIN hands h
+                            ON h.workspace_id=b.workspace_id AND h.id=b.hand_id WHERE {scope}""", [workspace_id]),
+        'players': (f"""SELECT p.id, p.site_id, p.username, EXISTS (
+                         SELECT 1 FROM hero_accounts a JOIN workspaces w ON a.workspace_id=w.id
+                         WHERE a.workspace_id=? AND a.username=p.username AND a.site_id=p.site_id
+                         AND (a.source='manual' OR w.hero_auto_detect)) AS is_hero
+                         FROM players p WHERE p.id IN (SELECT hp.player_id {seated})""",
+                    [workspace_id, workspace_id]),
+        'sites': ('SELECT id, name, code FROM sites', []),
+    }
+    if session_type == 'tournament':
+        for name in TOURNAMENTS:
+            queries[name] = (f"SELECT {fields(name, 't')} FROM {name} t WHERE t.workspace_id=?", [workspace_id])
+    return queries
 
 
-def _actions(db, workspace, req):
-    # Imports keep actions in the history. Use the replay parser, not the empty actions table.
-    if set(req.filters) != {'hand_id'} or req.text_offset:
-        raise Denied('invalid_request')
-    hid = req.filters['hand_id']
-    exists = db.execute(f'SELECT 1 FROM hands h WHERE h.workspace_id=? AND h.id=? AND {hands_scope(req.session_type)}',
-                        [workspace, hid]).fetchone()
-    columns = req.columns or list(HandAction.model_fields)
-    if not set(columns).issubset(HandAction.model_fields):
-        raise Denied('invalid_request')
-    actions = get_hand(hid, workspace, None).actions if exists else []
-    end = req.offset + req.limit
-    rows = [{k: None if v is None else str(v) for k, v in action.model_dump(include=set(columns)).items()}
-            for action in actions[req.offset:end]]
-    return dict(rows=rows, next_offset=end if end < len(actions) else None, next_text_offset=None)
+def _encode(batch):
+    sink = pa.BufferOutputStream()
+    with pa.ipc.new_stream(sink, batch.schema) as writer:
+        writer.write_batch(batch)
+    return sink.getvalue()
 
 
-def _page(db, workspace, req):
-    if req.dataset == 'actions':
-        return _actions(db, workspace, req)
-    if req.dataset in _TOURNAMENTS and req.session_type != 'tournament':
-        raise Denied('invalid_request')
-    source = _source(req.dataset, req.session_type, workspace)
-    sql, args, order = source
-    fields = _columns(db, source)
-    columns = req.columns or fields
-    if (not set(columns).union(req.filters).issubset(fields) or len(set(columns)) != len(columns)
-            or (req.text_offset and len(columns) != 1)):
-        raise Denied('invalid_request')
-
-    def ident(name):
-        return '"' + name.replace('"', '""') + '"'
-
-    selected = ', '.join(map(ident, columns))
-    conditions = ' AND '.join(f'CAST({ident(name)} AS VARCHAR)=?' for name in req.filters) or 'TRUE'
-    # Single-column reads support even a multi-megabyte journal in bounded chunks.
-    size = 8000
-    if len(columns) == 1:
-        selected = f'substr(CAST({selected} AS VARCHAR), {req.text_offset + 1}, {size + 1})'
-    query = f'SELECT {selected} FROM ({sql}) WHERE {conditions} ORDER BY {order} LIMIT ? OFFSET ?'
-    cursor = db.execute(query, [*args, *req.filters.values(), req.limit + 1, req.offset])
-    rows, used, next_row, next_text = [], 0, None, None
-    for i in range(req.limit + 1):
-        record = cursor.fetchone()
-        if record is None:
-            break
-        if i == req.limit:
-            next_row = req.offset + i
-            break
-        row = {k: None if v is None else str(v) for k, v in zip(columns, record)}
-        if len(columns) == 1 and len(row[columns[0]] or '') > size:
-            if rows:
-                next_row = req.offset + i
-                break
-            row[columns[0]] = row[columns[0]][:size]
-            next_text = req.text_offset + size
-            rows.append(row)
-            break
-        used += len(json.dumps(row, ensure_ascii=False).encode())
-        if used > 60000:
-            if not rows:
-                raise Denied('select_columns')
-            next_row = req.offset + i
-            break
-        rows.append(row)
-        if req.text_offset:
-            next_row = req.offset + 1 if cursor.fetchone() else None
-            break
-    return dict(rows=rows, next_offset=next_row, next_text_offset=next_text)
+def _batches(db, sql, args):
+    finish(db)
+    stream = db.sql(sql, params=args or None).to_arrow_reader(16_384)
+    with stream:
+        # Always send the schema so empty samples are still queryable.
+        if (first := next(stream, None)) is None:
+            yield _encode(pa.RecordBatch.from_pylist([], schema=stream.schema))
+            return
+        yield _encode(first)
+        for batch in stream:
+            yield _encode(batch)
 
 
-def read(preview, method, req):
-    workspace = preview.scope['workspace_id']
+def _action_batches(db, workspace_id, session_type, deadline):
+    # Only the application process sees the serialized replay and original history.
+    # Joining through both workspace and hand prevents duplicate room IDs crossing scopes.
+    sql = f"""
+        WITH seats AS (
+            SELECT hp.hand_id, list(p.username) AS names, list(hp.player_id) AS ids,
+                   any_value(hp.h2n_seq) AS blob
+            FROM hand_players hp JOIN players p ON p.id=hp.player_id
+            WHERE hp.workspace_id=? AND {hp_scope(session_type)}
+            GROUP BY hp.hand_id
+        )
+        SELECT h.id, h.raw_text, h.site_id, s.names, s.ids, s.blob
+        FROM hands h JOIN seats s ON h.id=s.hand_id
+        WHERE h.workspace_id=? AND {hands_scope(session_type)}
+    """
+    finish(db)
+    stream = db.sql(sql, params=[workspace_id, workspace_id]).to_arrow_reader(256)
+    rows = []
+
+    def encode_rows():
+        columns = zip(*rows, strict=True) if rows else [[] for _ in _ACTION_SCHEMA]
+        return _encode(pa.RecordBatch.from_arrays(
+            [pa.array(values, type=field.type) for field, values in zip(_ACTION_SCHEMA, columns, strict=True)],
+            schema=_ACTION_SCHEMA))
+
+    with stream:
+        for batch in stream:
+            if time.monotonic() > deadline:
+                raise Denied('timeout')
+            for hand in batch.to_pylist():
+                if not hand['raw_text']:
+                    continue
+                ids = dict(zip(hand['names'], hand['ids'], strict=True))
+                try:
+                    rows.extend(action_rows(hand['id'], hand['raw_text'], ids, hand['site_id'], hand['blob']))
+                except (KeyError, TypeError, ValueError, IndexError, ArithmeticError, AttributeError):
+                    # The hand still counts in hands. Do not synthesize a partial line.
+                    continue
+            if len(rows) >= 16_384:
+                yield encode_rows()
+                rows.clear()
+    yield encode_rows()
+
+
+def _actions(db, preview, deadline):
+    global _cache
+    key = preview.revision, preview.scope['workspace_id'], preview.scope['session_type']
+    with _cache_lock:
+        hit = _cache if _cache and _cache[0] == key else None
+    if hit:
+        yield from hit[1]
+        return
+    size = 0
+    saved = []
+    for batch in _action_batches(db, **preview.scope, deadline=deadline):
+        size += len(batch)
+        if size <= _CACHE_BYTES:
+            saved.append(batch)
+        else:
+            saved.clear()
+        yield batch
+    if saved:
+        with _cache_lock:
+            _cache = key, saved
+
+
+def _export(pipe, preview, tables, sources, deadline):
+    if not set(tables) <= sources.keys() | {'actions'}:
+        raise Denied('scope_denied')
+    db = get_read_cursor()
+    db.execute('BEGIN TRANSACTION READ ONLY')
+    try:
+        for name in tables:
+            batches = _actions(db, preview, deadline) if name == 'actions' else _batches(db, *sources[name])
+            for data in batches:
+                if time.monotonic() >= deadline:
+                    raise Denied('timeout')
+                pipe.send_bytes(data)
+            pipe.send_bytes(b'')
+    finally:
+        db.execute('ROLLBACK')
+
+
+def _receive(pipe, deadline):
+    if not pipe.poll(max(0.0, deadline - time.monotonic())):
+        raise Denied('timeout')
+    message = json.loads(pipe.recv_bytes(65536))
+    if 'error' in message:
+        code = message['error']
+        raise Denied(code if code in MESSAGES else 'query_error')
+    return message
+
+
+def _query(preview, sql, sources):
+    # Spawn (including on Linux): never inherit DuckDB buffers or a live database handle.
+    context = multiprocessing.get_context('spawn')
+    parent, child = context.Pipe()
+    process = context.Process(target=worker, args=(child, sql, set(sources) | {'actions', 'decisions'}, DECISIONS_SQL),
+                              daemon=True)
+    deadline = time.monotonic() + _EXPORT_SECONDS
+    with parent, child:
+        process.start()
+        child.close()
+        # A wedged reader cannot keep the exporting thread blocked on a full pipe.
+        watchdog = Timer(_EXPORT_SECONDS + TIMEOUT_MS / 1000, process.kill)
+        watchdog.start()
+        try:
+            tables = _receive(parent, deadline)['tables']
+            _export(parent, preview, tables, sources, deadline)
+            _receive(parent, deadline)
+            return _receive(parent, time.monotonic() + TIMEOUT_MS / 1000)['result']
+        except (EOFError, OSError):
+            raise Denied('timeout' if time.monotonic() >= deadline else 'resource_limit') from None
+        finally:
+            watchdog.cancel()
+            if process.is_alive():
+                process.kill()
+            process.join()
+            process.close()
+
+
+def read(preview, req):
+    session = preview.scope['session_type']
+    sources = _sources(**preview.scope)
+    if isinstance(req, Describe):
+        return describe(get_read_cursor(), session, req.table, sources)
     with try_heavy_slot() as available:
         if not available:
             raise Denied('busy')
-        db = get_read_cursor()
-        db.execute('BEGIN')
-        try:
-            if method == 'describe_workspace':
-                datasets = get_args(ReadWorkspace.model_fields['dataset'].annotation)
-                return dict(columns={k: list(HandAction.model_fields) if k == 'actions'
-                                     else _columns(db, _source(k, 'cash', workspace)) for k in datasets},
-                            study_options=study_options(db, workspace))
-            if method == 'read_workspace':
-                return _page(db, workspace, req)
-            if method != 'open_study':
-                raise Denied('invalid_request')
-            scope = StudyScope(workspace_id=workspace, player_id=req.player_id, site_id=req.site_id,
-                               stakes=req.stakes, A=dict(date_from=req.a_from, date_to=req.a_to),
-                               B=dict(date_from=req.b_from, date_to=req.b_to))
-            keys = DEFAULT if req.metric == 'bb_vs_steal' else [req.metric]
-            studies = build(db, scope, [BUILTINS[k] for k in keys], preview.expires_at,
-                            include_saved=True, full_read=True)
-            preview.scope = scope.model_dump()
-            preview.studies = studies
-            return dict(studies=[s['description'] for s in studies])
-        finally:
-            db.execute('ROLLBACK')
+        return _query(preview, req.sql, sources)

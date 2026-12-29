@@ -1,17 +1,20 @@
-"""Closed error vocabulary. Never include raw request or database text."""
+"""Closed error vocabulary. Never include SQL, local paths or database text."""
 
 MESSAGES = {
     'approval_required': 'Match the pairing code in Settings → Connections.',
-    'access_ended': 'Connect again and request a new approval.',
+    'access_ended': 'Call connect again to request access.',
     'storage_error': 'Could not update the saved Codex permission.',
     'busy': 'Another request is running. Try later.',
-    'select_columns': 'Row too large. Request one column at a time with the same offset.',
-    'invalid_request': 'Check the v1 tool schema.',
-    'reference_expired': 'Choose a current reference from this study.',
-    'scope_denied': 'This report is not available for sharing.',
-    'study_changed': 'Refresh both periods in Mimir Poker.',
-    'timeout': 'The read took too long.',
-    'unsupported_filter': 'Choose an approved metric and breakdown.',
+    'invalid_request': 'Check the tool name and arguments against tools/list.',
+    'scope_denied': 'Choose an approved database and game type.',
+    'data_changed': 'The database changed or is rebuilding. Reconnect and try again.',
+    'timeout': 'The time limit was reached. Narrow the query or aggregate before joining.',
+    'unsafe_sql': 'Use one read-only SELECT or WITH. Only the tables from describe and analytical functions are allowed.',
+    'invalid_sql': 'Invalid SQL. Check DuckDB syntax, column names, types and GROUP BY with describe.',
+    'unknown_table': 'Unknown table. Call describe for the tables in this game type.',
+    'resource_limit': 'Memory limit reached. Select fewer columns or reduce intermediate results.',
+    'result_too_large': 'The first row or column names exceed the output budget. Select smaller values.',
+    'query_error': 'The read failed. Check the query and retry with a smaller sample.',
 }
 
 

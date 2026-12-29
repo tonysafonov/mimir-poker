@@ -8,15 +8,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import Field, ValidationError
 
-from app.concurrency import try_heavy_slot
-from app.study import StudyScope, revision
+from app.study import revision
 from app.db import get_read_cursor
-from app.platform.contracts import Handle, Model
+from app.platform.contracts import Handle, Model, Session
 from app.platform.errors import Denied
 from app.platform.connections import Connections
-from app.platform.grants import Preview
-from app.platform.projection import build, handle
-from app.platform.registry import BUILTINS, DEFAULT, Template
+from app.platform.registry import Template
 
 router = APIRouter(prefix='/platform/v1')
 grants = Connections()
@@ -46,17 +43,13 @@ class Approval(Model):
     preview: Handle
     code: str = Field(pattern=r'^[0-9]{6}$')
     workspace_id: int
-    personal_rights_confirmed: bool = False
-    full_read_confirmed: bool = False
+    analytics_confirmed: bool = False
     remember_codex: bool = False
 
 
-class Request(Model):
-    scope: StudyScope
-    metrics: list[str] = Field(default_factory=lambda: list(DEFAULT), max_length=len(BUILTINS))
-    template: Template | None = None
-    include_saved: bool = False
-    revision: str | None = None
+class DatabaseRequest(Model):
+    workspace_id: int = Field(ge=1, le=2**31 - 1)
+    session_type: Session
 
 
 def _revision(db):
@@ -75,7 +68,7 @@ def _reply(fn, *args):
         return Denied().envelope()
     except Exception:
         # A closed connection or restore must never pass database details to a helper.
-        return Denied('study_changed').envelope()
+        return Denied('data_changed').envelope()
 
 
 @router.post('/connect', dependencies=[Depends(_broker)])
@@ -95,66 +88,16 @@ def call(body: Call):
     return _reply(grants.call, body.channel, body.method, body.params, lambda: _revision(get_read_cursor()))
 
 
-def _prepare(body):
-    scope = body.scope
-    channel, expires = grants.temporary.pending()
-    if any(name not in BUILTINS for name in body.metrics):
-        raise Denied('unsupported_filter')
-    specs = {name: BUILTINS[name] for name in body.metrics}
-    if body.template:
-        spec = body.template.spec()
-        specs[spec.name] = spec
-    if not specs:
-        raise Denied('unsupported_filter')
-    with try_heavy_slot() as available:
-        if not available:
-            raise Denied('busy')
-        db = get_read_cursor()
-        db.execute('BEGIN')
-        try:
-            revision = _revision(db)
-            if not revision or body.revision and body.revision != revision:
-                raise Denied('study_changed')
-            studies = build(db, scope, list(specs.values()), expires, body.include_saved)
-        finally:
-            db.execute('ROLLBACK')
-        if _revision(db) != revision:
-            raise Denied('study_changed')
-    return grants.temporary.offer(channel, Preview(handle(), revision, scope.model_dump(mode='json'), studies, expires))
-
-
-@router.post('/preview')
-def preview(body: Request):
-    return _reply(_prepare, body)
-
-
-class DatabaseRequest(Model):
-    workspace_id: int = Field(ge=1, le=2**31 - 1)
-    scope: StudyScope | None = None
-
-
 @router.post('/preview-database')
 def preview_database(body: DatabaseRequest):
     def prepare():
-        channel, expires = grants.temporary.pending()
+        channel, _ = grants.temporary.pending()
         db = get_read_cursor()
         version = _revision(db)
         row = db.execute('SELECT name FROM workspaces WHERE id=?', [body.workspace_id]).fetchone()
         if not row or not version:
             raise Denied()
-        scope = {'workspace_id': body.workspace_id}
-        studies = []
-        if body.scope:
-            if body.scope.workspace_id != body.workspace_id:
-                raise Denied()
-            scope = body.scope.model_dump()
-            with try_heavy_slot() as available:
-                if not available:
-                    raise Denied('busy')
-                studies = build(db, body.scope, [BUILTINS[k] for k in DEFAULT], expires, full_read=True)
-            if version != _revision(db):
-                raise Denied('study_changed')
-        return grants.temporary.offer(channel, Preview(handle(), version, scope, studies, expires, database={'name': row[0]}))
+        return grants.temporary.offer(channel, version, body.model_dump(), row[0])
     return _reply(prepare)
 
 
