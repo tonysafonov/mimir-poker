@@ -9,10 +9,13 @@ export type Preview = {
   expires_at: number;
 };
 type Activity = { method: 'connect' | 'describe' | 'query'; status: string; time: number };
-type CodexPermission = { name: string; workspace_id: number; session_type: SessionType; sessions: number };
-export type Status = { codex?: CodexPermission } & (
+export const CLIENTS = { codex: 'Codex', 'claude-desktop': 'Claude Desktop', 'claude-code': 'Claude Code' };
+export type ClientId = keyof typeof CLIENTS;
+export const clientIds = Object.keys(CLIENTS) as ClientId[];
+type Permission = { name: string; workspace_id: number; session_type: SessionType; sessions: number };
+export type Status = Partial<Record<ClientId, Permission>> & (
   { state: 'closed' } | { state: 'waiting'; code: string; expires_at: number; can_remember?: boolean }
-  | ({ state: 'active'; activity: Activity[]; remembered?: boolean } & Preview)
+  | ({ state: 'active'; activity: Activity[]; remembered?: boolean; client?: ClientId } & Preview)
 );
 export type Template = {
   template: { exercise?: { count: number; opener: 'BTN' | 'SB' } };

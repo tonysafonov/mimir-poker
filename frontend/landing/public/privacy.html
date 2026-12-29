@@ -53,7 +53,7 @@
       Removing a whole profile can erase all your databases and settings.</p>
 
     <h2 id="connections">Access for local clients</h2>
-    <p>In <strong>Settings → Connections</strong>, match the code and choose one database and
+    <p>In <strong>Settings → Connections</strong>, choose one database and
       either cash or tournaments. Mimir MCP 2.0 lets the client run read-only SQL on that selection
       across all rooms, stakes and dates. Results can include player names, identifiers, times,
       known cards, actions, statistics and winnings. Tournament results can include prizes.
@@ -63,8 +63,10 @@
       have permission to share these records. Check your room’s rules. Temporary access lasts
       up to 30 minutes and ends on disconnect, data or workspace change, app exit or
       <strong>Stop access</strong>. Earlier answers can remain with the client or provider.</p>
-    <p>If you remember a Codex key, all chats with that key can read the same selection,
-      including new hands, until you choose <strong>Revoke Codex access</strong>. Mimir stores
+    <p>Quick setup adds a local MCP entry to your Codex, Claude Desktop or Claude Code user settings.
+      <strong>Set up only</strong> grants no new access. With <strong>Connect and trust</strong>,
+      all chats with that client key can read the same selection, including new hands,
+      until you revoke that client in Connections. Mimir stores
       the key digest, database identity and scope locally outside exported backups.
       Switching databases leaves the grant tied to the original selection.</p>
     <p>The app keeps the last 20 operations per connection in memory with method, time and

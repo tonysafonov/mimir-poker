@@ -3,6 +3,8 @@
 MESSAGES = {
     'approval_required': 'Match the pairing code in Settings → Connections.',
     'access_ended': 'Call connect again to request access.',
+    'config_conflict': 'Check the existing client configuration.',
+    'revoke_first': 'Revoke the previous database permission first.',
     'storage_error': 'Could not update the saved Codex permission.',
     'busy': 'Another request is running. Try later.',
     'invalid_request': 'Check the tool name and arguments against tools/list.',

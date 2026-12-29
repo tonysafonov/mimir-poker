@@ -6,6 +6,7 @@ if (process.isMainFrame) contextBridge.exposeInMainWorld('electronAPI', {
   isElectron: true,
 
   studyCommand: () => ipcRenderer.invoke('study-command'),
+  setupStudyClient: (client, workspace, session, locale) => ipcRenderer.invoke('setup-study-client', client, workspace, session, locale),
 
   // App info
   getAppVersion: () => ipcRenderer.invoke('get-app-version'),

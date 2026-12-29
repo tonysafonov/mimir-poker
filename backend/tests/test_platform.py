@@ -311,3 +311,46 @@ def test_timeout_reaps_the_worker_and_preserves_the_grant(client, monkeypatch):
     err = query(client, "SELECT sum(i*j) FROM range(1000000) a(i) CROSS JOIN range(1000000) b(j)")
     assert err['error']['code'] == 'timeout'
     assert call(client)['result']['connected']
+
+
+def test_native_setup_requires_desktop_and_has_independent_revocation(client, db, monkeypatch, tmp_path):
+    import hashlib
+    import tomllib
+    from types import SimpleNamespace
+    from app.platform import client_config
+
+    db.execute("INSERT OR REPLACE INTO settings VALUES ('data_version.db_id','test-id')")
+    paths = {name: tmp_path / name for name in client_config.CLIENTS}
+    monkeypatch.setattr(client_config, 'config_path', paths.__getitem__)
+    info = client.post(BASE + 'setup-info', json={'workspace_id': 1, 'session_type':'cash'}, headers=BROKER).json()['result']
+    request = dict(workspace_id=1, session_type='cash', client='codex', revision=info['revision'], trust=True)
+    setup = BASE + 'setup-client'
+    assert client.post(setup, json=request, headers=BROKER).status_code == 403
+    monkeypatch.setattr(platform, 'sys', SimpleNamespace(frozen=True, executable='/local/ohm-backend'))
+    monkeypatch.delenv('APPIMAGE', raising=False)
+    assert client.post(setup, json=request).status_code == 403
+    assert client.post(setup, json={**request, 'command': '/other'}, headers=BROKER).status_code == 422
+    assert client.post(setup, json={**request, 'revision': 'stale'}, headers=BROKER).json()['error']['code'] == 'data_changed'
+    assert not paths['codex'].exists()
+    assert client.post(setup, json={**request, 'trust': False}, headers=BROKER).json()['result'] == {'trusted': False}
+    assert not platform.grants.saved
+    for i, (name, path) in enumerate(paths.items(), 1):
+        session = 'tournament' if name == 'claude-code' else 'cash'
+        answer = client.post(setup, json={**request, 'client': name, 'session_type': session}, headers=BROKER)
+        assert answer.json() == {'result': {'trusted': True}}
+        if name == 'codex':
+            key = tomllib.loads(path.read_text())['mcp_servers']['mimir']['env']['MIMIR_CODEX_KEY']
+        else:
+            key = json.loads(path.read_text())['mcpServers']['mimir']['env']['MIMIR_CLIENT_KEY']
+        channel = str(i) * 32
+        digest = hashlib.sha256(key.encode()).hexdigest()
+        payload = {'channel': channel, ('codex_id' if name == 'codex' else 'client_id'): digest}
+        assert client.post(BASE + 'connect', json=payload, headers=BROKER).json()['result']['remembered']
+        assert call(client, 'connect', channel=channel)['result']['session_type'] == session
+        status = client.get(BASE + 'status?workspace_id=1').json()['result']
+        assert status[name]['sessions'] == 1 and key not in json.dumps(status) and digest not in json.dumps(status)
+    assert 'result' in client.post(BASE + 'revoke-client', json={'client': 'claude-desktop'}).json()
+    assert call(client, 'connect', channel='2' * 32)['error']['code'] == 'access_ended'
+    for channel in ['1' * 32, '3' * 32]:
+        assert call(client, 'connect', channel=channel)['result']['session_type'] == ("cash" if channel.startswith("1") else "tournament")
+    assert set(Connections(platform.grants.path).saved) == {'codex', 'claude-code'}

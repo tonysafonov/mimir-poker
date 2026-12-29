@@ -5,10 +5,10 @@ import { Plug, Unplug } from 'lucide-react';
 import { toast } from 'sonner';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { getElectronAPI } from '@/lib/electron';
-import { t } from '@/lib/i18n';
+import { currentLocale, t } from '@/lib/i18n';
 import { formatHHMM } from '@/lib/format';
 import {
-  CONNECTIONS_PATH, TEMPLATE_KEY, assignment, config, installedTemplate, installTemplate,
+  CLIENTS, clientIds, type ClientId, CONNECTIONS_PATH, TEMPLATE_KEY, assignment, config, installedTemplate, installTemplate,
   request, type Preview, type SessionType, type Status, type Template,
 } from '@/lib/platform/connections';
 import { Button } from '@/components/ui/button';
@@ -30,22 +30,28 @@ function errorMessage(error: unknown) {
   switch (error instanceof Error && error.message) {
     case 'data_changed': return t('The database changed. Reopen Connections and check the scope again.');
     case 'access_ended': return t('Access ended. Reconnect the client and match the new code.');
-    case 'storage_error': return t('Could not update the saved Codex permission. Check the data folder.');
+    case 'config_conflict': return t('The client configuration is invalid or already has a conflicting mimir entry. Check it or use manual setup.');
+    case 'revoke_first': return t('Revoke this client’s previous access before switching databases or game formats.');
+    case 'storage_error': return t('Could not save settings. Check file permissions and retry.');
     case 'busy': return t('A request is running. Try again shortly.');
     default: return t('Check that Mimir Poker is running, then try again.');
   }
 }
 
 export function ConnectionIndicator() {
-  const { data, stop, revokeCodex } = useConnections();
-  if (data?.codex && (data.state !== 'active' || data.remembered)) {
+  const { data, stop, revoke } = useConnections();
+  const approved = clientIds.filter(id => data?.[id]);
+  const single = approved.length === 1 ? approved[0] : null;
+  if (data && approved.length && (data.state !== 'active' || data.remembered)) {
     return (
       <div className="flex shrink-0 items-center gap-2 border-b bg-selection px-4 py-1.5 text-sm">
         <Plug aria-hidden className="size-4 text-highlight" />
-        <Link className="font-medium hover:underline" to={CONNECTIONS_PATH}>{t('Codex · read-only SQL')}</Link>
-        <Button className="ml-auto" size="sm" variant="outline" onClick={() => revokeCodex().catch(e => toast.error(errorMessage(e)))}>
-          <Unplug aria-hidden />{t('Revoke Codex access')}
-        </Button>
+        <Link className="font-medium hover:underline" to={CONNECTIONS_PATH}>
+          {t('{client} · read-only SQL', { client: approved.map(id => CLIENTS[id]).join(', ') })}
+        </Link>
+        {single ? <Button className="ml-auto" size="sm" variant="outline" onClick={() => revoke(single).catch(e => toast.error(errorMessage(e)))}>
+          <Unplug aria-hidden />{single === 'codex' ? t('Revoke Codex access') : t('Revoke access')}
+        </Button> : <Link className="ml-auto underline" to={CONNECTIONS_PATH}>{t('Manage client access')}</Link>}
       </div>
     );
   }
@@ -64,6 +70,58 @@ export function ConnectionIndicator() {
   );
 }
 
+function QuickSetup() {
+  const setup = getElectronAPI()?.setupStudyClient;
+  const { activeWorkspaceId, activeWorkspace } = useWorkspace();
+  const [session, setSession] = useState<SessionType>(
+    activeWorkspace && !activeWorkspace.hand_count && activeWorkspace.tournament_hand_count ? 'tournament' : 'cash');
+  const client = useQueryClient();
+  const [pending, setPending] = useState<ClientId | null>(null);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const locale = currentLocale();
+  if (!setup) return null;
+  const configure = async (id: ClientId) => {
+    setPending(id);
+    setMessage('');
+    setError('');
+    try {
+      const result = await setup(id, activeWorkspaceId, session, locale);
+      if (result === 'cancelled') return;
+      if (result !== 'trusted' && result !== 'configured') throw new Error(result);
+      const vars = { client: CLIENTS[id] };
+      const summary = result === 'trusted' ? t('Read-only SQL access granted to {client}.', vars) : t('{client} is configured. Approve access separately when prompted.', vars);
+      setMessage(summary + ' ' + t('Fully quit and reopen {client}. In a new chat, ask it to run connect in Mimir.', vars));
+      await client.invalidateQueries({ queryKey: ['platform-status'] });
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally { setPending(null); }
+  };
+  return (
+    <section className="grid min-w-0 gap-2 rounded-md border p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="font-medium">{t('Quick setup')}</h4>
+        <a className="text-xs text-primary underline" href={locale === 'ru' ? 'https://mimirpoker.com/ru/docs#mcp' : 'https://mimirpoker.com/docs#mcp'} target="_blank" rel="noreferrer">{t('Connection guide')}</a>
+      </div>
+      <p className="text-xs text-muted-foreground">{t('Choose an app to add Mimir to its user settings. You decide whether to grant access in the next step.')}</p>
+      <ToggleGroup type="single" variant="outline" size="sm" value={session} onValueChange={v => {
+        if (v === 'cash' || v === 'tournament') { setSession(v); setMessage(''); setError(''); }
+      }} aria-label={t('Game format')}>
+        <ToggleGroupItem value="cash">{sessionLabel('cash')}</ToggleGroupItem>
+        <ToggleGroupItem value="tournament">{sessionLabel('tournament')}</ToggleGroupItem>
+      </ToggleGroup>
+      <div className="flex flex-wrap gap-2">
+        {clientIds.map(id => <Button key={id} size="sm" variant="outline" disabled={!!pending} onClick={() => void configure(id)}>
+          <Plug aria-hidden />{CLIENTS[id]}
+        </Button>)}
+      </div>
+      {pending && <p role="status">{t('Saving…')}</p>}
+      {message && <p role="status">{message}</p>}
+      {error && <p role="alert">{error}</p>}
+    </section>
+  );
+}
+
 function Configuration() {
   const { data: command } = useQuery({
     queryKey: ['study-command'],
@@ -76,6 +134,8 @@ function Configuration() {
   </p>;
   const json = config(command);
   return (
+    <>
+    <QuickSetup />
     <details>
       <summary className="cursor-pointer">{t('Set up an MCP client')}</summary>
       <p className="mt-2">{t('Add this entry to your client and ask it to connect to Mimir.')}</p>
@@ -85,6 +145,7 @@ function Configuration() {
         {t('Copy configuration')}
       </Button>
     </details>
+    </>
   );
 }
 
@@ -209,28 +270,34 @@ export default function ConnectionsSection() {
   const navigate = useNavigate();
   const { activeWorkspaceId } = useWorkspace();
   const open = location.hash === '#connections';
-  const { data, stop, revokeCodex, refetch, isError } = useConnections(open);
+  const { data, stop, revoke, refetch, isError } = useConnections(open);
   return (
     <div id="settings-connections">
       <OptionRow label={t('Connections')} help={t('Use an MCP client or local script with your database.')}>
         <Button asChild size="sm" variant="outline"><Link to={CONNECTIONS_PATH}>
-          {data?.codex ? t('Codex · read-only SQL') : data?.state === 'active' ? t('Assistant access is on') : t('Manage connections')}
+          {t('Manage connections')}
         </Link></Button>
       </OptionRow>
       <Dialog open={open} onOpenChange={value => { if (!value) navigate('/configuration', { replace: true }); }}>
-        <DialogContent className="max-h-[calc(var(--app-h)*0.9)] grid-cols-1 overflow-y-auto text-sm sm:max-w-xl">
+        <DialogContent className="max-h-[calc(var(--app-h)*0.9)] grid-cols-1 overflow-y-auto text-sm sm:max-w-3xl">
           <DialogHeader>
             <DialogTitle>{t('Connections')}</DialogTitle>
             <DialogDescription>{t('Mimir MCP 2.0 · Read-only SQL for post-session analysis')}</DialogDescription>
           </DialogHeader>
           {isError && <p role="alert">{t('Check that Mimir Poker is running, then try again.')}</p>}
-          {data?.codex && <div className="flex flex-wrap items-center justify-between gap-2">
-            <p role="status" className="min-w-0 wrap-anywhere">
-              {t('Codex can read {name} until revoked. Connected sessions: {count}.', {
-                name: data.codex.name + ' · ' + sessionLabel(data.codex.session_type), count: data.codex.sessions })}
-            </p>
-            <Button onClick={() => revokeCodex().catch(e => toast.error(errorMessage(e)))}>{t('Revoke Codex access')}</Button>
-          </div>}
+          {clientIds.map(id => {
+            const permission = data?.[id];
+            return permission && (
+              <div key={id} className="flex flex-wrap items-center justify-between gap-2">
+                <p role="status" className="min-w-0 wrap-anywhere">
+                  {t('{client} can read {name} until revoked. Connected sessions: {count}.', { client: CLIENTS[id], name: permission.name + ' · ' + sessionLabel(permission.session_type), count: permission.sessions })}
+                </p>
+                <Button variant="outline" size="sm" onClick={() => revoke(id).catch(e => toast.error(errorMessage(e)))}>
+                  {id === 'codex' ? t('Revoke Codex access') : t('Revoke access') + ' · ' + CLIENTS[id]}
+                </Button>
+              </div>
+            );
+          })}
           {data?.state === 'waiting' && !isError && <>
             <Pairing key={activeWorkspaceId + '-' + data.code} pending={data} refresh={() => void refetch()} />
             <Button className="justify-self-start" variant="outline" size="sm"
@@ -246,14 +313,14 @@ export default function ConnectionsSection() {
             </div>}
             <p>{t('The client may send these results to a remote service. Stopping access cannot recall earlier answers.')}</p>
             <section className="grid min-w-0 gap-1">
-              <h4 className="font-medium">{t('Recent requests')}</h4>
+              <h4 className="font-medium">{t('Recent requests')}{data.client && ' · ' + CLIENTS[data.client]}</h4>
               {data.activity.map((item, i) => <div key={i} className="text-xs">
                 {clock(item.time)} · {item.method} · {item.status}
               </div>)}
             </section>
           </>}
           {data?.state === 'closed' && <p>{t('No client waiting for approval.')}</p>}
-          <Configuration />
+          {data?.state !== 'waiting' && <Configuration key={activeWorkspaceId} />}
           {data?.state === 'closed' && <TemplatePicker />}
         </DialogContent>
       </Dialog>

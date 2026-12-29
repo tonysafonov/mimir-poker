@@ -461,6 +461,15 @@ const studyBroker = isDev ? Promise.resolve(null) : backendReady.then(async port
 }).catch(() => { console.warn('Study connections unavailable'); return null; });
 handle('study-command', () => studyBroker);
 
+const setupClient = require('./client-setup').clientSetup({
+  request: (operation, body) => require('./study-broker').backendRequest(backendPort, apiToken, brokerToken)(operation, body),
+  confirm: options => dialog.showMessageBox(mainWindow, options),
+});
+handle('setup-study-client', async (client, workspace, session, locale) => {
+  if (isDev || typeof await studyBroker !== 'string') return 'unavailable';
+  return setupClient(client, workspace, session, locale);
+});
+
 app.whenReady().then(() => {
   if (!isDev) protocol.handle('app', handleAppRequest);
   // Dev: the Vite dev server should already be running (make electron-dev). Packaged: the UI

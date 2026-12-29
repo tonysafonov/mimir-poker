@@ -85,6 +85,9 @@ READ_ONLY_POSTS = frozenset({
     "/api/platform/v1/approve",
     "/api/platform/v1/stop",
     "/api/platform/v1/revoke-codex",
+    "/api/platform/v1/revoke-client",
+    "/api/platform/v1/setup-info",
+    "/api/platform/v1/setup-client",
     "/api/platform/v1/validate-template",
 })
 

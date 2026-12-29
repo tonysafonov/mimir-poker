@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { getElectronAPI } from '@/lib/electron';
 import { t } from '@/lib/i18n';
-import { request, stopAccess, type Status } from '@/lib/platform/connections';
+import { CLIENTS, request, stopAccess, type ClientId, type Status } from '@/lib/platform/connections';
 
 export function useConnections(open = false) {
   const { activeWorkspaceId } = useWorkspace();
@@ -26,10 +26,10 @@ export function useConnections(open = false) {
     await query.refetch();
     if (query.data?.state === 'active') toast.success(t('Assistant access stopped.'));
   }
-  async function revokeCodex() {
-    await request('revoke-codex', {});
+  async function revoke(id: ClientId) {
+    await request('revoke-client', { client: id });
     await client.invalidateQueries({ queryKey: ['platform-status'] });
-    toast.success(t('Codex access revoked.'));
+    toast.success(t('Access revoked for {client}.', { client: CLIENTS[id] }));
   }
-  return { ...query, stop, revokeCodex };
+  return { ...query, stop, revoke };
 }

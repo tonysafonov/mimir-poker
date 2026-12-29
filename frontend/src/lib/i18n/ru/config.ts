@@ -1,6 +1,20 @@
 import type { Dictionary } from '..';
 
 const entries: Dictionary = {
+  'Quick setup': 'Быстрая настройка',
+  'Choose an app to add Mimir to its user settings. You decide whether to grant access in the next step.': 'Выберите приложение. На следующем шаге можно добавить Mimir в его настройки и решить, давать ли доступ.',
+  'Connection guide': 'Инструкция по подключению',
+  'Access revoked for {client}.': 'Доступ для {client} отозван.',
+  'Revoke access': 'Отозвать доступ',
+  '{client} · read-only SQL': '{client} · SQL только для чтения',
+  'Manage client access': 'Управление доступом',
+  '{client} can read {name} until revoked. Connected sessions: {count}.': '{client} может читать базу «{name}» до отзыва доступа. Подключено сессий: {count}.',
+  'Read-only SQL access granted to {client}.': 'Для {client} разрешены SQL-запросы на чтение.',
+  '{client} is configured. Approve access separately when prompted.': 'Клиент {client} настроен. Подтвердите доступ отдельно при первом запросе.',
+  'Fully quit and reopen {client}. In a new chat, ask it to run connect in Mimir.': 'Полностью закройте и заново откройте {client}. В новом чате попросите вызвать connect в Mimir.',
+  'The client configuration is invalid or already has a conflicting mimir entry. Check it or use manual setup.': 'Проверьте настройки клиента и существующую запись mimir. Если есть конфликт, используйте ручную настройку.',
+  'Revoke this client’s previous access before switching databases or game formats.': 'Перед сменой базы или формата игры отзовите у этого клиента прежний доступ.',
+  'Could not save settings. Check file permissions and retry.': 'Не удалось сохранить настройки. Проверьте права на файл и повторите попытку.',
   'Mimir MCP 2.0 · Read-only SQL for post-session analysis': 'Mimir MCP 2.0 · SQL только для чтения и разбора после сессии',
   'Codex · read-only SQL': 'Codex · SQL только для чтения',
   'Game format': 'Формат игры',

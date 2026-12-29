@@ -89,14 +89,14 @@ function startBroker(request, home = os.homedir()) {
               !crypto.timingSafeEqual(Buffer.from(secret), Buffer.from(msg.secret))) return socket.destroy();
           // Only the configured stdio client carries the independent pairing key.
           // Never trust an MCP clientInfo name or forward the raw key to the API.
-          const key = msg.codexKey;
+          const key = msg.codexKey ?? msg.clientKey;
           const identity = typeof key === 'string' && /^[a-f0-9]{64}$/.test(key)
-            ? { codex_id: crypto.createHash('sha256').update(key).digest('hex') } : {};
+            ? { [msg.codexKey ? 'codex_id' : 'client_id']: crypto.createHash('sha256').update(key).digest('hex') } : {};
           answer = await request('connect', { channel, ...identity });
           if (answer.result) {
             connected = true;
             if (socket.destroyed) return void request('disconnect', { channel }).catch(() => {});
-            socket.setTimeout(identity.codex_id ? 0 : 30 * 60 * 1000);
+            socket.setTimeout(identity.codex_id || identity.client_id ? 0 : 30 * 60 * 1000);
           }
         } else {
           const { method, params } = msg;

@@ -47,6 +47,8 @@ function externalLink(value, repoUrl) {
   if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
   const page = url.origin + url.pathname;
   const tagPrefix = `${repoUrl}/releases/tag/`;
+  if ((page === 'https://mimirpoker.com/docs' || page === 'https://mimirpoker.com/ru/docs')
+    && !url.search && url.hash === '#mcp') return url.href;
   if (page === repoUrl || page === `${repoUrl}/issues` || page === `${repoUrl}/issues/new`
     || page === `${repoUrl}/releases`
     || (page.startsWith(tagPrefix) && /^v\d+\.\d+\.\d+$/.test(page.slice(tagPrefix.length)))

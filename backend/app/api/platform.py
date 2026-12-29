@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hmac
 import os
+import sys
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException
@@ -13,6 +14,7 @@ from app.db import get_read_cursor
 from app.platform.contracts import Handle, Model, Session
 from app.platform.errors import Denied
 from app.platform.connections import Connections
+from app.platform.client_config import Client
 from app.platform.registry import Template
 
 router = APIRouter(prefix='/platform/v1')
@@ -31,6 +33,7 @@ class Channel(Model):
 
 
 class Connect(Channel):
+    client_id: str | None = Field(default=None, pattern=r'^[a-f0-9]{64}$')
     codex_id: str | None = Field(default=None, pattern=r'^[a-f0-9]{64}$')
 
 
@@ -73,7 +76,7 @@ def _reply(fn, *args):
 
 @router.post('/connect', dependencies=[Depends(_broker)])
 def connect(body: Connect):
-    return _reply(grants.connect, body.channel, body.codex_id)
+    return _reply(grants.connect, body.channel, body.codex_id, body.client_id)
 
 
 @router.post('/disconnect', dependencies=[Depends(_broker)])
@@ -109,6 +112,41 @@ def approve(body: Approval):
 @router.post('/stop')
 def stop():
     return _reply(grants.stop_temporary)
+
+
+class ClientRequest(Model):
+    client: Client
+
+
+class InstallClient(ClientRequest):
+    workspace_id: int = Field(ge=1, le=2**31 - 1)
+    session_type: Session
+    revision: str
+    trust: bool
+
+
+@router.post('/setup-info', dependencies=[Depends(_broker)])
+def setup_info(body: DatabaseRequest):
+    def info():
+        db = get_read_cursor()
+        version = revision(db)
+        row = db.execute('SELECT name FROM workspaces WHERE id=?', [body.workspace_id]).fetchone()
+        if not row:
+            raise Denied()
+        return dict(name=row[0], revision=version)
+    return _reply(info)
+
+
+@router.post('/setup-client', dependencies=[Depends(_broker)])
+def setup_client(body: InstallClient):
+    if not getattr(sys, 'frozen', False) or os.environ.get('APPIMAGE'):
+        raise HTTPException(403, 'Desktop installation required')
+    return _reply(grants.install, body.client, body.workspace_id, body.session_type, body.revision, sys.executable, body.trust)
+
+
+@router.post('/revoke-client')
+def revoke_client(body: ClientRequest):
+    return _reply(grants.revoke, body.client)
 
 
 @router.post('/revoke-codex')

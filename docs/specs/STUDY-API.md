@@ -7,7 +7,33 @@ queries locally. The connected client receives the answers and may forward
 them to its provider. You can still use the tracker and practice offline
 without enabling an integration.
 
-## Connect a local client
+## Quick setup in the installed desktop app
+
+Open **Settings → Connections → Manage connections**. Select cash or tournaments and then **Codex**, **Claude Desktop**
+or **Claude Code**. The native dialog names the workspace. **Connect and trust** grants
+the selected client read access to the selected game type, including future hands, until
+revoked. **Set up only** registers the server without granting new access. Cancel leaves
+the configuration untouched. Fully quit and reopen the client, then ask a new chat to call
+`connect`, then `describe`. A remembered grant returns `expires_at: 0`.
+
+Each client has a separate registration and permission. Revoke it in Connections before
+switching its grant to another database or game type. The client entry stays installed after revocation.
+Mimir never starts the client or sends data as part of registration. A client can forward
+data it later requests to a remote service. Check room rules before granting access.
+
+| Client | User settings edited by the desktop |
+|---|---|
+| Codex | `$CODEX_HOME/config.toml`, default `~/.codex/config.toml` |
+| Claude Desktop | `Claude/claude_desktop_config.json` under Application Support on macOS, AppData/Roaming on Windows or the Linux config directory |
+| Claude Code | `~/.claude.json` or the file under `CLAUDE_CONFIG_DIR` |
+
+Mimir only configures the local stdio entry named `mimir`. It refuses invalid files and
+conflicting commands. If a client uses a different location, use manual setup below.
+When trusting, the client receives a random key via its private MCP environment.
+Mimir keeps a digest beside the database. Treat local client configs as secrets.
+Grants from MCP 1.0 do not carry over. Choose Connect and trust again for MCP 2.0.
+
+## Connect a local client manually
 
 1. In the installed desktop app, open **Settings → Connections → Set up an MCP client**.
    Copy the generated configuration. The client must be able to start that

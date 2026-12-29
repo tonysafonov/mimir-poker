@@ -42,8 +42,9 @@ def _read(stream, limit):
 
 
 class Desktop:
-    def __init__(self, codex_key=None):
+    def __init__(self, codex_key=None, client_key=None):
         self.codex_key = codex_key
+        self.client_key = client_key
         self.resources = ExitStack()
         self.stream = None
         self.code = None
@@ -75,11 +76,13 @@ class Desktop:
         hello = {"secret": cfg["secret"]}
         if self.codex_key:
             hello["codexKey"] = self.codex_key
+        elif self.client_key:
+            hello["clientKey"] = self.client_key
         reply = self.exchange(hello)
         if "error" in reply:
             self.close()
             return reply
-        if self.codex_key and reply["result"].get("remembered") is True:
+        if (self.codex_key or self.client_key) and reply["result"].get("remembered") is True:
             return None
         self.code = reply["result"]["code"]
         if not re.fullmatch("[0-9]{6}", self.code):
@@ -96,7 +99,7 @@ class Desktop:
             return invalid()
         # An existing MCP process may outlive the desktop. Retry the read once
         # on a fresh socket only for a configured persistent client.
-        retry = bool(self.codex_key and self.stream is not None)
+        retry = bool((self.codex_key or self.client_key) and self.stream is not None)
         try:
             if self.stream is None:
                 failed = self.connect()
@@ -188,8 +191,11 @@ class Mcp:
 
 
 def serve(mode, reader, writer):
-    key = os.environ.get("MIMIR_CODEX_KEY", "") if mode == "mcp" else ""
-    desktop = Desktop(key if re.fullmatch("[a-f0-9]{64}", key) else None)
+    def key(name):
+        value = os.environ.get(name, "") if mode == "mcp" else ""
+        return value if re.fullmatch("[a-f0-9]{64}", value) else None
+
+    desktop = Desktop(key("MIMIR_CODEX_KEY"), key("MIMIR_CLIENT_KEY"))
     mcp = Mcp(desktop)
     try:
         while line := reader.readline(MAX_INPUT + 1):
