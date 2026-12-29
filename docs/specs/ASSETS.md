@@ -6,12 +6,12 @@ for the project code and [NOTICE](../../NOTICE) for third-party credits.
 
 ## Artwork
 
-**Artwork rights remain unverified.** The source for the mascot and wordmark,
-[`mimir-logo.webp`](../../frontend/src/assets/brand/mimir-logo.webp), is an
-AI-generated placeholder. The generator, prompt, reference material and
-permission to redistribute the artwork are undocumented. Confirm these records
-or replace the raster and regenerate its derivatives before distributing them.
-The script starts from the supplied raster. It cannot recreate the original.
+The project maintainer identifies the source artwork for the mascot and
+wordmark, [`mimir-logo.webp`](../../frontend/src/assets/brand/mimir-logo.webp),
+as AI-generated and confirms permission to distribute the artwork and its
+derivatives with Mimir Poker. The generator, prompt and reference materials
+are unspecified. The script starts from the supplied raster and cannot
+recreate the original.
 
 Run `python3 frontend/scripts/brand/make_assets.py` with Pillow and the frontend
 npm dependencies installed. It produces two groups of files.
@@ -55,8 +55,10 @@ npm dependencies installed. It produces two groups of files.
 3. Run `make landing`. Capture the [four tour screens](../../frontend/landing/demo/messages.ts)
    from the local demo in English and Russian, for example
    `/demo.html?screen=/explore/stats` and the same URL with `&lang=ru`.
-   Save the eight 2880 × 1800 WebP stills under `frontend/landing/public/demo/`.
-   Capture is manual. The original browser and encoder settings are unrecorded.
+   Run `npm --prefix frontend run build:landing`, then
+   `node scripts/tour-smoke.mjs --stills` with Chrome and ImageMagick installed.
+   This writes eight 2880 × 1800 WebP stills under `frontend/landing/public/demo/`
+   and verifies the interactions. Omit `--stills` for a read-only check.
 4. Run `node frontend/scripts/brand/render-og.mjs` with Chrome to render
    `og.png`, `og-ru.png` and `docs/brand/github-social-preview.png` from
    the Home stills, SVG mark and Geist. If available, ImageMagick reduces the

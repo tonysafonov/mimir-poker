@@ -7,8 +7,9 @@
  *
  * Mimir Poker's own reading: nothing here has a Hand2Note number to match.
  */
+import type { CashUnit } from './graph-prefs';
 import type { GraphPoint, VarianceStats } from '@/lib/api';
-import { grouped, moneyTone, plural, signed, signedGrouped, signedUsdGrouped, usdGrouped, type MoneyTone } from '@/lib/format';
+import { grouped, moneyTone, plural, signed, signedGrouped, signedMoneyGrouped, moneyGrouped, type MoneyTone } from '@/lib/format';
 import { luckWords, type LuckWords } from '@/lib/review/brief';
 import { bandText, SPOT_SAMPLE_WORDS, spotSampleState, type SpotSampleState } from '@/lib/spots/row';
 import { t } from '@/lib/i18n';
@@ -17,7 +18,7 @@ import { t } from '@/lib/i18n';
 export type AnswerTone = MoneyTone | 'plain' | 'subtle';
 
 /** The unit the answer speaks in: the cash graph's (money or bb). */
-export type AnswerUnit = 'usd' | 'bb';
+export type AnswerUnit = CashUnit;
 
 /** Digits of a win rate's range: it is many bb/100 wide, so a second decimal is noise. */
 const RANGE_DIGITS = 1;
@@ -27,8 +28,8 @@ export interface GraphTotals {
   hands: number;
   wonBb: number;
   evBb: number;
-  wonUsd: number;
-  evUsd: number;
+  wonUsd: number | null;
+  evUsd: number | null;
   /** Some all-in's EV differs from its result (else the cards' part is 0 by construction). */
   hasEv: boolean;
 }
@@ -48,12 +49,12 @@ export function graphTotals(points: readonly GraphPoint[], hands: number): Graph
 
 /** An amount in the answer's unit: "-$441.70", "+1,060.2 bb". */
 export function amountText(value: number, unit: AnswerUnit): string {
-  return unit === 'usd' ? signedUsdGrouped(value) : t('{bb} bb', { bb: signedGrouped(value, 1) });
+  return unit !== 'bb' ? signedMoneyGrouped(value, unit.toUpperCase()) : t('{bb} bb', { bb: signedGrouped(value, 1) });
 }
 
 /** An unsigned amount, for a sentence: "$75.90", "12.4 bb". */
 function plainAmount(value: number, unit: AnswerUnit): string {
-  if (unit === 'usd') return usdGrouped(Math.abs(value));
+  if (unit !== 'bb') return moneyGrouped(Math.abs(value), unit.toUpperCase());
   const s = signedGrouped(Math.abs(value), 1);
   return t('{bb} bb', { bb: s.startsWith('+') ? s.slice(1) : s });
 }
@@ -113,12 +114,13 @@ const LUCK_SENTENCES: Record<LuckWords, (amount: string) => string> = {
  */
 export function cashAnswer(totals: GraphTotals, variance: VarianceStats | null, unit: AnswerUnit): CashAnswer {
   const { hands } = totals;
-  const won = unit === 'usd' ? totals.wonUsd : totals.wonBb;
-  const ev = unit === 'usd' ? totals.evUsd : totals.evBb;
+  if (totals.wonUsd === null || totals.evUsd === null) unit = 'bb';
+  const won = unit === 'bb' || totals.wonUsd === null ? totals.wonBb : totals.wonUsd;
+  const ev = unit === 'bb' || totals.evUsd === null ? totals.evBb : totals.evUsd;
   const bb100 = (totals.wonBb / hands) * 100;
   const state = spotSampleState(hands);
   const range: [number, number] | null = variance && variance.n >= 2 ? [variance.ci_lower_bb100, variance.ci_upper_bb100] : null;
-  const digits = unit === 'usd' ? 2 : 1;
+  const digits = unit !== 'bb' ? 2 : 1;
   const luck = won - ev;
   const words = luckWords(luck, digits);
   const sampleWords = SPOT_SAMPLE_WORDS[state];
@@ -127,7 +129,7 @@ export function cashAnswer(totals: GraphTotals, variance: VarianceStats | null, 
       caption: t('Result'),
       text: amountText(won, unit),
       tone: moneyTone(won, digits),
-      sub: unit === 'usd' ? amountText(totals.wonBb, 'bb') : null,
+      sub: unit !== 'bb' ? amountText(totals.wonBb, 'bb') : null,
       hint: t('What these hands won, after rake.'),
     },
     rate: {

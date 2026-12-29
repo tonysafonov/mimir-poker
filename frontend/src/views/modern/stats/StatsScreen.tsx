@@ -44,6 +44,7 @@ import { useFilterNavigate, useModernFilter } from '../filter/FilterContext';
 import { matrixFiltered, narrowingLabels, withoutMatrixSteps } from '@/lib/modern/clean';
 import { exploreSteps, type StatPick } from '@/lib/modern/explore';
 import { searchWithPath, takeSpotPath } from '@/lib/spots/spot-path-state';
+import StudyLink from '../training/StudyLink';
 import StatDetailPanel from './StatDetailPanel';
 import StatHands from './StatHands';
 import { t } from '@/lib/i18n';
@@ -287,6 +288,7 @@ export default function StatsScreen() {
               peek={peek}
             />
           )}
+          {!data?.mock && <StudyLink />}
           {general.isFetching && data && (
             <span role="status" className="ml-auto text-xs text-subtle-foreground">{t('Updating…')}</span>
           )}

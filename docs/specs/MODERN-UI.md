@@ -2,8 +2,8 @@
 
 The 0.1.0 source alpha uses a single layout. The earlier classic layout was
 removed before 0.1.0. Its screen URLs redirect to the corresponding tabs.
-Focus and Spot Review are planned for 0.2.0. While `FOCUS_HIDDEN` is set,
-their URLs open Home. See [screen definitions](../../frontend/src/lib/screens.ts)
+Focus opens separate cash and tournament checklists. Spot Review and Practice
+are screens within Focus. See [screen definitions](../../frontend/src/lib/screens.ts)
 and the [architecture guide](../ARCHITECTURE.md).
 
 ## Why
@@ -178,7 +178,17 @@ checked against Hand2Note: our own screen.
   use (`reports/spot`, `reports/graph`, `tournaments/focus`, Review's `GET /api/sessions`), so Home,
   Stats and Review can't disagree. The career endpoint adds only what no report has: career
   counts, record hands, milestones, study work (for the study badges). Cash and tournament figures
-  are read apart; money never adds up across them or across currencies.
+  are read apart. Money never adds up across them or across currencies.
+- **Cash currencies** follow the symbol in each stored stake. Home, Review and Results
+  calculate the currency of the filtered hands before sampling a graph. A single currency
+  keeps its symbol ($, € or £). When currencies differ, the UI explains why it shows
+  totals and curves in bb. A session or a period can have its own currency. Home ranks
+  records in bb across currencies. Individual hands keep their own amounts.
+  The cash API returns a null `currency` and null money fields for mixed samples.
+  Legacy graph names ending in `_usd` refer to the stated currency. A bonus enters
+  a graph only when it matches that currency. No exchange rates are applied.
+  Hand counts, opportunities and bb/100 denominators stay the same. The change
+  invalidates saved query results and requires no hand rebuild.
 - **Whose Home** (`lib/home/view.ts` `isProfile`): the rail stores the active hero as no player, so
   any target (another player, an alias, a multi-select) is someone else and gets the **profile**
   below; the hero gets the **career**.
@@ -196,7 +206,7 @@ checked against Hand2Note: our own screen.
   total becomes the ROI, the curve draws bb, rake paid leaves. The share dialog starts with money
   off. The same stored choice hides money on Review (`hooks/useHideMoney.ts`, the eye in Review's
   title row too).
-- **Formats** (`lib/format` `usdGrouped`, `signedUsdGrouped`, `signedGrouped`; `ResultsChart`
+- **Formats** (`lib/format` `moneyGrouped`, `signedMoneyGrouped`, `signedGrouped`; `ResultsChart`
   `plainMoney`): the sign before the dollar on the axis and in figures ("-$100", "-$441.66"),
   thousands separators on money and bb ("$1,267.28", "-3,636.8 bb"); the curve's end label in the
   same format, no high/low call-outs (the total is above the curve). Tournament axes count
@@ -1070,8 +1080,11 @@ Wallet). Mimir Poker's own screen; plain words only: Won, Rake, Jackpot fee, Rak
   +$17.00 est., not entered" (grey) or "No rakeback entered"; GGPoker's "Cash Drops 115 of 715 won,
   +$103.30 (even ≈ $103.77)" under the room when the year had drops; one line on what a fixed deal
   does (grey estimate, the Stats tab's Rakeback stat, bonuses only).
-- **Currencies**: one block per currency, stacked, never added (a hand is in euros when its stakes
-  are written with "€"; PokerStars' euro tables read as dollars: open item).
+- **Currencies** are shown in separate blocks. The symbol on the cash stakes label distinguishes
+  dollars, euros and pounds. Existing PokerStars cash hands get corrected labels once at startup
+  from the original header. No currency conversion or stat rebuild is needed. A saved dollar
+  stake filter now selects only the dollar tables. Select the euro or pound label to see those
+  tables. No saved filters are rewritten.
 - **Tournament payouts** (MTT, Both): one line under the blocks, never in a cash number.
 - **CSV**: the year by month, room and currency (Year, Month, Room, Currency, Hands, Won, Rake,
   Jackpot fee, Rakeback, Bonuses, Total; amounts entered, no estimates; English header, plain
@@ -1468,8 +1481,20 @@ are tooltips.
   the tournament checklist's stack switch.
 - "Work on this" saves the spot as a work item and stays on the page.
 
-Practice (`views/modern/training/PracticeScreen.tsx`, `lib/training/practice.ts`) has no route: it is
-frozen until a reference to check answers against exists.
+## Study and practice
+
+`/training/practice` opens from cash Focus, Stats, Spots and Spot Review. It keeps
+Focus lit. Its own selector shows the exact player, room, stake and dates and
+requires acknowledgement of filters omitted from the study. Returning to
+the previous tab leaves the global filter intact. The comparison and the
+exercises cover six-max cash hands. Tournament Focus retains its stack controls
+and leads to Spot Review.
+
+The [study guide](STUDY.md) describes the decision queue, optional strategy
+chart, portable assignments and saved progress. See
+[`PracticeScreen.tsx`](../../frontend/src/views/modern/training/PracticeScreen.tsx)
+for navigation and [the local model](../../frontend/src/lib/training/exercise.ts)
+for eligibility, dates and queue rules.
 
 ## Import
 

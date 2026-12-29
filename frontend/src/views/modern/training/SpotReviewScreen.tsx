@@ -12,6 +12,7 @@ import type { FocusReturn } from '@/lib/focus/rank';
 import { FOCUS_PATH } from '@/lib/screens';
 import { useHandOff, useModernFilter } from '../filter/FilterContext';
 import { hasSpot } from './spot/model';
+import StudyLink from './StudyLink';
 import SpotPicker from './spot/SpotPicker';
 import SpotReview from './spot/SpotReview';
 
@@ -37,6 +38,7 @@ export default function SpotReviewScreen() {
         <ChevronLeft className="size-3.5" aria-hidden />
         {t('Focus')}
       </Link>
+      <div><StudyLink steps={spot ? filter.steps : undefined} /></div>
       {spot ? <SpotReview /> : <SpotPicker />}
     </div>
   );

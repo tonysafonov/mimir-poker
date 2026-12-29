@@ -10,7 +10,7 @@ import { RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { count, duration, grouped, moneyClass, moneyTone, plural, signedBb, signedUsd } from '@/lib/format';
+import { count, duration, grouped, moneyClass, moneyTone, plural, signedBb, signedMoneyGrouped } from '@/lib/format';
 import { clockHHMM } from '@/lib/sessions/format';
 import type { SessionRow } from '@/lib/sessions/types';
 import { useDayStartHour } from '@/hooks/useDayStart';
@@ -47,12 +47,12 @@ function Result({ row, tournament, hideMoney }: { row: SessionRow; tournament: b
     const n = row.tournaments ?? 0;
     return <span className="text-muted-foreground">{t('{n} tourn.', { n: count(n) })}</span>;
   }
-  if (hideMoney) return <span className={moneyClass(row.won_bb, 1)}>{t('{bb} bb', { bb: signedBb(row.won_bb) })}</span>;
-  return <span className={moneyClass(row.won)}>{signedUsd(row.won)}</span>;
+  if (hideMoney || row.won === null) return <span className={moneyClass(row.won_bb, 1)}>{t('{bb} bb', { bb: signedBb(row.won_bb) })}</span>;
+  return <span className={moneyClass(row.won)}>{signedMoneyGrouped(row.won, row.currency ?? undefined)}</span>;
 }
 
 function SessionButton({ row, selected, tournament, hideMoney, onSelect }: { row: SessionRow; selected: boolean; tournament: boolean; hideMoney: boolean; onSelect: (row: SessionRow) => void }) {
-  const tone = tournament ? 'zero' : hideMoney ? moneyTone(row.won_bb, 1) : moneyTone(row.won);
+  const tone = tournament ? 'zero' : hideMoney || row.won === null ? moneyTone(row.won_bb, 1) : moneyTone(row.won);
   const stripe = tournament ? 'border-transparent' : tone === 'pos' ? 'border-money-pos' : tone === 'neg' ? 'border-money-neg' : 'border-border';
   return (
     <button
@@ -95,9 +95,9 @@ function TotalLine({ label, total, tournament, hideMoney }: { label: string; tot
               ? `${count(total.tournaments)} ${plural(total.tournaments, 'tournament')}`
               : `${count(total.sessions)} ${plural(total.sessions, 'session')}`}
           </span>
-          {!tournament && (hideMoney
+          {!tournament && (hideMoney || total.won === null
             ? <span className={moneyClass(total.wonBb, 1)}>{t('{bb} bb', { bb: signedBb(total.wonBb) })}</span>
-            : <span className={moneyClass(total.won)}>{signedUsd(total.won)}</span>)}
+            : <span className={moneyClass(total.won)}>{signedMoneyGrouped(total.won, total.currency ?? undefined)}</span>)}
         </span>
       )}
     </div>

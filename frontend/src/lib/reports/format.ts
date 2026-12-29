@@ -5,8 +5,8 @@ import { formatReportValue } from './format-value';
 import type { ValueFormat } from './types';
 
 /** Text for a stat value (the split grids' rule). null / NaN -> "--". */
-export function formatSpotValue(value: number | null | undefined, format: ValueFormat, sample: number | null = null): string {
-  return formatReportValue(value, format, sample);
+export function formatSpotValue(value: number | null | undefined, format: ValueFormat, sample: number | null = null, currency?: string | null): string {
+  return formatReportValue(value, format, sample, currency);
 }
 
 /**

@@ -1,0 +1,1386 @@
+[
+  {
+    "name": "describe_study",
+    "description": "Describe an approved study. Defaults to the first one.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "study": {
+          "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+          "title": "Study",
+          "type": "string"
+        }
+      },
+      "title": "Describe",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Definition": {
+          "additionalProperties": false,
+          "properties": {
+            "metric": {
+              "pattern": "^[a-z][a-z0-9_.]{1,47}$",
+              "title": "Metric",
+              "type": "string"
+            },
+            "version": {
+              "const": 1,
+              "title": "Version",
+              "type": "integer"
+            },
+            "definition": {
+              "title": "Definition",
+              "type": "string"
+            },
+            "exclusions": {
+              "title": "Exclusions",
+              "type": "string"
+            },
+            "unit": {
+              "const": "percent",
+              "title": "Unit",
+              "type": "string"
+            }
+          },
+          "required": [
+            "metric",
+            "version",
+            "definition",
+            "exclusions",
+            "unit"
+          ],
+          "title": "Definition",
+          "type": "object"
+        },
+        "Scope": {
+          "additionalProperties": false,
+          "properties": {
+            "format": {
+              "const": "cash_6max",
+              "title": "Format",
+              "type": "string"
+            },
+            "seat": {
+              "enum": [
+                "BB",
+                "raiser"
+              ],
+              "title": "Seat",
+              "type": "string"
+            },
+            "periods": {
+              "items": {
+                "enum": [
+                  "A",
+                  "B"
+                ],
+                "type": "string"
+              },
+              "title": "Periods",
+              "type": "array"
+            }
+          },
+          "required": [
+            "format",
+            "seat",
+            "periods"
+          ],
+          "title": "Scope",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "study": {
+          "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+          "title": "Study",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "revision": {
+          "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+          "title": "Revision",
+          "type": "string"
+        },
+        "stat_version": {
+          "title": "Stat Version",
+          "type": "integer"
+        },
+        "metrics": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.]{1,47}$",
+            "type": "string"
+          },
+          "title": "Metrics",
+          "type": "array"
+        },
+        "definitions": {
+          "items": {
+            "$ref": "#/$defs/Definition"
+          },
+          "title": "Definitions",
+          "type": "array"
+        },
+        "group_by": {
+          "items": {
+            "enum": [
+              "all",
+              "opener",
+              "formation"
+            ],
+            "type": "string"
+          },
+          "title": "Group By",
+          "type": "array"
+        },
+        "expires_at": {
+          "title": "Expires At",
+          "type": "integer"
+        },
+        "demo": {
+          "title": "Demo",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "study",
+        "scope",
+        "revision",
+        "stat_version",
+        "metrics",
+        "definitions",
+        "group_by",
+        "expires_at",
+        "demo"
+      ],
+      "title": "Description",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_studies",
+    "description": "List only the studies previewed and approved on this connection.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "Model",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Definition": {
+          "additionalProperties": false,
+          "properties": {
+            "metric": {
+              "pattern": "^[a-z][a-z0-9_.]{1,47}$",
+              "title": "Metric",
+              "type": "string"
+            },
+            "version": {
+              "const": 1,
+              "title": "Version",
+              "type": "integer"
+            },
+            "definition": {
+              "title": "Definition",
+              "type": "string"
+            },
+            "exclusions": {
+              "title": "Exclusions",
+              "type": "string"
+            },
+            "unit": {
+              "const": "percent",
+              "title": "Unit",
+              "type": "string"
+            }
+          },
+          "required": [
+            "metric",
+            "version",
+            "definition",
+            "exclusions",
+            "unit"
+          ],
+          "title": "Definition",
+          "type": "object"
+        },
+        "Description": {
+          "additionalProperties": false,
+          "properties": {
+            "study": {
+              "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+              "title": "Study",
+              "type": "string"
+            },
+            "scope": {
+              "$ref": "#/$defs/Scope"
+            },
+            "revision": {
+              "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+              "title": "Revision",
+              "type": "string"
+            },
+            "stat_version": {
+              "title": "Stat Version",
+              "type": "integer"
+            },
+            "metrics": {
+              "items": {
+                "pattern": "^[a-z][a-z0-9_.]{1,47}$",
+                "type": "string"
+              },
+              "title": "Metrics",
+              "type": "array"
+            },
+            "definitions": {
+              "items": {
+                "$ref": "#/$defs/Definition"
+              },
+              "title": "Definitions",
+              "type": "array"
+            },
+            "group_by": {
+              "items": {
+                "enum": [
+                  "all",
+                  "opener",
+                  "formation"
+                ],
+                "type": "string"
+              },
+              "title": "Group By",
+              "type": "array"
+            },
+            "expires_at": {
+              "title": "Expires At",
+              "type": "integer"
+            },
+            "demo": {
+              "title": "Demo",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "study",
+            "scope",
+            "revision",
+            "stat_version",
+            "metrics",
+            "definitions",
+            "group_by",
+            "expires_at",
+            "demo"
+          ],
+          "title": "Description",
+          "type": "object"
+        },
+        "Scope": {
+          "additionalProperties": false,
+          "properties": {
+            "format": {
+              "const": "cash_6max",
+              "title": "Format",
+              "type": "string"
+            },
+            "seat": {
+              "enum": [
+                "BB",
+                "raiser"
+              ],
+              "title": "Seat",
+              "type": "string"
+            },
+            "periods": {
+              "items": {
+                "enum": [
+                  "A",
+                  "B"
+                ],
+                "type": "string"
+              },
+              "title": "Periods",
+              "type": "array"
+            }
+          },
+          "required": [
+            "format",
+            "seat",
+            "periods"
+          ],
+          "title": "Scope",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "studies": {
+          "items": {
+            "$ref": "#/$defs/Description"
+          },
+          "title": "Studies",
+          "type": "array"
+        }
+      },
+      "required": [
+        "studies"
+      ],
+      "title": "Studies",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "compare_stat",
+    "description": "Compare opportunities and cases for two closed periods. Rates are percentages.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "study": {
+          "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+          "title": "Study",
+          "type": "string"
+        },
+        "metric": {
+          "pattern": "^[a-z][a-z0-9_.]{1,47}$",
+          "title": "Metric",
+          "type": "string"
+        },
+        "group_by": {
+          "enum": [
+            "all",
+            "opener",
+            "formation"
+          ],
+          "title": "Group By",
+          "type": "string"
+        }
+      },
+      "required": [
+        "study",
+        "metric",
+        "group_by"
+      ],
+      "title": "Compare",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Rate": {
+          "additionalProperties": false,
+          "properties": {
+            "hits": {
+              "title": "Hits",
+              "type": "integer"
+            },
+            "opps": {
+              "title": "Opps",
+              "type": "integer"
+            },
+            "pct": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Pct"
+            },
+            "ci": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ci"
+            },
+            "share_pct": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Share Pct"
+            },
+            "eligible": {
+              "title": "Eligible",
+              "type": "integer"
+            },
+            "missing": {
+              "title": "Missing",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "hits",
+            "opps",
+            "pct",
+            "ci",
+            "share_pct",
+            "eligible",
+            "missing"
+          ],
+          "title": "Rate",
+          "type": "object"
+        },
+        "Row": {
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "enum": [
+                "BTN",
+                "SB",
+                "IP",
+                "OOP",
+                "all"
+              ],
+              "title": "Key",
+              "type": "string"
+            },
+            "ref": {
+              "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+              "title": "Ref",
+              "type": "string"
+            },
+            "A": {
+              "$ref": "#/$defs/Rate"
+            },
+            "B": {
+              "$ref": "#/$defs/Rate"
+            },
+            "delta_pp": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Delta Pp"
+            }
+          },
+          "required": [
+            "key",
+            "ref",
+            "A",
+            "B",
+            "delta_pp"
+          ],
+          "title": "Row",
+          "type": "object"
+        },
+        "Scope": {
+          "additionalProperties": false,
+          "properties": {
+            "format": {
+              "const": "cash_6max",
+              "title": "Format",
+              "type": "string"
+            },
+            "seat": {
+              "enum": [
+                "BB",
+                "raiser"
+              ],
+              "title": "Seat",
+              "type": "string"
+            },
+            "periods": {
+              "items": {
+                "enum": [
+                  "A",
+                  "B"
+                ],
+                "type": "string"
+              },
+              "title": "Periods",
+              "type": "array"
+            }
+          },
+          "required": [
+            "format",
+            "seat",
+            "periods"
+          ],
+          "title": "Scope",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "study": {
+          "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+          "title": "Study",
+          "type": "string"
+        },
+        "metric": {
+          "pattern": "^[a-z][a-z0-9_.]{1,47}$",
+          "title": "Metric",
+          "type": "string"
+        },
+        "group_by": {
+          "enum": [
+            "all",
+            "opener",
+            "formation"
+          ],
+          "title": "Group By",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "revision": {
+          "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+          "title": "Revision",
+          "type": "string"
+        },
+        "stat_version": {
+          "title": "Stat Version",
+          "type": "integer"
+        },
+        "definition": {
+          "title": "Definition",
+          "type": "string"
+        },
+        "interval": {
+          "const": "wilson_95_pct",
+          "title": "Interval",
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/Row"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "enum": [
+              "check_opener_mix",
+              "mix_explains_gap",
+              "small_sample"
+            ],
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "study",
+        "metric",
+        "group_by",
+        "scope",
+        "revision",
+        "stat_version",
+        "definition",
+        "interval",
+        "rows",
+        "warnings"
+      ],
+      "title": "Report",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "explain_cell",
+    "description": "Explain a row and its uncertainty. The reference opens only inside Mimir.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "study": {
+          "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+          "title": "Study",
+          "type": "string"
+        },
+        "ref": {
+          "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+          "title": "Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "study",
+        "ref"
+      ],
+      "title": "Cell",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Definition": {
+          "additionalProperties": false,
+          "properties": {
+            "metric": {
+              "pattern": "^[a-z][a-z0-9_.]{1,47}$",
+              "title": "Metric",
+              "type": "string"
+            },
+            "version": {
+              "const": 1,
+              "title": "Version",
+              "type": "integer"
+            },
+            "definition": {
+              "title": "Definition",
+              "type": "string"
+            },
+            "exclusions": {
+              "title": "Exclusions",
+              "type": "string"
+            },
+            "unit": {
+              "const": "percent",
+              "title": "Unit",
+              "type": "string"
+            }
+          },
+          "required": [
+            "metric",
+            "version",
+            "definition",
+            "exclusions",
+            "unit"
+          ],
+          "title": "Definition",
+          "type": "object"
+        },
+        "Rate": {
+          "additionalProperties": false,
+          "properties": {
+            "hits": {
+              "title": "Hits",
+              "type": "integer"
+            },
+            "opps": {
+              "title": "Opps",
+              "type": "integer"
+            },
+            "pct": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Pct"
+            },
+            "ci": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ci"
+            },
+            "share_pct": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Share Pct"
+            },
+            "eligible": {
+              "title": "Eligible",
+              "type": "integer"
+            },
+            "missing": {
+              "title": "Missing",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "hits",
+            "opps",
+            "pct",
+            "ci",
+            "share_pct",
+            "eligible",
+            "missing"
+          ],
+          "title": "Rate",
+          "type": "object"
+        },
+        "Row": {
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "enum": [
+                "BTN",
+                "SB",
+                "IP",
+                "OOP",
+                "all"
+              ],
+              "title": "Key",
+              "type": "string"
+            },
+            "ref": {
+              "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+              "title": "Ref",
+              "type": "string"
+            },
+            "A": {
+              "$ref": "#/$defs/Rate"
+            },
+            "B": {
+              "$ref": "#/$defs/Rate"
+            },
+            "delta_pp": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Delta Pp"
+            }
+          },
+          "required": [
+            "key",
+            "ref",
+            "A",
+            "B",
+            "delta_pp"
+          ],
+          "title": "Row",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "study": {
+          "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+          "title": "Study",
+          "type": "string"
+        },
+        "ref": {
+          "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+          "title": "Ref",
+          "type": "string"
+        },
+        "definition": {
+          "$ref": "#/$defs/Definition"
+        },
+        "row": {
+          "$ref": "#/$defs/Row"
+        },
+        "interval": {
+          "const": "wilson_95_pct",
+          "title": "Interval",
+          "type": "string"
+        }
+      },
+      "required": [
+        "study",
+        "ref",
+        "definition",
+        "row",
+        "interval"
+      ],
+      "title": "Explanation",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "compare_breakdowns",
+    "description": "Read the complete approved breakdowns for up to four studies.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "studies": {
+          "items": {
+            "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "title": "Studies",
+          "type": "array"
+        }
+      },
+      "required": [
+        "studies"
+      ],
+      "title": "Batch",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Rate": {
+          "additionalProperties": false,
+          "properties": {
+            "hits": {
+              "title": "Hits",
+              "type": "integer"
+            },
+            "opps": {
+              "title": "Opps",
+              "type": "integer"
+            },
+            "pct": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Pct"
+            },
+            "ci": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ci"
+            },
+            "share_pct": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Share Pct"
+            },
+            "eligible": {
+              "title": "Eligible",
+              "type": "integer"
+            },
+            "missing": {
+              "title": "Missing",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "hits",
+            "opps",
+            "pct",
+            "ci",
+            "share_pct",
+            "eligible",
+            "missing"
+          ],
+          "title": "Rate",
+          "type": "object"
+        },
+        "Report": {
+          "additionalProperties": false,
+          "properties": {
+            "study": {
+              "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+              "title": "Study",
+              "type": "string"
+            },
+            "metric": {
+              "pattern": "^[a-z][a-z0-9_.]{1,47}$",
+              "title": "Metric",
+              "type": "string"
+            },
+            "group_by": {
+              "enum": [
+                "all",
+                "opener",
+                "formation"
+              ],
+              "title": "Group By",
+              "type": "string"
+            },
+            "scope": {
+              "$ref": "#/$defs/Scope"
+            },
+            "revision": {
+              "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+              "title": "Revision",
+              "type": "string"
+            },
+            "stat_version": {
+              "title": "Stat Version",
+              "type": "integer"
+            },
+            "definition": {
+              "title": "Definition",
+              "type": "string"
+            },
+            "interval": {
+              "const": "wilson_95_pct",
+              "title": "Interval",
+              "type": "string"
+            },
+            "rows": {
+              "items": {
+                "$ref": "#/$defs/Row"
+              },
+              "title": "Rows",
+              "type": "array"
+            },
+            "warnings": {
+              "items": {
+                "enum": [
+                  "check_opener_mix",
+                  "mix_explains_gap",
+                  "small_sample"
+                ],
+                "type": "string"
+              },
+              "title": "Warnings",
+              "type": "array"
+            }
+          },
+          "required": [
+            "study",
+            "metric",
+            "group_by",
+            "scope",
+            "revision",
+            "stat_version",
+            "definition",
+            "interval",
+            "rows",
+            "warnings"
+          ],
+          "title": "Report",
+          "type": "object"
+        },
+        "Row": {
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "enum": [
+                "BTN",
+                "SB",
+                "IP",
+                "OOP",
+                "all"
+              ],
+              "title": "Key",
+              "type": "string"
+            },
+            "ref": {
+              "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+              "title": "Ref",
+              "type": "string"
+            },
+            "A": {
+              "$ref": "#/$defs/Rate"
+            },
+            "B": {
+              "$ref": "#/$defs/Rate"
+            },
+            "delta_pp": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Delta Pp"
+            }
+          },
+          "required": [
+            "key",
+            "ref",
+            "A",
+            "B",
+            "delta_pp"
+          ],
+          "title": "Row",
+          "type": "object"
+        },
+        "Scope": {
+          "additionalProperties": false,
+          "properties": {
+            "format": {
+              "const": "cash_6max",
+              "title": "Format",
+              "type": "string"
+            },
+            "seat": {
+              "enum": [
+                "BB",
+                "raiser"
+              ],
+              "title": "Seat",
+              "type": "string"
+            },
+            "periods": {
+              "items": {
+                "enum": [
+                  "A",
+                  "B"
+                ],
+                "type": "string"
+              },
+              "title": "Periods",
+              "type": "array"
+            }
+          },
+          "required": [
+            "format",
+            "seat",
+            "periods"
+          ],
+          "title": "Scope",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "reports": {
+          "items": {
+            "$ref": "#/$defs/Report"
+          },
+          "title": "Reports",
+          "type": "array"
+        }
+      },
+      "required": [
+        "reports"
+      ],
+      "title": "Reports",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_sessions",
+    "description": "List closed demo sessions by period and ordinal. Personal studies have no session breakdown.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "study": {
+          "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+          "title": "Study",
+          "type": "string"
+        }
+      },
+      "required": [
+        "study"
+      ],
+      "title": "Study",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Session": {
+          "additionalProperties": false,
+          "properties": {
+            "period": {
+              "enum": [
+                "A",
+                "B"
+              ],
+              "title": "Period",
+              "type": "string"
+            },
+            "number": {
+              "title": "Number",
+              "type": "integer"
+            },
+            "hands": {
+              "title": "Hands",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "period",
+            "number",
+            "hands"
+          ],
+          "title": "Session",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "study": {
+          "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+          "title": "Study",
+          "type": "string"
+        },
+        "sessions": {
+          "items": {
+            "$ref": "#/$defs/Session"
+          },
+          "title": "Sessions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "study",
+        "sessions"
+      ],
+      "title": "Sessions",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_spots",
+    "description": "List approved spots, local references and optionally matching saved definitions.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "study": {
+          "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+          "title": "Study",
+          "type": "string"
+        }
+      },
+      "required": [
+        "study"
+      ],
+      "title": "Study",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Spot": {
+          "additionalProperties": false,
+          "properties": {
+            "saved": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Saved"
+            },
+            "metric": {
+              "pattern": "^[a-z][a-z0-9_.]{1,47}$",
+              "title": "Metric",
+              "type": "string"
+            },
+            "key": {
+              "title": "Key",
+              "type": "string"
+            },
+            "ref": {
+              "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+              "title": "Ref",
+              "type": "string"
+            }
+          },
+          "required": [
+            "saved",
+            "metric",
+            "key",
+            "ref"
+          ],
+          "title": "Spot",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "study": {
+          "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+          "title": "Study",
+          "type": "string"
+        },
+        "spots": {
+          "items": {
+            "$ref": "#/$defs/Spot"
+          },
+          "title": "Spots",
+          "type": "array"
+        }
+      },
+      "required": [
+        "study",
+        "spots"
+      ],
+      "title": "Spots",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "prepare_exercise",
+    "description": "Draft a BB exercise for a BTN or SB row. Only the player can save it.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "study": {
+          "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+          "title": "Study",
+          "type": "string"
+        },
+        "ref": {
+          "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+          "title": "Ref",
+          "type": "string"
+        },
+        "count": {
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "study",
+        "ref",
+        "count"
+      ],
+      "title": "Exercise",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Assignment": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "mimir-assignment",
+              "title": "Kind",
+              "type": "string"
+            },
+            "version": {
+              "const": 1,
+              "title": "Version",
+              "type": "integer"
+            },
+            "spot": {
+              "const": "vs_open",
+              "title": "Spot",
+              "type": "string"
+            },
+            "position": {
+              "const": "BB",
+              "title": "Position",
+              "type": "string"
+            },
+            "opener": {
+              "enum": [
+                "BTN",
+                "SB"
+              ],
+              "title": "Opener",
+              "type": "string"
+            },
+            "count": {
+              "maximum": 30,
+              "minimum": 1,
+              "title": "Count",
+              "type": "integer"
+            },
+            "question": {
+              "title": "Question",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "version",
+            "spot",
+            "position",
+            "opener",
+            "count",
+            "question"
+          ],
+          "title": "Assignment",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "study": {
+          "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+          "title": "Study",
+          "type": "string"
+        },
+        "ref": {
+          "pattern": "^[a-zA-Z0-9_-]{12,40}$",
+          "title": "Ref",
+          "type": "string"
+        },
+        "assignment": {
+          "$ref": "#/$defs/Assignment"
+        }
+      },
+      "required": [
+        "study",
+        "ref",
+        "assignment"
+      ],
+      "title": "Draft",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "openWorldHint": false
+    }
+  }
+]

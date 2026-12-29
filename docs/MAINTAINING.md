@@ -67,6 +67,12 @@ runs packaged backend checks, attests the binaries and uploads Actions
 artifacts. The draft job must be skipped. Artifacts of public workflows
 may be accessible to others. Use only redistributable inputs.
 
+The read-only checksums job also runs during rehearsals. From the download
+directory run `(cd packages && sha256sum --check ../package-checksums/SHA256SUMS.txt)`
+after copying the six binaries from the four `release-*` folders into a new
+`packages` directory. On macOS use `shasum -a 256 -c` instead of `sha256sum --check`.
+Do not include the separate review screenshots in a release.
+
 Record the SHA-256 of each downloaded installer and verify each with
 `gh attestation verify FILE --repo tonysafonov/mimir-poker`. Check the attested
 revision and workflow against the run. Exercise installation, startup, sample

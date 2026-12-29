@@ -10,7 +10,12 @@ const recordRoute = startAnalytics();
 const START = new URLSearchParams(window.location.search).get('screen') ?? TOUR[0].path;
 
 function DemoRouter({ children }: { children: ReactNode }) {
-  return <MemoryRouter initialEntries={[START]}>{children}</MemoryRouter>;
+  return (
+    <MemoryRouter initialEntries={[START]}>
+      <TourBridge />
+      <RecordedScreen>{children}</RecordedScreen>
+    </MemoryRouter>
+  );
 }
 
 /** Follows the landing's tour chips and reports every screen change back to it. */
@@ -36,6 +41,32 @@ function TourBridge() {
 }
 
 const RU = document.documentElement.lang === 'ru';
+
+// Never mount a live study, journal or grant dialog over the recorded API.
+// Keep the bridge outside this guard so all four tour tabs still work.
+function RecordedScreen({ children }: { children: ReactNode }) {
+  const { pathname, hash, key } = useLocation();
+  const navigate = useNavigate();
+  const study = pathname === '/focus' || pathname.startsWith('/training/');
+  const connections = pathname === '/configuration' && hash === '#connections';
+  if (!study && !connections) return children;
+  return (
+    <main className="grid h-svh place-items-center bg-background p-gutter text-center">
+      <section className="flex max-w-md flex-col items-center gap-3">
+        <h1 className="text-lg font-semibold">{RU ? 'Доступно в приложении' : 'Available in the desktop app'}</h1>
+        <p className="text-sm text-muted-foreground">
+          {RU
+            ? 'В демо можно изучить записанные раздачи. В приложении откройте «Фокус» в пустой базе и выберите «Разобрать учебный пример».'
+            : 'This tour uses recorded hands. In the app, open Focus in an empty workspace and select Study a fictional example.'}
+        </p>
+        <button type="button" className="rounded-control border border-border px-3 py-2 hover:bg-overlay-hover"
+          onClick={() => key === 'default' ? navigate(TOUR[0].path, { replace: true }) : navigate(-1)}>
+          {RU ? 'Вернуться в демо' : 'Return to the demo'}
+        </button>
+      </section>
+    </main>
+  );
+}
 
 /**
  * A screen that breaks on the recording (a view nobody recorded, answered with a 404) shows a
@@ -81,9 +112,7 @@ class DemoBoundary extends Component<{ children: ReactNode }, { failed: boolean 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <DemoBoundary>
-      <App Router={DemoRouter}>
-        <TourBridge />
-      </App>
+      <App Router={DemoRouter} />
     </DemoBoundary>
   </StrictMode>,
 );

@@ -15,7 +15,7 @@ import { grouped } from '@/lib/format/number';
 import type { PlayerClassRules, RegRule, RoomCode, RoomsConfig } from './types';
 import { shiftLabel, shiftOf } from './rooms';
 
-export const SETTINGS_ROWS = ['language', 'scale', 'sessions', 'regulars', 'room-clocks', 'updates', 'about'] as const;
+export const SETTINGS_ROWS = ['language', 'scale', 'sessions', 'regulars', 'room-clocks', 'connections', 'updates', 'about'] as const;
 export type SettingsRow = (typeof SETTINGS_ROWS)[number];
 
 /** DOM id of a row: the target of `/configuration#<row>`. */

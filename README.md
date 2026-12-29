@@ -94,6 +94,37 @@ iPoker imports are discontinued. On first startup existing iPoker hands leave al
 - In cash **Stats**, turn on **Reference values** to compare your numbers with [estimates for 6-max](docs/specs/REFERENCE-VALUES.md). Use **Edit reference values** to set your own bounds or restore the defaults. This leaves your stats and samples unchanged.
 - **Spots** lets you follow a line street by street. Compare win rates in **Results** and see how opponents react to bets in [**Field**](docs/specs/FIELD.md). Check the filter bar to see which filters apply. **Home** and **Money** have their own [scope](docs/specs/MODERN-UI.md).
 
+### Study a decision
+
+In an empty workspace, open **Focus → Study a fictional example**. Import the
+700 fictional hands and compare the same two periods by opener. Select a row to
+inspect all opportunities or just the cases. Pin a decision to compare two hands.
+Choose **Practice** to answer before revealing your recorded play. A local goal,
+your answers and the repeat queue stay in this workspace. A coach can exchange a
+[reusable assignment](docs/specs/STUDY.md) without a database.
+
+### Build the desktop app
+
+Finish **Run from source** above first. In the repository root on the target OS
+run `npm run dist:mac`, `npm run dist:win` or `npm run dist:linux`. On Windows
+use `npm.cmd` in PowerShell. These commands check the bundled backend and
+create local artifacts under `release/`. They do not publish a release.
+
+Open the packaged app from a persistent location. It uses its own application
+data directory, independently of the development profile. Back up an existing
+database before opening it in an alpha build. The development server and
+`make electron-dev` cannot provide the client command. For Linux MCP use
+[the unpacked app](docs/specs/STUDY-API.md#linux-installation). The mounted
+AppImage supports local review without client connections.
+
+### Local integrations
+
+Open **Settings → Connections** in the desktop build for the [MCP configuration,
+CLI, JSON Lines API and Python client](docs/specs/STUDY-API.md). Start with the
+fictional study. Match the code in the client, check the exact preview and approve
+only that connection. Personal reports are limited to eligible PokerStars uploads.
+Use **Stop access** to end the session.
+
 ## Hand histories
 
 Where room rules allow, import `.txt` files or ZIP archives, watch a folder, or read
@@ -121,6 +152,7 @@ Imports and analysis use a local DuckDB database. The browser or Electron profil
 
 | Action | What leaves your computer |
 |---|---|
+| Approve a study client | The local client can read the selected aggregates and may forward them to its provider. The grant expires within 30 minutes. Stopping access cannot recall delivered answers. |
 | Use **Share hand** | Copying is local. All names, including yours, are replaced unless you opt in. Anyone with the URL can decode the hand, cards, bets and results. Links never expire and cannot be revoked. The new viewer reads `#d=…` in the browser. The fragment stays out of the initial HTTP request but the page can read it. Older `?d=…` links send the hand to the website and preview services. |
 | Send **Feedback** | The service receives your message, optional email, source, language and form duration. It limits requests by IP and can forward messages to the developer via Telegram. Technical details are off by default. If enabled, review the preview for app and OS information, language, counts, screen and up to ten error codes. |
 | Open a prefilled GitHub report | GitHub can receive the app version, stat name, displayed value and counts in the URL before you submit the issue. |
@@ -159,9 +191,8 @@ Copyright © 2025-2026 Anton Safonov.
 
 The project code is licensed under the [GNU Affero General Public License v3.0 only](LICENSE) (`AGPL-3.0-only`). See [NOTICE](NOTICE) for third-party components and their licenses.
 
-**Artwork rights remain unverified.** The mascot and wordmark use an AI-generated placeholder.
-Confirm permission to redistribute the artwork or replace it and regenerate the derived icons
-before distribution. See [asset sources and licensing notes](docs/specs/ASSETS.md) for details,
+The maintainer confirms permission to distribute the AI-generated artwork
+and derived icons with Mimir Poker. See [asset sources and licensing notes](docs/specs/ASSETS.md) for details,
 including the separate SVG mark, fonts and sample data.
 
 ## Trademarks

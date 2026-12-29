@@ -64,6 +64,8 @@ SESSION_KEY = "data_version.session"
 
 # POST endpoints that only read (their bodies carry a query): they don't move the revision
 READ_ONLY_POSTS = frozenset({
+    "/api/study/v1/compare",
+    "/api/study/v1/decisions",
     "/api/reports/spot",
     "/api/reports/split",
     "/api/reports/preflop-range",
@@ -71,8 +73,18 @@ READ_ONLY_POSTS = frozenset({
     "/api/reports/spot-tree",
     "/api/reports/spot-lines",
     "/api/tournaments/focus",
+    "/api/study/practice",
+    "/api/study/draw",
     "/api/money/months",
     "/api/shutdown",
+    # Local connection state lives only in memory. No study operation writes to DuckDB.
+    "/api/platform/v1/connect",
+    "/api/platform/v1/disconnect",
+    "/api/platform/v1/call",
+    "/api/platform/v1/preview",
+    "/api/platform/v1/approve",
+    "/api/platform/v1/stop",
+    "/api/platform/v1/validate-template",
 })
 
 # GET endpoints that write: they move the revision like a write (none at the moment)

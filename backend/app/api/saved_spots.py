@@ -111,6 +111,7 @@ class Work(BaseModel):
 class SavedSpot(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id: int
+    instance_id: str | None = Field(default=None, pattern="^[a-f0-9]{32}$", exclude_if=lambda v: v is None)
     name: str
     steps: list[dict] = Field(min_length=1, max_length=MAX_STEPS)
     session_type: Literal["cash", "tournament"]

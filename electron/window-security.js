@@ -51,6 +51,7 @@ function externalLink(value, repoUrl) {
     || page === `${repoUrl}/releases`
     || (page.startsWith(tagPrefix) && /^v\d+\.\d+\.\d+$/.test(page.slice(tagPrefix.length)))
     || page === 'https://ggpoker.com/network/security-ecology-policy/'
+    || page === 'https://www.pokerstars.com/poker/room/prohibited/'
     || url.host === 't.me') return url.href;
   return null;
 }

@@ -258,6 +258,19 @@ def record_preflop_panels(rec: Recorder, nodes: list[dict]) -> None:
             rec.post("/api/reports/preflop-range", {"workspace_id": W, "chain": [*chain, step]})
 
 
+def record_preflop_details(rec: Recorder) -> None:
+    """The preflop popup always requests the opportunity heat maps."""
+    from app.general_cells import GENERAL_CELLS, ActionCell
+    from app.no_allin import NO_ALLIN_ROWS
+
+    for cell, spec in GENERAL_CELLS.items():
+        if not isinstance(spec, ActionCell) or not spec.ref.row.startswith("P"):
+            continue
+        rec.get(f"/api/general/cell/{cell}/action-ranges", workspace_id=W)
+        if spec.ref.row in NO_ALLIN_ROWS:
+            rec.get(f"/api/general/cell/{cell}/no-allin", workspace_id=W)
+
+
 def record(rec: Recorder) -> None:
     from app.general_cells import GENERAL_CELLS, ActionCell
 
@@ -309,6 +322,8 @@ def record(rec: Recorder) -> None:
     rec.get("/api/field/showdowns", cohort="all", line="all", pot="all", workspace_id=W)
     for path in ("/api/field/audits", "/api/field/audits/checkback"):
         rec.get(path, workspace_id=W)
+
+    record_preflop_details(rec)
 
     # Statistics: every General cell's popup and its first hands (expression cells have none)
     for cell, spec in GENERAL_CELLS.items():

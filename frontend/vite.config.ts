@@ -45,6 +45,11 @@ function preloadUiFont(): Plugin {
 
 const rootPkg = JSON.parse(readFileSync(path.resolve(__dirname, '../package.json'), 'utf-8'))
 
+const worktreePort = process.env.OHM_WORKTREE_API_PORT
+if (worktreePort !== undefined && !/^[1-9][0-9]{4}$/.test(worktreePort)) {
+  throw new Error('Invalid worktree API port')
+}
+
 export default defineConfig({
   // Absolute base everywhere: the packaged app is served from the app://ohm/ root (Electron), and
   // relative asset paths break on nested routes (/extras/stats/vpip reloads to a blank page)
@@ -73,8 +78,9 @@ export default defineConfig({
   server: {
     proxy: {
       '^/(api(/|$)|docs(/|$)|openapi[.]json$|redoc$)': {
-        target: 'http://127.0.0.1:4243',
-        changeOrigin: true,
+        target: `http://127.0.0.1:${worktreePort ?? '4243'}`,
+        // Preserve Host for the backend's same-origin check on custom preview ports.
+        changeOrigin: worktreePort === undefined,
         headers: process.env.OHM_SESSION_TOKEN ? { 'X-OHM-Session': process.env.OHM_SESSION_TOKEN } : {},
       },
     },

@@ -24,6 +24,7 @@ import { cellDefinitionLines, gridName } from '@/lib/statistics/definitions';
 import type { Step } from '@/lib/reports/types';
 import { pickChain, withCells, type StatPick } from '@/lib/modern/explore';
 import { t } from '@/lib/i18n';
+import StudyLink from '../training/StudyLink';
 
 interface StatDetailPanelProps {
   cellId: string;
@@ -86,6 +87,7 @@ export default function StatDetailPanel({ cellId, meta, params, pick, onPick, on
               {t('Explore this spot')}
             </Button>
           )}
+          {!pick && <StudyLink cellId={cellId} />}
           <StatPageGear onExport={onExport} />
           <Button
             variant="ghost"

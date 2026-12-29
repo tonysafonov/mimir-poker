@@ -26,6 +26,7 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException, Query
 
 from app.app_settings import get_app_settings
+from app.cash_currency import single_currency
 from app.date_filters import bound_sql, played_at_filter
 from app.db import get_read_cursor
 from app.heroes import resolve_hero
@@ -82,6 +83,7 @@ def _row(s: sh.SessionRow, now: _dt.datetime, max_break_s: int,
         "duration_s": s.duration_s,
         "is_live": sh.is_live(s.end, now, max_break_s),
         "hands": s.hands,
+        **({} if tournament else {"currency": s.currency}),
         "won": s.won,
         "won_ev": s.won_ev,
         "won_bb": s.won_bb,
@@ -156,13 +158,15 @@ def list_sessions(db, workspace_id: int, player_id: int | None = None,
         # a tournament played over two sessions counts once in the summary (distinct ids)
         n_tour = (_tournaments_listed(db, workspace_id, target, listed, settings, date_from,
                                       date_to) if tour else None)
+        currency = single_currency(r.currency for r in listed)
         out["summary"] = {
+            **({} if tour else {"currency": currency}),
             "tournaments": n_tour,
             "chipev_t": (_chipev_t(sum(r.won_ev for r in listed), n_tour) if tour else None),
             "hands": sum(r.hands for r in listed),
             "duration_s": sum(r.duration_s for r in listed),
-            "won": sum(r.won for r in listed),
-            "won_ev": sum(r.won_ev for r in listed),
+            "won": sum(r.won for r in listed) if tour or currency else None,
+            "won_ev": sum(r.won_ev for r in listed) if tour or currency else None,
             "won_bb": sum(r.won_bb for r in listed),
             "won_ev_bb": sum(r.won_ev_bb for r in listed),
         }

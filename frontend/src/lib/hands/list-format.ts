@@ -4,7 +4,7 @@
 import type { ActionItem, HandSummary } from '@/lib/api';
 import { formatHandMoney, roundHalfEven, invariantString } from '@/lib/format/h2n';
 import { formatStakes, isChipStakes } from '@/lib/utils';
-import { moneyTone, signedGrouped, signedUsd, trimmed, type MoneyTone } from '@/lib/format/number';
+import { cashSymbol, moneyTone, signedGrouped, signedMoneyGrouped, stakesCurrency, trimmed, type MoneyTone } from '@/lib/format/number';
 
 /** Hole cards, higher rank first, then by suit (OrderByRankThenBySuit): "6Q" -> "Q6". */
 const RANKS = '23456789TJQKA';
@@ -36,8 +36,8 @@ export function streetPot(v: number): string {
 }
 
 /** Won / EV Diff. money cell: "0$" for zero (shown in the negative colour by the grid), else no trailing zeros. */
-export function handWon(v: number): string {
-  return Math.abs(v) < 0.005 ? '0$' : formatHandMoney(v);
+export function handWon(v: number, stakes?: string | null): string {
+  return (Math.abs(v) < 0.005 ? '0$' : formatHandMoney(v)).replace('$', cashSymbol(stakesCurrency(stakes)));
 }
 
 /** Stakes cell: "NL $0.05/$0.10" for cash; tournament blinds as formatStakes. */
@@ -54,9 +54,9 @@ export function handStakes(stakes: string): string {
  */
 
 /** A hand's result in money: "+$0.07", "-$0.15", "0" for zero (drawn muted, `handMoneyTone`). Tournament chips: "+12,500", "-117,000", "0". */
-export function handMoney(v: number, chips = false): string {
+export function handMoney(v: number, chips = false, stakes?: string | null): string {
   if (chips) return Math.abs(v) < 0.5 ? '0' : signedGrouped(v, 0);
-  return Math.abs(v) < 0.005 ? '0' : signedUsd(v);
+  return Math.abs(v) < 0.005 ? '0' : signedMoneyGrouped(v, stakesCurrency(stakes));
 }
 
 /** The money colour of `handMoney`: zero is neutral, not a loss. */

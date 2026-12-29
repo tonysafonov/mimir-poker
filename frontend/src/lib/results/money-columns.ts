@@ -5,7 +5,7 @@
  * (lib/money/). Pure, unit-tested (tests/results-money-columns.test.ts).
  */
 import type { GraphResponse } from '@/lib/api';
-import { fixed, usdGrouped } from '@/lib/format';
+import { fixed, moneyGrouped } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import type { SplitRow } from '@/lib/reports/types';
 import type { RowUnit } from './breakdown';
@@ -23,7 +23,7 @@ export function rakeCells(row: Pick<SplitRow, 'values' | 'money'>, unit: RowUnit
   const hands = row.values.hands ?? 0;
   if (!m || !hands) return { rake: NONE, rakeBb100: NONE };
   return {
-    rake: unit === 'usd' ? usdGrouped(m.rake) : t('{bb} bb', { bb: fixed(m.rake_bb, 1) }),
+    rake: unit !== 'bb' && m.rake !== null ? moneyGrouped(m.rake, unit.toUpperCase()) : t('{bb} bb', { bb: fixed(m.rake_bb, 1) }),
     rakeBb100: fixed((m.rake_bb * 100) / hands, 2),
   };
 }

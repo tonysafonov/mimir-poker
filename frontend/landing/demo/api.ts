@@ -83,6 +83,10 @@ async function answer(url: URL, init?: RequestInit): Promise<Response> {
   const method = (init?.method ?? 'GET').toUpperCase();
   const body = parseBody(init);
 
+  if (url.pathname.startsWith('/api/study/') || url.pathname.startsWith('/api/platform/')) {
+    return json({ detail: document.documentElement.lang === 'ru' ? 'Доступно в приложении' : 'Available in the desktop app' }, 404);
+  }
+
   if (url.pathname === '/api/system/info') {
     return json({ data_dir: '', db_path: '', db_size_bytes: 0, storage_backups: [] });
   }
@@ -105,7 +109,7 @@ async function answer(url: URL, init?: RequestInit): Promise<Response> {
       console.info(`[demo] not recorded${near ? ' (nearest shown)' : ''}: ${line}`);
     }
     tellLanding(near ? 'nearest' : 'missing', url.pathname);
-    if (!near) return json({ detail: 'Not part of the demo' }, 404);
+    if (!near) return json({ detail: document.documentElement.lang === 'ru' ? 'Нет записи в демо' : 'Not part of the demo' }, 404);
     hash = near;
   }
   const r = await originalFetch(`/demo/r/${hash}.json`);

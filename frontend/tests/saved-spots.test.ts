@@ -79,6 +79,17 @@ test('a new spot gets the next free id, trimmed text and no work', () => {
   assert.equal(nextSpotId(doc()), 1);
 });
 
+test('editing a study spot preserves its local identity, deleting and reusing its id does not', () => {
+  const original = spot({ instance_id: 'study-instance' });
+  const renamed = editSpot(doc(original), 1, { name: 'Updated spot', note: 'My notes' });
+  const updated = startWork(renamed, 1, NOW);
+  assert.equal(updated.spots[0].instance_id, original.instance_id);
+  assert.equal(spotFileText(sharePayload('', updated.spots)!).includes('study-instance'), false);
+  const next = addSpot(removeSpot(updated, 1), { name: 'New spot', steps: [POS], session_type: 'cash' }, NOW);
+  assert.equal(next.spots[0].id, original.id);
+  assert.equal(next.spots[0].instance_id, undefined);
+});
+
 test('an edit keeps the old name when the new one is blank', () => {
   const edited = editSpot(doc(spot()), 1, { name: '  ', note: ' watch sizing ' }).spots[0];
   assert.equal(edited.name, 'BTN open');

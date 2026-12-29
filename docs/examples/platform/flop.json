@@ -1,0 +1,7 @@
+{
+  "kind": "mimir-study-template",
+  "version": 1,
+  "format": "cash_6max",
+  "metric": "flop.cbet",
+  "group_by": "formation"
+}

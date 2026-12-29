@@ -8,6 +8,42 @@ notes on GitHub are drafted from this file.
 The first release since v0.0.10 (February 2026). Open Holdem Manager, now Mimir Poker, grows from
 a GGPoker-only tracker into a tracker for six sites. One filter applies across views.
 
+### Session review and import checks
+
+- Keep results in big blinds when different cash currencies occur together.
+  The original currency is used on single-currency selections.
+- Restore keeps hands available for review but clears direct upload eligibility.
+  Reusing a comparison now reuses its decision index for page requests.
+- Record preflop heat maps for the website tour. Limit release attachments to
+  the expected installers, archives and checksums.
+
+- PokerStars cash stake labels keep EUR and GBP separate from USD. Existing
+  cash hands with a matching currency in the source header are relabelled
+  once. Reselect EUR or GBP in any saved filter that previously used dollar
+  stakes for these hands. Amounts and statistical counting rules are unchanged.
+
+- The welcome screen guides the first review and explains file exports. A new
+  end-to-end check imports the fictional sample, reviews a stat, marks and
+  replays a hand and restores the database.
+- Local study reports count direct big blind replies by opener across two
+  completed periods. Imported hands retain their ingestion path for access
+  checks. Earlier imports keep their unknown source.
+
+### Study and practice
+
+- Hide private drafts and reset card visibility in presentation mode.
+  Invalid chart imports leave the last valid selection intact. Exercises
+  keep their original spot identity and validate the chart at save time.
+- Count training candidates in one pass, draw a bounded sample and load
+  only selected decisions when returning to an exercise. The recorded tour
+  explains which workflows require the local app.
+
+- Focus and Spot Review link to a two-period comparison of big blind decisions in
+  six-max cash games. Review a pair of hands, save an exercise and repeat decisions
+  marked for review. Import and export an assignment without sharing hand histories.
+- The local journal keeps the exercise scope, optional chart, attempts and notes
+  in workspace backups. Clear it in the study screen before sharing a device.
+
 ### Privacy and data sources
 
 - Site operators can enable feedback in English and Russian. The optional email is for replies only.
@@ -21,6 +57,20 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
   `first-launch.json`. Old copies remain on the device.
 - Replaced settlement, blind, hand strength and replay examples with purpose-built scenarios.
   No statistics rebuild is required for this change.
+
+### Local study integrations
+
+- Settings → Connections previews exactly what a local MCP client or script can read.
+  Each connection needs approval and lasts up to 30 minutes. Stop it from the sidebar.
+- Try the fictional study or compare eligible personal PokerStars uploads after play.
+  Field and session breakdowns use fictional data only. See the [privacy notice](frontend/landing/public/privacy.html#connections).
+- Install [declarative study templates](docs/specs/PLATFORM-TEMPLATES.md), compare
+  breakdowns and preview exercise drafts before saving locally.
+
+- Personal studies now reject restored uploads and check the complete session
+  across date and stake boundaries. Access controls stay visible in presentation
+  mode. Client drafts reopen the approved periods. On Linux a saved helper
+  command requires an unpacked installation.
 
 ### Building and contributing
 
@@ -138,7 +188,7 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
 These changes to hand reading and counting have not been checked against Hand2Note's output.
 
 - **iPoker is no longer read** (see Upgrading): its hands are kept apart, out of every number.
-- **Tournament results (visible once the tournament Focus is turned on in 0.2.0).** A tournament
+- **Tournament results in Focus.** A tournament
   summary's result wins over the result lines in hand texts; a tournament with fewer than 3
   entrants is not a Spin; a price made of fees only is not a freeroll; ROI is total net over
   total invested; EV in chips comes from the stored values. Not checked against Hand2Note's output.

@@ -1,0 +1,14 @@
+{
+  "kind": "mimir-study-template",
+  "version": 1,
+  "format": "cash_6max",
+  "metric": {
+    "version": 1,
+    "numerator": ["call", "reraise"],
+    "denominator": "bb_vs_steal.opportunities",
+    "unit": "percent",
+    "fixture": {"fold": 5, "call": 2, "reraise": 3, "hits": 5, "opps": 10}
+  },
+  "group_by": "opener",
+  "exercise": {"count": 3, "opener": "BTN", "hide_outcome": true}
+}

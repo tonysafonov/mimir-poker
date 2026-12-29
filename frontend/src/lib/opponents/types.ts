@@ -748,6 +748,7 @@ export interface NameCard {
   /** Its 95% interval (1.96 × SD per shared hand × √n, in `won_from_you_unit`); null under 2 shared hands. */
   won_from_you_ci: Band | null;
   /** The unit of `won_from_you` and its interval: `money` (cash: the tables' currency) or `chips` (tournaments), always the request's session type's. */
+  won_from_you_currency?: string | null;
   won_from_you_unit: 'money' | 'chips';
   notes: NoteSummary;
 }

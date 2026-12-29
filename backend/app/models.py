@@ -33,15 +33,15 @@ class GraphPoint(BaseModel):
     cumulative_jackpot_bb: float = 0.0
     cumulative_showdown_bb: float = 0.0
     cumulative_nonshowdown_bb: float = 0.0
-    cumulative_usd: float = 0.0
-    cumulative_ev_usd: float = 0.0
-    cumulative_rake_usd: float = 0.0
-    cumulative_jackpot_usd: float = 0.0
-    cumulative_showdown_usd: float = 0.0
-    cumulative_nonshowdown_usd: float = 0.0
+    cumulative_usd: float | None = 0.0
+    cumulative_ev_usd: float | None = 0.0
+    cumulative_rake_usd: float | None = 0.0
+    cumulative_jackpot_usd: float | None = 0.0
+    cumulative_showdown_usd: float | None = 0.0
+    cumulative_nonshowdown_usd: float | None = 0.0
     # Won + rakeback (Rake Paid x the account's rate) + dated bonuses (api/reports.graph_series)
     cumulative_rakeback_bb: float = 0.0
-    cumulative_rakeback_usd: float = 0.0
+    cumulative_rakeback_usd: float | None = 0.0
 
 
 class VarianceStats(BaseModel):
@@ -61,6 +61,8 @@ class SessionMarker(BaseModel):
 
 
 class GraphResponse(BaseModel):
+    # The legacy *_usd fields hold this currency (tournaments: chips), null when mixed.
+    currency: str | None = "USD"
     # The points the chart draws (at most `max_points`, default api/reports.GRAPH_MAX_POINTS =
     # 1000, always incl. the last hand); `hands` is the number of hands graphed. Sessions and
     # variance cover every hand.
@@ -310,6 +312,7 @@ class FilterOptions(BaseModel):
 
 
 class StakeBreakdown(BaseModel):
+    currency: str = "USD"
     stakes: str
     game_mode: str = ""
     bb_amount: float
@@ -326,6 +329,7 @@ class StakeBreakdown(BaseModel):
 
 
 class MonthBreakdown(BaseModel):
+    currency: str = "USD"
     month: str
     hands: int
     won_bb: float
@@ -340,6 +344,7 @@ class MonthBreakdown(BaseModel):
 
 
 class PositionBreakdown(BaseModel):
+    currency: str = "USD"
     position: str
     hands: int
     won_bb: float
@@ -400,17 +405,18 @@ class ComboStats(BaseModel):
 # ── Cash Drop Models ────────────────────────────────────────────────
 
 class CashDropSummary(BaseModel):
+    currency: str | None = "USD"
     total_hands: int
     cash_drop_hands: int       # hands with a cash drop at table
     eligible_hands: int        # hands where hero paid jackpot fee
     pots_won: int              # eligible pots hero won
     # Financials
     total_paid_bb: float       # actual jackpot fees paid
-    total_paid_usd: float
+    total_paid_usd: float | None
     total_received_bb: float   # EV share of cash drops (1/table_size)
-    total_received_usd: float
+    total_received_usd: float | None
     net_bb: float
-    net_usd: float
+    net_usd: float | None
     frequency: float           # 1 drop every N hands
     avg_drop_bb: float         # avg full drop size in BB
     # Hero stats in cash drop pots
@@ -429,7 +435,7 @@ class CashDropSummary(BaseModel):
 class CashDropTypeBreakdown(BaseModel):
     drop_bb: float
     count: int
-    total_usd: float
+    total_usd: float | None
 
 
 class CashDropRangeCategory(BaseModel):

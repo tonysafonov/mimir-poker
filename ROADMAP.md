@@ -53,18 +53,20 @@ or several milestones (XL).
 
 ---
 
-## Next: study features (0.2.0)
+## Study in the source alpha
 
-Built during 0.1.0 and hidden until they are ready.
+Review the [study workflow](docs/specs/STUDY.md) on the fictional two-period
+sample. Focus, Spot Review, a preflop practice queue, optional weighted charts
+and portable assignments are available for feedback. Test the first-session
+experience and the follow-up with players and coaches before release.
 
-| Item | Effort |
-|---|---|
-| **Focus**: the spots worth studying, ranked, with a checklist | M |
-| **Spot Review**: study one spot and its hands | M |
-| Goals | M |
-| First run: rework the welcome screen and the first import | S |
+## Local integrations in the source alpha
 
----
+The [v1 study API and MCP](docs/specs/STUDY-API.md) share the local comparison
+with a CLI, Python client and approved assistants. The first scope covers the
+fictional study and eligible personal PokerStars uploads. Field and session
+breakdowns are limited to the fictional study. Test packaging and permissions
+on each OS before public distribution. Review new sources individually.
 
 ## Then: HUD
 
@@ -108,8 +110,8 @@ notes and layout editing would follow only where allowed. The figures below are 
 | Code signing on macOS and Windows | S |
 | Import speed up to 10k hands/s; faster slow lines | M |
 | Performance on 1M+ hand databases | L |
-| Document each endpoint in the local API reference at `/docs` | S |
-| **Export**: hands and stats as JSON / CSV; read-only SQL endpoint | S |
+| Expand the developer reference at `/docs` beyond the supported study API | S |
+| **Export**: hands and stats as JSON / CSV. Evaluate read-only SQL separately from MCP | S |
 | Deliver `hand_imported`, `import_completed` and `session_ended` over a WebSocket and webhooks | M |
 | Publish a parser plugin interface, template repository and guide | L |
 
@@ -120,8 +122,8 @@ notes and layout editing would follow only where allowed. The figures below are 
 | More interface languages | M |
 
 ### Ideas, not scheduled
-- Extend the visual line builder with a way to ask questions in plain English.
-  A query engine would turn the question into SQL using a key supplied by the user.
+- Built-in plain English search over supported study filters. External assistants
+  can use the MCP tools without a model key in Mimir Poker.
 - Session summaries computed from the user's own stats.
 - OBS overlay for streamers (a browser source fed by the event stream).
 - Sponsorship (GitHub Sponsors / Open Collective).

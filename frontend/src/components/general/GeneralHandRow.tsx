@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import { formatChips, formatFullDateTime, formatHandChips, plural, toneClass, usd, winningsTone } from '@/lib/format';
+import { formatChips, formatFullDateTime, formatHandChips, plural, toneClass, moneyGrouped, stakesCurrency, winningsTone } from '@/lib/format';
 import { handStakes, handWon, streetPot } from '@/lib/hands/list-format';
 import TagChip from '@/components/marked/TagChip';
 import QuickReplay from '@/components/hands/QuickReplay';
@@ -170,9 +170,9 @@ function Stacked({ children }: { children: ReactNode }) {
  * Won / EV diff. as the Reports hands list draws them (lib/hands/list-format.ts, as in Hand2Note's
  * hand list): money without trailing zeros and "0$" for zero (no "-0$"); a tournament's chips.
  */
-function amount(v: number | null, chips: boolean): string {
+function amount(v: number | null, chips: boolean, stakes?: string | null): string {
   if (v === null) return '';
-  return chips ? formatHandChips(v) : handWon(v);
+  return chips ? formatHandChips(v) : handWon(v, stakes);
 }
 
 interface GeneralHandRowProps {
@@ -285,7 +285,7 @@ export default function GeneralHandRow({ row, expandedStreets, onExpandStreet, s
                 </Stacked>
               </Td>,
               <Td key={`${name}-p`} className="text-foreground">
-                <span title={sc.pot != null ? (chips ? formatChips(sc.pot) : usd(sc.pot)) : undefined}>
+                <span title={sc.pot != null ? (chips ? formatChips(sc.pot) : moneyGrouped(sc.pot, stakesCurrency(row.stakes))) : undefined}>
                   {sc.pot_bb != null ? streetPot(sc.pot_bb) : ''}
                 </span>
               </Td>,
@@ -306,10 +306,10 @@ export default function GeneralHandRow({ row, expandedStreets, onExpandStreet, s
       </Td>
       <Td className="pl-3 text-muted-foreground">{row.stakes ? handStakes(row.stakes) : ''}</Td>
       <Td className={cn('text-right tabular-nums', won != null && toneClass(winningsTone(won)))}>
-        <span title={row.won_bb != null ? `${formatSignedBb(row.won_bb)} bb` : undefined}>{amount(won, chips)}</span>
+        <span title={row.won_bb != null ? `${formatSignedBb(row.won_bb)} bb` : undefined}>{amount(won, chips, row.stakes)}</span>
       </Td>
       <Td className={cn('text-right tabular-nums', ev != null && toneClass(winningsTone(ev)))}>
-        <span title={row.ev_diff_bb != null ? `${formatSignedBb(row.ev_diff_bb)} bb` : undefined}>{amount(ev, chips)}</span>
+        <span title={row.ev_diff_bb != null ? `${formatSignedBb(row.ev_diff_bb)} bb` : undefined}>{amount(ev, chips, row.stakes)}</span>
       </Td>
       <Td className="pr-4 text-muted-foreground">{row.played_at ? formatFullDateTime(row.played_at) : ''}</Td>
     </tr>

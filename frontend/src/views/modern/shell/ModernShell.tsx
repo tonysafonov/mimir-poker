@@ -7,6 +7,7 @@
 import { useCallback, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import TagManagerHost from '@/components/marked/TagManager';
 import BackendStartNotice from '@/components/shell/BackendStartNotice';
+import { ConnectionIndicator } from '@/components/configuration/ConnectionsSection';
 import DbRecoveryBanner from '@/components/DbRecoveryBanner';
 import { HeaderRowProvider } from '@/components/shell/HeaderRow';
 import RebuildBanner from '@/components/RebuildBanner';
@@ -79,6 +80,7 @@ export default function ModernShell({ children }: { children: ReactNode }) {
                 {/* A page without the filter may fill the header's second row (components/shell/HeaderRow) */}
                 <HeaderRowProvider>
                   <ContextHeader aside={<NewHandsIndicator />} />
+                  {!document.documentElement.hasAttribute('data-demo') && <ConnectionIndicator />}
                   <BackendStartNotice />
                   <DbRecoveryBanner />
                   <RebuildBanner />

@@ -1,14 +1,14 @@
 name: Tests
 
-# Backend (API smoke tests or full pytest) and frontend (unit tests, lint, type check, app and landing builds)
-# on every push and pull request to main. Actions are pinned to commit SHAs like in
+# Run API smoke tests or full pytest alongside frontend checks on main and PRs
+# in the release stack, including dev. Actions are pinned to commit SHAs like in
 # release.yml. Dependency caches are fine here: nothing built by this workflow is shipped.
 
 on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, dev, core/release-readiness, feat/study]
   workflow_dispatch:
   workflow_call:
 
@@ -69,6 +69,25 @@ jobs:
         working-directory: backend
         run: .venv/bin/python -m pytest -n auto --durations=20
 
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Exercise first launch, import, review and restore in Chrome
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+          MIMIR_SCREENSHOTS: test-results/review
+        run: |
+          npm ci
+          npm ci --prefix frontend
+          node scripts/review-smoke.mjs
+          node scripts/study-broker-smoke.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fictional-review
+          path: test-results/review/*.png
+          if-no-files-found: error
+          retention-days: 7
+
   frontend:
     name: Frontend
     runs-on: ubuntu-latest
@@ -111,3 +130,6 @@ jobs:
       - name: Build landing page
         working-directory: frontend
         run: npm run build:landing
+
+      - name: Verify the four recorded tour interactions in English and Russian
+        run: node scripts/tour-smoke.mjs
