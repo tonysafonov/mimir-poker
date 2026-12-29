@@ -1,4 +1,4 @@
-// The helper can ask for study operations only. It never receives an HTTP URL or either
+// The helper can ask for analytics operations only. It never receives an HTTP URL or either
 // backend credential. A connection, not a caller-supplied ID, owns the grant.
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -41,7 +41,7 @@ function backendRequest(port, session, broker) {
       });
     });
     req.on('error', () => resolve(failure()));
-    req.setTimeout(5000, () => { resolve(failure('timeout')); req.destroy(); });
+    req.setTimeout(operation === 'call' ? 60000 : 5000, () => { resolve(failure('timeout')); req.destroy(); });
     req.end(JSON.stringify(body));
   });
 }

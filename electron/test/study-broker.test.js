@@ -44,14 +44,14 @@ test('a socket must authenticate and cannot choose the backend channel or operat
   const lines = createInterface({ input: socket })[Symbol.asyncIterator]();
   socket.write(JSON.stringify({ secret }) + '\n');
   await lines.next();
-  socket.write(JSON.stringify({ method: 'list_studies', params: {}, channel: 'foreign', path: '/api/shutdown' }) + '\n');
+  socket.write(JSON.stringify({ method: 'connect', params: {}, channel: 'foreign', path: '/api/shutdown' }) + '\n');
   await lines.next();
   socket.end();
   await done;
   const channel = calls[0][1].channel;
   assert.match(channel, /^[0-9a-f]{32}$/);
   assert.deepEqual(calls, [
-    ['connect', { channel }], ['call', { channel, method: 'list_studies', params: {} }],
+    ['connect', { channel }], ['call', { channel, method: 'connect', params: {} }],
     ['disconnect', { channel }],
   ]);
 });
@@ -70,7 +70,7 @@ test('Codex key is bound only during handshake and never reaches the desktop API
   const codexKey = require('node:crypto').randomBytes(32).toString('hex');
   socket.write(JSON.stringify({ secret, codexKey, codex_id: 'forged' }) + '\n');
   await lines.next();
-  socket.write(JSON.stringify({ method: 'list_studies', params: {}, codexKey: 'spoof' }) + '\n');
+  socket.write(JSON.stringify({ method: 'connect', params: {}, codexKey: 'spoof' }) + '\n');
   await lines.next();
   socket.end();
   assert.equal(calls[0].body.codex_id, require('node:crypto').createHash('sha256').update(codexKey).digest('hex'));

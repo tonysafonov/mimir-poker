@@ -75,16 +75,18 @@ try {
     if (await desktop('health').catch(() => false)) break;
     await delay(250);
   }
-  const { scope, imported } = await desktop('study/v1/sample?workspace_id=1', {});
+  const { imported } = await desktop('study/v1/sample?workspace_id=1', {});
   assert.equal(imported, 700);
-  const local = await desktop('study/v1/compare', { scope, metric: 'bb_vs_steal.fold' });
   stop = await startBroker(backendRequest(port, session, key), home);
-  async function approve(message) {
+  async function approve(message, remember = false) {
     const { result: waiting } = await desktop('platform/v1/status?workspace_id=1');
     assert.equal(waiting.state, 'waiting');
     assert(message.includes(waiting.code));
-    const { result } = await desktop('platform/v1/preview', { scope });
-    const approval = await desktop('platform/v1/approve', { workspace_id: 1, code: waiting.code, preview: result.preview });
+    if (remember) assert.equal(waiting.can_remember, true);
+    const { result } = await desktop('platform/v1/preview-database', { workspace_id: 1, session_type: 'cash' });
+    const approval = await desktop('platform/v1/approve', {
+      workspace_id: 1, code: waiting.code, preview: result.preview, analytics_confirmed: true, remember_codex: remember,
+    });
     assert.ok(approval.result);
   }
   clientEnv.MIMIR_CODEX_KEY = randomBytes(32).toString('hex');
@@ -104,69 +106,67 @@ try {
   }
   await initialize();
   const tools = (await rpc('tools/list', {})).tools.map(t => t.name);
-  assert.equal(tools.length, 11);
-  assert.ok(tools.includes('read_workspace'));
-  const first = await tool('list_studies');
+  assert.deepEqual(tools.sort(), ['connect', 'describe', 'query']);
+  const first = await tool('connect');
   assert(first.isError);
   await approve(first.content[0].text);
-  const { study } = (await tool('describe_study')).structuredContent;
-  assert.equal(JSON.parse((await tool('read_workspace', { dataset: 'hands' })).content[0].text).code, 'scope_denied');
-  const report = (await tool('compare_stat', { study, metric: local.metric, group_by: 'opener' })).structuredContent;
-  const expected = local.rows.map(row => ({
-    ...row, A: { ...row.A, eligible: row.A.opps, missing: 0 }, B: { ...row.B, eligible: row.B.opps, missing: 0 },
-  }));
-  assert.deepEqual(report.rows.map(({ ref, ...row }) => row), expected);
-  assert(!JSON.stringify(report).includes('SampleHero'));
+  assert.equal((await tool('connect')).structuredContent.session_type, 'cash');
+  const catalog = (await tool('describe')).structuredContent;
+  assert(catalog.tables.some(t => t.name === 'decisions'));
+  const detail = (await tool('describe', { table: 'decisions' })).structuredContent;
+  assert(detail.tables[0].columns.some(c => c.name === 'bet_pct_pot'));
+  const query = sql => tool('query', { sql });
+  const count = 'SELECT count(*) AS hands FROM hands';
+  assert.deepEqual((await query(count)).structuredContent.rows, [[700]]);
+  const stats = await query(`
+    WITH decisions_by_hand AS (
+      SELECT hand_id, count(*) AS n FROM decisions WHERE street = 'preflop' GROUP BY hand_id
+    )
+    SELECT count(*), min(n) FROM decisions_by_hand
+  `);
+  assert.equal(stats.structuredContent?.rows[0][0], 700, stats.content[0].text);
+  assert(stats.structuredContent.rows[0][1] > 0);
+  assert.equal(stats.structuredContent.truncated, false);
+  assert((await query('SELECT raw_text FROM hands')).isError);
+  assert((await query('DELETE FROM hands')).isError);
   await desktop('platform/v1/stop', {});
-  assert((await tool('list_studies')).isError);
-  // Only explicit full-database approval can return the fictional hand text.
-  const pending = await tool('describe_workspace');
-  const { result: waiting } = await desktop('platform/v1/status?workspace_id=1');
-  assert(pending.isError && pending.content[0].text.includes(waiting.code));
-  assert.equal(waiting.can_remember, true);
-  const full = await desktop('platform/v1/preview-database', { workspace_id: 1 });
-  const grant = await desktop('platform/v1/approve', {
-    workspace_id: 1, code: waiting.code, preview: full.result.preview, full_read_confirmed: true, remember_codex: true,
-  });
-  assert.ok(grant.result);
-  assert((await tool('describe_workspace')).structuredContent.columns.hands.includes('raw_text'));
-  const page = await tool('read_workspace', { dataset: 'hands', limit: 1, columns: ['raw_text'] });
-  assert(page.structuredContent.rows[0].raw_text.includes('Dealt to SampleHero'));
-  const opened = await tool('open_study', {
-    player_id: scope.player_id, site_id: scope.site_id, stakes: scope.stakes,
-    a_from: scope.A.date_from, a_to: scope.A.date_to, b_from: scope.B.date_from, b_to: scope.B.date_to,
-  });
-  assert.equal(opened.structuredContent.studies[0].demo, false);
+  const errorCode = reply => JSON.parse(reply.content[0].text).code;
+  assert.equal(errorCode(await query(count)), 'access_ended');
+  const pending = await tool('connect');
+  assert.equal(errorCode(pending), 'approval_required');
+  await approve(pending.content[0].text, true);
+  assert.equal((await tool('connect')).structuredContent.expires_at, 0);
   const original = mcp;
   mcp = guest(executable, [...prefix, 'mcp']);
   await initialize();
-  assert.deepEqual((await tool('list_studies')).structuredContent.studies, []);
-  assert((await tool('describe_workspace')).structuredContent.columns.hands.includes('raw_text'));
+  assert.equal((await tool('connect')).structuredContent.expires_at, 0);
+  assert.deepEqual((await query(count)).structuredContent.rows, [[700]]);
   const second = mcp;
   mcp = original;
-  assert.equal((await tool('describe_study')).structuredContent.study, opened.structuredContent.studies[0].study);
+  assert.deepEqual((await query(count)).structuredContent.rows, [[700]]);
   await desktop('platform/v1/revoke-codex', {});
-  assert.equal(JSON.parse((await tool('describe_workspace')).content[0].text).code, 'access_ended');
+  assert.equal(errorCode(await query(count)), 'access_ended');
   await original.close();
   mcp = second;
-  assert.equal(JSON.parse((await tool('list_studies')).content[0].text).code, 'access_ended');
+  assert.equal(errorCode(await tool('connect')), 'access_ended');
   await mcp.close();
 
   // A fresh connection requires a separate grant. Run the actual Python SDK over JSONL.
   const source = [
-    'from mimir_poker import Client, StudyError', 'import json, sys',
+    'from mimir_poker import Client, MimirError', 'import json, sys',
     'with Client(sys.argv[1:]) as c:',
-    '    try: c.list_studies()',
-    '    except StudyError as e: print(json.dumps(str(e)), flush=True)',
+    '    try: c.connect()',
+    '    except MimirError as e: print(json.dumps(str(e)), flush=True)',
     '    input()',
-    '    study = c.list_studies()[0]["study"]',
-    '    print(json.dumps(c.compare_stat(study, "bb_vs_steal.fold", "opener")["rows"]), flush=True)',
+    '    assert c.connect()["connected"]',
+    '    assert c.describe("hands")["tables"][0]["columns"]',
+    '    print(json.dumps(c.query("SELECT count(*) FROM hands")["rows"]), flush=True)',
     '    input()',
   ].join('\n');
   const sdk = guest(python, ['-c', source, executable, ...prefix]);
   await approve(await sdk.read());
   sdk.write(true);
-  assert.deepEqual((await sdk.read()).map(({ ref, ...row }) => row), expected);
+  assert.deepEqual(await sdk.read(), [[700]]);
   sdk.write(true);
   await sdk.close();
   console.log('Desktop, local broker, MCP and Python SDK agree. Revocation verified.');
