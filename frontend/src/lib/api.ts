@@ -1361,8 +1361,8 @@ export async function clearDatabase(workspaceId?: number): Promise<void> {
   if (!res.ok) throw new Error(t('Clear failed: {text}', { text: res.statusText }));
 }
 
-/** Downloads a backup of the whole database file; resolves with the file name and size once the browser has it. */
-export async function exportDb(): Promise<{ file: string; bytes: number }> {
+/** Starts a download. Only the desktop download manager can confirm completion. */
+export async function exportDb(): Promise<void> {
   const sp = new URLSearchParams();
   _addWorkspaceParam(sp);
   const res = await fetch(`${BASE}/import/export?${sp}`);
@@ -1377,7 +1377,6 @@ export async function exportDb(): Promise<{ file: string; bytes: number }> {
   a.download = filename;
   a.click();
   URL.revokeObjectURL(url);
-  return { file: filename, bytes: blob.size };
 }
 
 export async function importDb(file: File): Promise<{ status: string; hands: number }> {

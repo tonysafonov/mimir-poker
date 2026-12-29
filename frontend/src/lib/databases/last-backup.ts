@@ -8,11 +8,13 @@
 export const LAST_BACKUP_KEY = 'ohm.lastBackup';
 
 export interface LastBackup {
+  /** Older versions recorded a download request even when the save was cancelled. */
+  confirmed?: true;
   /** When the download finished, ISO 8601 with offset. */
   at: string;
   /** Size of the downloaded file in bytes. */
   bytes: number;
-  /** File name the browser saved it under (the one the backend offered). */
+  /** Saved file name, or the suggested name if the path is unavailable. */
   file: string;
 }
 
@@ -23,6 +25,7 @@ export function parseLastBackup(raw: string | null | undefined): LastBackup | nu
     const v = JSON.parse(raw) as Partial<LastBackup>;
     if (typeof v.at !== 'string' || Number.isNaN(Date.parse(v.at))) return null;
     return {
+      ...(v.confirmed === true ? { confirmed: true } : {}),
       at: v.at,
       bytes: typeof v.bytes === 'number' && Number.isFinite(v.bytes) && v.bytes >= 0 ? v.bytes : 0,
       file: typeof v.file === 'string' ? v.file : '',

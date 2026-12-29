@@ -16,8 +16,14 @@ import {
 import { t } from '@/lib/i18n';
 import { recordError } from '@/lib/feedback/errors';
 import { openFeedback } from '@/lib/feedback/open';
+import { getElectronAPI } from '@/lib/electron';
+import { readLastBackup, writeLastBackup, type LastBackup } from '@/lib/databases/last-backup';
 
 const SAMPLE_WORKSPACE_NAME = 'Sample data';
+
+function backupStorage() {
+  try { return window.localStorage; } catch { return null; }
+}
 
 /** "Report" on a failed import or rebuild toast: the feedback window, the error already in its log. */
 function reportAction() {
@@ -31,6 +37,7 @@ interface RebuildProgress {
 }
 
 interface ImportState {
+  lastBackup: LastBackup | null;
   phase: Phase;
   fileInfo: { count: number; size: number } | null;
   /** Set when importing from somewhere other than uploaded files, e.g. a Hand2Note database */
@@ -91,8 +98,8 @@ interface ImportActions {
   clearDb: (workspaceId?: number) => Promise<void>;
   dismiss: () => void;
   refreshHandCount: () => Promise<void>;
-  /** Downloads a backup of the whole database file (every workspace); resolves with its file name and size. */
-  exportDatabase: () => Promise<{ file: string; bytes: number }>;
+  /** Starts the download for every workspace. */
+  exportDatabase: () => Promise<void>;
   importDatabase: (file: File) => Promise<void>;
   /** The rail's Import button: opens (on Files) or closes the dialog. */
   setShowImportOverlay: (open: boolean) => void;
@@ -450,7 +457,13 @@ function ImportProvider({ children }: { children: ReactNode }) {
     setError(null);
   }, []);
 
-  const exportDatabase = useCallback(() => exportDb(), []);
+  // Downloads can finish after the user leaves Data.
+  const [lastBackup, setLastBackup] = useState(() => readLastBackup(backupStorage()));
+  useEffect(() => getElectronAPI()?.onBackupSaved?.(({ file, bytes }) => {
+    const record: LastBackup = { file, bytes, at: new Date().toISOString(), confirmed: true };
+    writeLastBackup(backupStorage(), record);
+    setLastBackup(record);
+  }), []);
 
   const importDatabase = useCallback(async (file: File) => {
     if (rebuildPollRef.current || !claimImportSlot(importInFlightRef, phaseRef.current)) {
@@ -479,7 +492,7 @@ function ImportProvider({ children }: { children: ReactNode }) {
         importDialog, openImport, closeImport, startSource, lastFinished, cancelImport,
         canCancelImport: phase === 'uploading' && jobId != null && !cancelling, cancelling,
         startImport, startH2NImport, startSampleImport, startRebuild, clearDb, dismiss, refreshHandCount,
-        exportDatabase, importDatabase, setShowImportOverlay,
+        lastBackup, exportDatabase: exportDb, importDatabase, setShowImportOverlay,
       }}
     >
       {children}

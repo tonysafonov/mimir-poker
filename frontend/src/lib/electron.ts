@@ -7,6 +7,7 @@ export interface ElectronAPI {
   isElectron?: boolean;
   getAppVersion?: () => Promise<string>;
   openDataFolder?: () => Promise<void>;
+  onBackupSaved?: (cb: (backup: { file: string; bytes: number }) => void) => () => void;
   /** Manual metadata lookup. null means there is no newer release. */
   checkForUpdates?: () => Promise<ReleaseInfo | null>;
   /** Native folder dialog; the chosen absolute path, or null when cancelled. */

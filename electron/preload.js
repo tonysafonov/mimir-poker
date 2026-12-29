@@ -11,6 +11,11 @@ if (process.isMainFrame) contextBridge.exposeInMainWorld('electronAPI', {
   getAppVersion: () => ipcRenderer.invoke('get-app-version'),
   openDataFolder: () => ipcRenderer.invoke('open-data-folder'),
   pickFolder: (defaultPath) => ipcRenderer.invoke('pick-folder', defaultPath),
+  onBackupSaved: (callback) => {
+    const listener = (_event, backup) => callback(backup);
+    ipcRenderer.on('backup-saved', listener);
+    return () => ipcRenderer.removeListener('backup-saved', listener);
+  },
 
   // Backend startup phase: { phase: 'starting' | 'ready' | 'failed', startedAt, error }.
   // The UI boots before the backend listens; this drives the "starting" notice.

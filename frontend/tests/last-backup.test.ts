@@ -41,6 +41,17 @@ test('storage that throws is not an error', () => {
   assert.doesNotThrow(() => writeLastBackup(broken, { at: '2026-11-12T10:00:00Z', bytes: 1, file: 'x' }));
 });
 
+test('only a confirmed download survives a reload as a successful save', () => {
+  const s = memory();
+  const previous = { at: '2026-11-12T10:00:00Z', bytes: 1024, file: 'backup.duckdb' };
+  for (const confirmed of [undefined, false, 'true']) {
+    s.setItem(LAST_BACKUP_KEY, JSON.stringify({ ...previous, confirmed }));
+    assert.equal(readLastBackup(s)?.confirmed, undefined);
+  }
+  writeLastBackup(s, { ...previous, confirmed: true });
+  assert.deepEqual(readLastBackup(s), { ...previous, confirmed: true });
+});
+
 test('age in local calendar days: today 0, yesterday 1, never negative', () => {
   const now = new Date(2026, 10, 12, 9, 0);
   assert.equal(backupAgeDays(new Date(2026, 10, 12, 0, 5).toISOString(), now), 0);

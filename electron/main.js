@@ -7,6 +7,7 @@ const net = require('net');
 const http = require('http');
 const { pathToFileURL } = require('url');
 const { chooseUserDataDir, devDataDir } = require('./user-data');
+const { watchBackupDownloads } = require('./backup-download');
 const { checkForUpdates } = require('./github-release');
 const { APP_ORIGIN, DEV_ORIGIN, guardNavigation, handleFromMainFrame, protectPage, trustedContents } = require('./window-security');
 const { attachHistoryNavigation } = require('./history-nav');
@@ -362,6 +363,7 @@ function createWindow(url) {
   });
 
   guardNavigation(mainWindow, isDev, REPO_URL, (link) => shell.openExternal(link));
+  watchBackupDownloads(mainWindow, isDev);
   mainWindow.loadURL(url);
 
   // Mouse side buttons (Windows, Linux) and three-finger swipes (macOS): Back / Forward in the page

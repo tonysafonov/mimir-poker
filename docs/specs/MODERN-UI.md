@@ -1690,8 +1690,10 @@ line (title, what it covers, ⓘ) over hairline rows:
   - **Backup**: the last backup made on this computer (date time, age, size; over 30 days,
     `OLD_BACKUP_DAYS`, "hands imported since are not in it") or "never on this computer"; Back up
     (disabled without hands or while busy, "Backing up…") and Restore… (a `.duckdb` file, asks
-    first). The date is kept in localStorage (`ohm.lastBackup`), so a copy made another way is
-    not known.
+    first). Electron records the date in localStorage (`ohm.lastBackup`) only after a
+    completed download. Cancellation or interruption preserves the previous record.
+    Records from older builds lack confirmation and prompt the player to check the file.
+    Browsers cannot confirm a download and direct the player to their downloads list.
   - **Statistics**: "Rebuild reads every stored hand again: <n> hands" with Rebuild… (asks first;
     disabled without hands or while busy).
 - Busy (an import, a rebuild): the actions that write are disabled with the reason on hover.

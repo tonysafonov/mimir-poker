@@ -424,6 +424,8 @@ const entries: Dictionary = {
   'Hands by month': 'Раздачи по месяцам',
   '{n} {hands}': '{n} {hands}',
   'never on this computer': 'на этом компьютере ещё не было',
+  'Check your browser downloads for the backup file.': 'Проверьте файл копии в загрузках браузера.',
+  'Previous download unconfirmed. Check the file.': 'Сохранение не подтверждено. Проверьте файл.',
   'hands imported since are not in it': 'раздач, импортированных позже, в ней нет',
   'Storage': 'Место',
   'Data file {data}, old copy {old}': 'Файл данных {data}, старая копия {old}',

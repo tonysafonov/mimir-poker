@@ -10,6 +10,9 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
 
 ### Session review and import checks
 
+- Data updates the last backup only after the desktop finishes saving it.
+  Cancelled downloads leave the previous record intact. Check older downloads
+  and browser downloads on disk before relying on them.
 - Keep results in big blinds when different cash currencies occur together.
   The original currency is used on single-currency selections.
 - Restore keeps hands available for review but clears direct upload eligibility.

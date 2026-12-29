@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -83,13 +83,17 @@ try {
   await page.getByLabel('Hand progress').first().waitFor();
   if (evidence) await page.screenshot({ path: join(evidence, 'replay.png') });
   await hand.getByRole('radio', { name: 'Text', exact: true }).click();
-  const backup = await page.request.get(base + '/api/import/export');
-  assert.equal(backup.status(), 200);
+  const handsUrl = page.url();
+  await page.locator('a[href="/databases"]').first().click();
+  const [backup] = await Promise.all([page.waitForEvent('download'), button('Back up').click()]);
+  assert.equal(await backup.failure(), null);
+  // The browser UI cannot tell if the user saved the download.
+  assert.equal(await page.evaluate(() => localStorage.getItem('ohm.lastBackup')), null);
   const restored = await page.request.post(base + '/api/import/database', {
-    multipart: { file: { name: 'fictional.duckdb', mimeType: 'application/octet-stream', buffer: await backup.body() } },
+    multipart: { file: { name: 'fictional.duckdb', mimeType: 'application/octet-stream', buffer: await readFile(await backup.path()) } },
   });
   assert.equal(restored.status(), 200);
-  await page.reload();
+  await page.goto(handsUrl);
   await hand.getByRole('button', { name: 'Marked', exact: true }).waitFor();
   assert.equal(await hand.getByRole('textbox', { name: 'Notes' }).inputValue(), note);
   await page.evaluate(() => localStorage.setItem('ohm.locale', 'ru'));
