@@ -77,7 +77,7 @@ export default function Compare({ report, initial, presentation, onMetric, onPra
         <h2 className="mr-2 text-base font-semibold">{t('BB facing a steal')}</h2>
         {metrics.map(([m, label]) => <Button key={m} size="sm" variant={m === metric ? 'secondary' : 'ghost'} aria-pressed={m === metric}
           onClick={() => { setSelected(undefined); onMetric(m); }}>{label}</Button>)}
-        {!presentation && scope.site_id === 2 && (
+        {!presentation && (
           <Button size="sm" variant="outline" className="ml-auto"
             onClick={() => navigate('/configuration#connections', { state: { study: { scope, revision, metric } } })}>
             {t('Allow assistant access')}

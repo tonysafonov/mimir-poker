@@ -77,6 +77,33 @@ export async function connectionsSmoke(page, base, evidence, brokerToken) {
     await page.getByText('Assistant access stopped.', { exact: true }).waitFor();
     await access.waitFor({ state: 'detached' });
     assert.equal((await call('describe_study')).error.code, 'access_ended');
+
+    await page.goto(base + '/configuration#connections');
+    const next = (await broker('connect')).result;
+    await dialog.getByText('Client waiting', { exact: false }).waitFor();
+    const full = dialog.getByRole('checkbox', { name: 'Full database access' });
+    assert.equal(await full.isChecked(), false);
+    await full.click();
+    await button('Review full database access').click();
+    const allow = button('Grant full read access · ' + next.code);
+    await allow.waitFor();
+    assert.ok(await allow.isDisabled());
+    await dialog.getByRole('checkbox', { name: /I understand that this client/ }).click();
+    await full.click();
+    await allow.waitFor({ state: 'detached' });
+    await full.click();
+    await button('Review full database access').click();
+    await allow.waitFor();
+    assert.ok(await allow.isDisabled());
+    await dialog.getByRole('checkbox', { name: /I understand that this client/ }).click();
+    await allow.click();
+    await button('Stop access').waitFor();
+    assert((await call('describe_workspace')).result.columns.hands.includes('raw_text'));
+    await page.keyboard.press('Escape');
+    await page.getByRole('link', { name: 'Full access is on' }).waitFor();
+    await stop.click();
+    await page.getByRole('link', { name: 'Full access is on' }).waitFor({ state: 'detached' });
+    assert.equal((await call('describe_workspace')).error.code, 'access_ended');
   } finally {
     await broker('disconnect');
   }

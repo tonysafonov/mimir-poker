@@ -42,6 +42,7 @@ class Approval(Model):
     code: str = Field(pattern=r'^[0-9]{6}$')
     workspace_id: int
     personal_rights_confirmed: bool = False
+    full_read_confirmed: bool = False
 
 
 class Request(Model):
@@ -121,10 +122,40 @@ def preview(body: Request):
     return _reply(_prepare, body)
 
 
+class DatabaseRequest(Model):
+    workspace_id: int = Field(ge=1, le=2**31 - 1)
+    scope: StudyScope | None = None
+
+
+@router.post('/preview-database')
+def preview_database(body: DatabaseRequest):
+    def prepare():
+        channel, expires = grants.pending()
+        db = get_read_cursor()
+        version = _revision(db)
+        row = db.execute('SELECT name FROM workspaces WHERE id=?', [body.workspace_id]).fetchone()
+        if not row or not version:
+            raise Denied()
+        scope = {'workspace_id': body.workspace_id}
+        studies = []
+        if body.scope:
+            if body.scope.workspace_id != body.workspace_id:
+                raise Denied()
+            scope = body.scope.model_dump()
+            with try_heavy_slot() as available:
+                if not available:
+                    raise Denied('busy')
+                studies = build(db, body.scope, [BUILTINS[k] for k in DEFAULT], expires, full_read=True)
+            if version != _revision(db):
+                raise Denied('study_changed')
+        return grants.offer(channel, Preview(handle(), version, scope, studies, expires, database={'name': row[0]}))
+    return _reply(prepare)
+
+
 @router.post('/approve')
 def approve(body: Approval):
     return _reply(lambda: grants.approve(body.preview, body.code, body.workspace_id, _revision(get_read_cursor()),
-                                         body.personal_rights_confirmed))
+                                         body.personal_rights_confirmed, body.full_read_confirmed))
 
 
 @router.post('/stop')

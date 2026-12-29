@@ -1,6 +1,18 @@
 import type { Dictionary } from '..';
 
 const entries: Dictionary = {
+  'Full database access': 'Полный доступ к базе',
+  'Full read access · {name}': 'Полный доступ на чтение · {name}',
+  'This client can read all cash and tournament hands in this database, across all rooms and dates, including original histories, names, cards, results, notes and exercises. It can send them to its provider. It cannot change the database.': 'Клиент сможет читать все кеш- и турнирные раздачи в этой базе за любые даты из всех румов, включая оригинальные истории, имена, карты, результаты, заметки и упражнения. Он может передать их провайдеру. Изменять базу нельзя.',
+  'Review full database access': 'Проверить полный доступ к базе',
+  'I understand that this client can read all poker data in this database and may send it to a remote service.': 'Я понимаю, что клиент может прочитать все покерные данные этой базы и передать их внешнему сервису.',
+  'Grant full read access · {code}': 'Разрешить полное чтение · {code}',
+  'Full access is on': 'Полный доступ включён',
+  'Selected report · cash 6-max · {stakes}': 'Выбранный отчёт · кэш 6-max · {stakes}',
+  'Each client requires approval. Choose a limited report or full read access to this database.': 'Подтвердите доступ для каждого клиента. Можно открыть один отчёт или разрешить чтение всей базы.',
+  'Limited personal reports require direct PokerStars uploads. Full read access also supports other rooms and older databases.': 'Для отдельного личного отчёта нужны прямые загрузки PokerStars. Полное чтение доступно и для других румов и старых баз.',
+  'Use an MCP client or local script with your database.': 'Подключите MCP-клиент или локальный скрипт к вашей базе.',
+  'Access includes data outside the comparison below.': 'Доступ распространяется и на данные за пределами сравнения ниже.',
   'The study changed. Refresh the comparison and preview it again.': 'Данные изменились. Обновите сравнение и снова откройте предпросмотр.',
   'Check the import source and both periods. Each nonempty group needs at least 20 opportunities.': 'Проверьте источник и оба периода. В каждой непустой группе нужно не менее 20 возможностей.',
   'Show whether each BB row matches a saved spot. Keep names and notes private.': 'Сообщить о совпадении строк BB с сохранёнными спотами. Названия и заметки останутся в приложении.',

@@ -65,19 +65,24 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
 
 ### Local study integrations
 
-- Settings → Connections previews exactly what a local MCP client or script can read.
-  Each connection needs approval and lasts up to 30 minutes. Stop it from the sidebar.
-- Try the fictional study or compare eligible personal PokerStars uploads after play.
-  Field and session breakdowns use fictional data only. See the [privacy notice](frontend/landing/public/privacy.html#connections).
+- Settings → Connections offers two independent permissions. The default shares a
+  previewed report. Full database access lets a client read cash and tournament
+  hands, cards, actions, names, results, notes and exercises in the selected
+  workspace, including older and restored histories from any supported room.
+  Full access requires separate confirmation and is read-only. Both permissions
+  expire within 30 minutes. See the [privacy notice](frontend/landing/public/privacy.html#connections).
 - Install [declarative study templates](docs/specs/PLATFORM-TEMPLATES.md), compare
   breakdowns and preview exercise drafts before saving locally.
 
-- Personal studies now reject restored uploads and check the complete session
+- Limited personal studies reject restored uploads and check the complete session
   across date and stake boundaries. Access controls stay visible in presentation
   mode. Client drafts reopen the approved periods. On Linux a saved helper
   command requires an unpacked installation.
 
 ### Building and contributing
+
+- Packaged builds include all tournament summary readers and check that they
+  load before distribution. This fixes rebuilds of databases containing summaries.
 
 - See the [project map](docs/ARCHITECTURE.md) and [asset notes](docs/specs/ASSETS.md).
 - A local landing preview can build from a source archive without Git.

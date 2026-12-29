@@ -45,7 +45,11 @@ including folds. It never filters practice down to the numerator.
 
 ## Scope and disclosure
 
-The personal report path accepts an automatically detected PokerStars account,
+These limits apply to selected reports. [Full database access](STUDY-API.md#full-database-access)
+is an independent permission for the entire workspace, including private records, restored
+histories, small samples and all supported rooms. A template cannot grant it.
+
+The limited personal report path accepts an automatically detected PokerStars account,
 six-max cash hands uploaded directly and two completed non-overlapping periods at
 one stake. Every included header and dealt line must match the account and stored
 cards. The player confirms ownership, permission to share and that the poker client

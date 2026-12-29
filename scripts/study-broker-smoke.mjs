@@ -99,11 +99,14 @@ try {
   const tool = (name, args = {}) => rpc('tools/call', { name, arguments: args });
   await rpc('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'smoke', version: '1' } });
   mcp.write({ jsonrpc: '2.0', method: 'notifications/initialized' });
-  assert.equal((await rpc('tools/list', {})).tools.length, 8);
+  const tools = (await rpc('tools/list', {})).tools.map(t => t.name);
+  assert.equal(tools.length, 11);
+  assert.ok(tools.includes('read_workspace'));
   const first = await tool('list_studies');
   assert(first.isError);
   await approve(first.content[0].text);
   const { study } = (await tool('describe_study')).structuredContent;
+  assert.equal(JSON.parse((await tool('read_workspace', { dataset: 'hands' })).content[0].text).code, 'scope_denied');
   const report = (await tool('compare_stat', { study, metric: local.metric, group_by: 'opener' })).structuredContent;
   const expected = local.rows.map(row => ({
     ...row, A: { ...row.A, eligible: row.A.opps, missing: 0 }, B: { ...row.B, eligible: row.B.opps, missing: 0 },
@@ -112,6 +115,25 @@ try {
   assert(!JSON.stringify(report).includes('SampleHero'));
   await desktop('platform/v1/stop', {});
   assert((await tool('list_studies')).isError);
+  // Only explicit full-database approval can return the fictional hand text.
+  const pending = await tool('describe_workspace');
+  const { result: waiting } = await desktop('platform/v1/status?workspace_id=1');
+  assert(pending.isError && pending.content[0].text.includes(waiting.code));
+  const full = await desktop('platform/v1/preview-database', { workspace_id: 1 });
+  const grant = await desktop('platform/v1/approve', {
+    workspace_id: 1, code: waiting.code, preview: full.result.preview, full_read_confirmed: true,
+  });
+  assert.ok(grant.result);
+  assert((await tool('describe_workspace')).structuredContent.columns.hands.includes('raw_text'));
+  const page = await tool('read_workspace', { dataset: 'hands', limit: 1, columns: ['raw_text'] });
+  assert(page.structuredContent.rows[0].raw_text.includes('Dealt to SampleHero'));
+  const opened = await tool('open_study', {
+    player_id: scope.player_id, site_id: scope.site_id, stakes: scope.stakes,
+    a_from: scope.A.date_from, a_to: scope.A.date_to, b_from: scope.B.date_from, b_to: scope.B.date_to,
+  });
+  assert.equal(opened.structuredContent.studies[0].demo, false);
+  await desktop('platform/v1/stop', {});
+  assert.equal(JSON.parse((await tool('describe_workspace')).content[0].text).code, 'access_ended');
   await mcp.close();
 
   // A fresh connection requires a separate grant. Run the actual Python SDK over JSONL.

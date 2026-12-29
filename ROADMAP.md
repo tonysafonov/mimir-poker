@@ -63,9 +63,10 @@ experience and the follow-up with players and coaches before release.
 ## Local integrations in the source alpha
 
 The [v1 study API and MCP](docs/specs/STUDY-API.md) share the local comparison
-with a CLI, Python client and approved assistants. The first scope covers the
-fictional study and eligible personal PokerStars uploads. Field and session
-breakdowns are limited to the fictional study. Test packaging and permissions
+with a CLI, Python client and approved assistants. Limited access covers the
+fictional study and eligible personal PokerStars uploads. Full read access
+covers one workspace, including original hands and notes, and allows clients
+to select studies with field and session breakdowns. Test packaging and permissions
 on each OS before public distribution. Review new sources individually.
 
 ## Then: HUD

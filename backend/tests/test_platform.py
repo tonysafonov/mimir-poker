@@ -363,3 +363,117 @@ def test_saved_matches_are_opt_in_without_private_text(client, scope):
     assert result['spots'] == shown['studies'][0]['spots']
     assert [(s['key'], s['metric']) for s in result['spots'] if s['saved']] == [('BTN', 'bb_vs_steal.fold')]
     assert not any(key in json.dumps(result) for key in ['PRIVATE TITLE', 'SECRET', 'spot_id'])
+
+
+def approve_workspace(client, scope=None):
+    code = connect(client)['result']['code']
+    preview = client.post(BASE + 'preview-database', json=dict(workspace_id=1, scope=scope)).json()['result']
+    assert preview['database']['name']
+    args = dict(workspace_id=1, preview=preview['preview'], code=code)
+    assert client.post(BASE + 'approve', json={**args, 'personal_rights_confirmed': True}).json()['error']['code'] == 'scope_denied'
+    assert call(client, 'describe_workspace')['error']['code'] == 'approval_required'
+    assert 'result' in client.post(BASE + 'approve', json={**args, 'full_read_confirmed': True}).json()
+    return preview
+
+
+def test_full_access_is_separate_and_revocable(client, scope):
+    code = connect(client)['result']['code']
+    basic = preview(client, scope)['result']
+    approve = dict(workspace_id=1, preview=basic['preview'], code=code)
+    assert 'result' in client.post(BASE + 'approve', json={**approve, 'full_read_confirmed': True}).json()
+    assert call(client, 'describe_workspace')['error']['code'] == 'scope_denied'
+    assert call(client, 'read_workspace', {'dataset': 'hands'})['error']['code'] == 'scope_denied'
+    client.post(BASE + 'stop')
+    approved = approve_workspace(client, scope)
+    assert len(approved['studies']) == 1
+    desc = call(client)['result']
+    assert not desc['demo']
+    assert call(client, 'list_sessions', {'study': desc['study']})['result']['sessions']
+    params = dict(dataset='hands', limit=1, columns=['id', 'raw_text'])
+    page = call(client, 'read_workspace', params)['result']
+    assert 'Dealt to SampleHero' in page['rows'][0]['raw_text']
+    assert page['next_offset'] == 1
+    other = call(client, 'read_workspace', {**params, 'offset': 1})['result']
+    assert other['rows'][0]['id'] != page['rows'][0]['id']
+    client.post(BASE + 'stop')
+    assert call(client, 'read_workspace', params)['error']['code'] == 'access_ended'
+
+
+def test_full_workspace_legacy_data_studies_and_isolation(client, db, scope):
+    db.execute("UPDATE hands SET import_source=NULL")
+    db.execute("INSERT INTO hand_notes (workspace_id,hand_id,note) VALUES (1,'MIMIR114001','local'),(2,'MIMIR114001','other')")
+    approve_workspace(client)
+    info = call(client, 'describe_workspace')['result']
+    assert 'settings' not in info['columns']
+    assert 'raw_text' in info['columns']['hands']
+    assert 'workspace_id' not in info['columns']['actions']
+    assert call(client, 'list_studies')['result']['studies'] == []
+    assert call(client, 'read_workspace', dict(dataset='hand_notes', columns=['note']))['result']['rows'] == [{'note': 'local'}]
+    for bad in (dict(dataset='settings'), dict(dataset='hands', workspace_id=2),
+                dict(dataset='hands', columns=['raw_text, id']), dict(dataset='hands', filters={'workspace_id': '2'})):
+        assert call(client, 'read_workspace', bad)['error']['code'] == 'invalid_request'
+    assert not call(client, 'read_workspace', dict(dataset='hands', filters={'id': "a' OR TRUE --"}))['result']['rows']
+    args = dict(player_id=scope['player_id'], site_id=scope['site_id'], stakes=scope['stakes'],
+                a_from='2025-01-01', a_to='2025-01-31', b_from='2025-02-01', b_to='2025-02-28')
+    desc = call(client, 'open_study', args)['result']['studies'][0]
+    assert not desc['demo']
+    report = call(client, 'compare_stat', dict(study=desc['study'], metric='bb_vs_steal.fold', group_by='opener'))['result']
+    assert report['rows'][-1]['delta_pp'] == 10
+    assert 'error' in call(client, 'open_study', {**args, 'workspace_id': 2})
+    assert call(client)['result'] == desc
+    assert 'result' in call(client, 'open_study', {**args, 'metric': FIELD})
+    assert call(client, 'describe_study', dict(study=desc['study']))['error']['code'] == 'reference_expired'
+    assert client.get(BASE + 'status?workspace_id=2').json()['result']['state'] == 'closed'
+    assert call(client, 'describe_workspace')['error']['code'] == 'access_ended'
+
+
+def test_full_workspace_tournament_and_long_text(client, db):
+    fixture = Path(__file__).parent / 'fixtures' / 'ggpoker' / 'tournament_basic.txt'
+    result = client.post('/api/import/files', files={'files': ('fictional.txt', fixture.read_bytes())})
+    assert result.json()['imported'] == 2
+    db.execute("UPDATE hands SET import_source='restored'")
+    note = 'проверка' * 2400
+    db.execute("INSERT INTO hand_notes (workspace_id,hand_id,note) VALUES (1,'TM2000000001',?)", [note])
+    approve_workspace(client)
+    assert call(client, 'read_workspace', dict(dataset='hands'))['result']['rows'] == []
+    hand = dict(session_type='tournament', dataset='hands', filters={'id': 'TM2000000001'})
+    data = call(client, 'read_workspace', hand)['result']['rows']
+    assert len(data) == 1 and 'Dealt to Hero' in data[0]['raw_text']
+    actions = dict(dataset='actions', filters={'hand_id': 'TM2000000001'})
+    assert call(client, 'read_workspace', actions)['result']['rows'] == []
+    replay = call(client, 'read_workspace', {**actions, 'session_type': 'tournament'})['result']['rows']
+    assert any(row['action'] == 'raise' for row in replay)
+    for dataset in ('hand_players', 'board_cards', 'tournaments'):
+        rows = call(client, 'read_workspace', dict(dataset=dataset, session_type='tournament'))['result']['rows']
+        assert rows, dataset
+    req = dict(dataset='hand_notes', session_type='tournament', columns=['note'])
+    chunks = []
+    while True:
+        page = call(client, 'read_workspace', req)['result']
+        chunks.append(page['rows'][0]['note'])
+        if page['next_text_offset'] is None:
+            break
+        req['text_offset'] = page['next_text_offset']
+    assert ''.join(chunks) == note
+
+
+def test_full_gg_cash_can_open_a_study_without_a_pokerstars_upload(client, db):
+    fixture = Path(__file__).parent / 'fixtures' / 'bench_sample_20k.txt'
+    hands = fixture.read_text().split('Poker Hand #')[1:401]
+    sample = ''.join('Poker Hand #' + h for h in hands)
+    result = client.post('/api/import/files', files={'files': ('sample.txt', sample)})
+    assert result.json()['imported'] == 400
+    db.execute("UPDATE hands SET import_source=NULL")
+    approve_workspace(client)
+    choice = call(client, 'describe_workspace')['result']['study_options'][0]
+    assert choice['site_id'] == 1
+    report = call(client, 'open_study', dict(
+        player_id=choice['player_id'], site_id=1, stakes=choice['stakes'],
+        a_from='2026-01-01', a_to='2026-01-02', b_from='2026-01-03', b_to='2026-01-04',
+    ))
+    desc = report['result']['studies'][0]
+    assert not desc['demo']
+    study = desc['study']
+    fold = call(client, 'compare_stat', dict(study=study, metric='bb_vs_steal.fold', group_by='opener'))
+    assert sum(fold['result']['rows'][-1][p]['opps'] for p in ('A', 'B')) > 0
+    assert call(client, 'prepare_exercise', dict(study=study, ref=fold['result']['rows'][0]['ref'], count=3))['result']['assignment']['count'] == 3

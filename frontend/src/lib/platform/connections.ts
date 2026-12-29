@@ -17,7 +17,7 @@ type Study = {
   spots: { ref: string; saved: boolean | null }[];
   sessions: { period: string; number: number; hands: number }[];
 };
-export type Preview = { preview: string; revision: string; scope: Scope; studies: Study[]; expires_at: number };
+export type Preview = { preview: string; revision: string; scope: Scope | Pick<Scope, 'workspace_id'>; database?: { name: string } | null; studies: Study[]; expires_at: number };
 type Activity = { method: string; ref: string | null; status: string; time: number; count: number | null };
 export type Status = { state: 'closed' } | { state: 'waiting'; code: string; expires_at: number }
   | ({ state: 'active'; activity: Activity[] } & Preview);
@@ -31,6 +31,7 @@ export function config(command: string) {
 }
 
 export function review(preview: Preview, ref: string) {
+  if (!('A' in preview.scope)) return null;
   for (const { reports } of preview.studies) {
     for (const { metric, rows } of reports) {
       const cell = rows.find(row => row.ref === ref);

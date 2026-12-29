@@ -4,6 +4,7 @@ MESSAGES = {
     'approval_required': 'Match the pairing code in Settings → Connections.',
     'access_ended': 'Connect again and request a new approval.',
     'busy': 'Another request is running. Try later.',
+    'select_columns': 'Row too large. Request one column at a time with the same offset.',
     'invalid_request': 'Check the v1 tool schema.',
     'reference_expired': 'Choose a current reference from this study.',
     'scope_denied': 'This report is not available for sharing.',

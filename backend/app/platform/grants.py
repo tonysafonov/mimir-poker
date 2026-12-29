@@ -1,12 +1,12 @@
-"""Short-lived capabilities. Helpers can select only rows already shown on screen."""
-from dataclasses import dataclass
+"""Short-lived capabilities for previewed reports or one explicitly approved workspace."""
+from dataclasses import dataclass, replace
 from secrets import randbelow
 from threading import Lock
 import time
 
 from pydantic import ValidationError
 
-from .contracts import TOOLS
+from .contracts import TOOLS, WORKSPACE_TOOLS
 from .errors import Denied
 from .projection import handle
 from .registry import DEFAULT
@@ -21,10 +21,11 @@ class Preview:
     scope: dict
     studies: list
     expires_at: int
+    database: dict | None = None
 
     def desktop(self):
         return dict(preview=self.token, revision=self.revision, scope=self.scope,
-                    studies=self.studies, expires_at=self.expires_at)
+                    studies=self.studies, expires_at=self.expires_at, database=self.database)
 
 
 def draft(key, count):
@@ -49,6 +50,8 @@ def _select(preview, method, req):
         if len(set(req.studies)) != len(req.studies):
             raise Denied('invalid_request')
         return dict(reports=[r for token in req.studies for r in _find(studies, token)['reports']])
+    if not studies:
+        raise Denied('reference_expired')
     study = _find(studies, req.study) if req.study else studies[0]
     if method == 'describe_study':
         return study['description']
@@ -86,7 +89,14 @@ def operation(preview, method, params):
         req = request.model_validate(params)
     except ValidationError:
         raise Denied('invalid_request') from None
-    output = response.model_validate(_select(preview, method, req))
+    if method in WORKSPACE_TOOLS:
+        if preview.database is None:
+            raise Denied()
+        from .workspace import read
+        value = read(preview, method, req)
+    else:
+        value = _select(preview, method, req)
+    output = response.model_validate(value)
     if len(output.model_dump_json().encode()) > 65536:
         raise Denied()
     return output.model_dump()
@@ -147,7 +157,7 @@ class Grants:
                 self.preview = preview
             return preview.desktop()
 
-    def approve(self, token, code, workspace_id, revision, personal_rights_confirmed=False):
+    def approve(self, token, code, workspace_id, revision, personal_rights_confirmed=False, full_read_confirmed=False):
         with self.lock:
             self._expire()
             if not self.channel or self.code != code or self.active:
@@ -156,7 +166,10 @@ class Grants:
                     self.preview.scope['workspace_id'] != workspace_id or
                     self.preview.revision != revision):
                 raise Denied('study_changed')
-            if not personal_rights_confirmed and not self.preview.studies[0]['description']['demo']:
+            if self.preview.database is not None:
+                if not full_read_confirmed:
+                    raise Denied()
+            elif not personal_rights_confirmed and not self.preview.studies[0]['description']['demo']:
                 raise Denied()
             self.active = True
             return dict(expires_at=self.expires)
@@ -188,7 +201,9 @@ class Grants:
             if self.busy:
                 raise Denied('busy')
             self.busy = task
-            preview = self.preview
+            original = self.preview
+            # Construct the replacement off-lock. Publish it only after rechecking the grant.
+            preview = replace(original) if method == 'open_study' else original
         status = 'access_ended'
         ref = None
         try:
@@ -208,9 +223,11 @@ class Grants:
             with self.lock:
                 # A Stop, disconnect or new client must also discard a completed response.
                 self._check(channel)
-                if self.busy != task or self.preview is not preview:
+                if self.busy != task or self.preview is not original:
                     raise Denied('access_ended')
                 self.busy = None
+                if method == 'open_study' and status == 'ok':
+                    self.preview = preview
                 if status == 'study_changed':
                     self._clear()
                 elif method in TOOLS:

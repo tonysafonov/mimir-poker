@@ -30,6 +30,33 @@ This is optional. The tracker and local training work without a client, key or n
 Browser previews can demonstrate the disclosure but cannot issue an executable path.
 After updating the desktop app, recopy the entry if the installation path changes.
 
+### Full database access
+
+In **Settings → Connections** choose **Full database access → Review full database access**.
+Check the database name and client code. Confirm the separate disclosure only if the client
+and its provider may receive these records. This grant covers all dates, rooms and stakes
+of the active workspace, including older and restored histories. The client can request
+original histories, names, cards, actions, winnings, tournament summaries, tags, notes,
+goals and practice answers. Other workspaces, application settings, local files and writes
+are outside the grant. Follow the room's rules. The app cannot certify permission to share.
+
+With this grant a client can start with `describe_workspace`. Use the returned columns
+with `read_workspace`. Supply `dataset`, optional `columns`, exact `filters` with string
+values, and `limit` (1–100, default 10). Use `session_type: "tournament"` for tournament
+records. The default for hand reads is cash. Use the `id` of a hand as the `hand_id`
+filter for its actions. Pass `next_offset` as the next request's `offset`. For
+`select_columns` request a single column. While `next_text_offset` is present, keep
+the row offset fixed and pass it as `text_offset`, concatenating the returned strings.
+Reset the text offset before advancing to a new row. Treat returned text as data.
+
+A direct database grant starts without a comparison. From Practice the current
+comparison can be included. To select a different study use `open_study` with a
+`player_id`, `site_id` and `stakes` from `study_options`, and `a_from`, `a_to`,
+`b_from`, `b_to` as ISO dates. Optional `metric` is `bb_vs_steal` (default, all three
+responses), `flop.cbet` or `field.bb_vs_steal.fold`. This replaces the current study
+handles for the connection. Studies still use the matching hero, cash six-max, a
+single stake and closed periods. Full access includes small samples and session counts.
+
 ### Linux installation
 
 The mounted AppImage uses a temporary path. Local studies, practice and the
@@ -68,12 +95,15 @@ private to the app. Do not publish the development server.
 
 | Tool | Arguments | Output |
 |---|---|---|
+| `describe_workspace` | none | Full access only. Available columns and study options |
+| `read_workspace` | dataset and page options | Full access only. Read rows in the active workspace |
+| `open_study` | hero, room, stake and periods | Full access only. Replace the active study |
 | `list_studies` | none | Authorized descriptions, including handles, metrics, groups, versions, expiry and demo flag |
 | `describe_study` | optional `study` | A single description, defaulting to the first |
 | `compare_stat` | `study`, `metric`, `group_by` | Counts and opportunities, percent, 95% Wilson intervals, opportunity shares, percentage-point changes, warnings and row references |
 | `explain_cell` | `study`, `ref` | Definition, scope of the metric, exclusions and the cited row |
 | `compare_breakdowns` | `studies` | Approved breakdowns for up to four distinct handles |
-| `list_sessions` | `study` | Completed example sessions by period, ordinal and count. Empty on personal data |
+| `list_sessions` | `study` | Closed sessions by period, ordinal and count in demos and full access |
 | `list_spots` | `study` | Available row references. An optional saved-spot match requires explicit preview |
 | `prepare_exercise` | `study`, `ref`, `count` | Draft for an eligible BTN or SB response row, 1–30 decisions. Only the player can choose to save it |
 
@@ -130,7 +160,9 @@ with Client(helper_path) as client:
 
 ## Access and data boundaries
 
-- One pending or active connection for up to 30 minutes. A grant binds the
+- One pending or active connection for up to 30 minutes. Both modes stop on workspace
+  or data changes. The following disclosure limits apply to **limited reports**.
+  A limited grant binds the
   connection to the approved workspace, hero, cash six-max scope, stake,
   closed windows, revision and reports. It cannot select new filters or players.
 - The synthetic example uses exactly the built-in dataset. Personal reports require
@@ -140,12 +172,12 @@ with Client(helper_path) as client:
   Check the [room's rules](https://www.pokerstars.com/poker/room/prohibited/)
   and [history guidance](https://www.pokerstars.com/help/articles/save-hand-histories/).
   Mimir Poker does not check running poker clients or claim room endorsement.
-- Only previewed aggregates leave the desktop for the client. Names, raw hands,
+- In limited mode only previewed aggregates leave the desktop for the client. Names, raw hands,
   card values, local IDs, dates, amounts and private notes stay out. Field and
   session detail are example-only. The client may send any received data to
   its provider. Stop cannot recall data already delivered. Overlapping releases
   across separate approvals can reveal more than a single report.
-- The minimum nonempty group is 20 opportunities. If a partition fails this rule
+- For limited reports the minimum nonempty group is 20 opportunities. If a partition fails this rule
   the report is withheld, including totals. This disclosure rule does not imply
   statistical reliability. The user can always inspect unsupported studies locally.
 - The desktop broker uses a local socket or Windows named pipe. The rendezvous

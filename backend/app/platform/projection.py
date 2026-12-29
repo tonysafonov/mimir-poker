@@ -66,14 +66,14 @@ def guard_scope(db, scope):
     return False
 
 
-def _rate(hits, opps, total):
-    if not 0 <= hits <= opps or 0 < opps < FLOOR:
+def _rate(hits, opps, total, floor):
+    if not 0 <= hits <= opps or 0 < opps < floor:
         raise Denied()
     return {**frequency(hits, opps), 'share_pct': round(100 * opps / total, 4) if total else None,
             'eligible': opps, 'missing': 0}
 
 
-def _rows(counts, groups):
+def _rows(counts, groups, floor=FLOOR):
     """No partial suppression. Each release includes every leaf of a fixed partition."""
     totals = {p: (sum(h for h, _ in counts[p].values()), sum(o for _, o in counts[p].values()))
               for p in PERIODS}
@@ -84,18 +84,18 @@ def _rows(counts, groups):
         values = {p: totals[p] if key == 'all' else counts[p].get(key, (0, 0)) for p in PERIODS}
         (a, ao), (b, bo) = values.values()
         result.append(dict(key=key, ref=handle(),
-                           A=_rate(a, ao, totals['A'][1]), B=_rate(b, bo, totals['B'][1]),
+                           A=_rate(a, ao, totals['A'][1], floor), B=_rate(b, bo, totals['B'][1], floor),
                            delta_pp=round(100 * (b / bo - a / ao), 4) if ao and bo else None))
     return result
 
 
-def _p26(replies, metric):
+def _p26(replies, metric, floor):
     counts = {p: {} for p in PERIODS}
     for period in PERIODS:
         for key in ('BTN', 'SB'):
             hits = sum(replies[period, key, move] for move in metric.actions)
             counts[period][key] = hits, replies[period, key, 'opps']
-    return _rows(counts, ('BTN', 'SB'))
+    return _rows(counts, ('BTN', 'SB'), floor)
 
 
 def _warnings(rows, group):
@@ -142,18 +142,18 @@ def _require_closed_session(db, scope, gap):
         raise Denied()
 
 
-def _supplement(db, scope, metrics, demo):
+def _supplement(db, scope, metrics, demo, full_read):
     sessions, flop, field = [], {}, {}
     gap = max_break_seconds(db)
     _require_closed_session(db, scope, gap)
-    if not demo and FLOP not in metrics:
+    if not (demo or full_read) and FLOP not in metrics:
         return sessions, {}
     for period in PERIODS:
         where, params = scope_sql(db, scope, period)
-        if demo:
+        if demo or full_read:
             hands = db.execute(f'SELECT h.id, h.played_at {_HANDS} WHERE {where}', params).fetchall()
             for i, session in enumerate(split_sessions(hands, gap), 1):
-                if len(session.members) < FLOOR:
+                if not full_read and len(session.members) < FLOOR:
                     raise Denied()
                 sessions.append(dict(period=period, number=i, hands=len(session.members)))
         if FLOP in metrics:
@@ -195,12 +195,15 @@ def _saved(db, workspace_id):
     return matches
 
 
-def build(db, scope, specs: list[MetricSpec], expires_at: int, include_saved: bool = False):
-    demo = guard_scope(db, scope)
+def build(db, scope, specs: list[MetricSpec], expires_at: int, include_saved: bool = False, *, full_read=False):
+    # Full access already covers every hand. scope_sql still checks workspace,
+    # hero, room, stake, session type and complete periods.
+    demo = False if full_read else guard_scope(db, scope)
+    floor = 0 if full_read else FLOOR
     metrics = {spec.name for spec in specs}
-    if not demo and FIELD in metrics:
+    if not (demo or full_read) and FIELD in metrics:
         raise Denied()
-    sessions, supplementary = _supplement(db, scope, metrics, demo)
+    sessions, supplementary = _supplement(db, scope, metrics, demo, full_read)
     replies = study_counts(db, scope) if any(spec.actions for spec in specs) else None
     matches = _saved(db, scope.workspace_id) if include_saved else None
     studies = []
@@ -217,8 +220,8 @@ def build(db, scope, specs: list[MetricSpec], expires_at: int, include_saved: bo
                                   expires_at=expires_at, demo=demo)
         results = []
         for spec in selected:
-            rows = (_p26(replies, spec) if spec.actions else
-                    _rows(supplementary[spec.name], ('IP', 'OOP') if group == 'formation' else ()))
+            rows = (_p26(replies, spec, floor) if spec.actions else
+                    _rows(supplementary[spec.name], ('IP', 'OOP') if group == 'formation' else (), floor))
             results.append(Report(**shared, metric=spec.name, definition=spec.definition,
                                   group_by=group, rows=rows, warnings=_warnings(rows, group),
                                   interval='wilson_95_pct').model_dump())

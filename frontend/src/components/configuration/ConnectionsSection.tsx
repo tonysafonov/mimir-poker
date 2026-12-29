@@ -54,7 +54,7 @@ export function ConnectionIndicator() {
     <div className="flex shrink-0 flex-wrap items-center gap-3 border-b bg-selection px-4 py-1.5 text-sm">
       <p role="status" className="flex items-center gap-2">
         <Plug aria-hidden className="size-4 text-highlight" />
-        <Link className="font-medium hover:underline" to={CONNECTIONS_PATH}>{t('Assistant access is on')}</Link>
+        <Link className="font-medium hover:underline" to={CONNECTIONS_PATH}>{data.database ? t('Full access is on') : t('Assistant access is on')}</Link>
         <span className="text-xs text-muted-foreground">{t('Access until {time}', { time: clock(data.expires_at) })}</span>
       </p>
       <Button className="ml-auto" size="sm" variant="outline" onClick={() => stop().catch(e => toast.error(errorMessage(e)))}>
@@ -88,19 +88,30 @@ function Configuration() {
   );
 }
 
+function DatabaseNotice({ name }: { name: string }) {
+  return (
+    <div className="space-y-1 rounded-md border p-3">
+      <strong className="wrap-anywhere">{t('Full read access · {name}', { name })}</strong>
+      <p>{t('This client can read all cash and tournament hands in this database, across all rooms and dates, including original histories, names, cards, results, notes and exercises. It can send them to its provider. It cannot change the database.')}</p>
+    </div>
+  );
+}
+
 function Disclosure({ preview }: { preview: Preview }) {
   const navigate = useNavigate();
   const { scope, studies } = preview;
+  if (!('A' in scope) || !studies.length) return <DatabaseNotice name={preview.database?.name ?? ''} />;
   const spots = studies.flatMap(study => study.spots);
   return (
     <div className="grid min-w-0 grid-cols-1 gap-3">
+      {preview.database && <DatabaseNotice name={preview.database.name} />}
       <p>{studies[0].description.demo
         ? t('Fictional hero · PokerStars · cash 6-max · {stakes}', { stakes: scope.stakes })
-        : t('Personal report · PokerStars · cash 6-max · {stakes}', { stakes: scope.stakes })}</p>
+        : t('Selected report · cash 6-max · {stakes}', { stakes: scope.stakes })}</p>
       <p className="text-xs text-muted-foreground">
         A · {scope.A.date_from} – {scope.A.date_to} · B · {scope.B.date_from} – {scope.B.date_to}
       </p>
-      <p>{t('The client sees periods A and B without dates, names, stakes, cards or hand histories.')}</p>
+      <p>{preview.database ? t('Access includes data outside the comparison below.') : t('The client sees periods A and B without dates, names, stakes, cards or hand histories.')}</p>
       {studies[0].sessions.length > 0 && <div>
         <h4 className="font-medium">{t('Closed sessions · hand counts')}</h4>
         <p className="text-xs">{studies[0].sessions.map(s => `${s.period}${s.number} · ${grouped(s.hands)}`).join('  /  ')}</p>
@@ -219,6 +230,7 @@ function Prepare({ initial, code, refresh }: { initial?: LocalStudy; code?: stri
   const [metrics, setMetrics] = useState(initial ? [initial.metric] : P26);
   const [display, setDisplay] = useState<Preview | null>(null);
   const [saved, setSaved] = useState(false);
+  const [full, setFull] = useState(false);
   const [confirmPersonal, setConfirmPersonal] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -247,11 +259,24 @@ function Prepare({ initial, code, refresh }: { initial?: LocalStudy; code?: stri
         ? t('Client waiting · match code {code} in your client', { code })
         : t('No client connected. You can preview the fictional study first.')}</p>
       <fieldset disabled={busy} className="grid min-w-0 grid-cols-1 gap-3">
+        <label className="flex items-center gap-2 font-medium">
+          <Checkbox checked={full} onCheckedChange={v => {
+            setFull(v === true); setConfirmPersonal(false); setDisplay(null); setError('');
+          }} />
+          {t('Full database access')}
+        </label>
+        {full ? <>
+          <Button className="justify-self-start" variant="outline" size="sm" onClick={() => perform(async () => {
+            setDisplay(null);
+            setConfirmPersonal(false);
+            setDisplay(await request<Preview>('preview-database', { workspace_id: activeWorkspaceId, scope: initial?.scope }));
+          })}>{t('Review full database access')}</Button>
+        </> : <>
         {!initial && <Link className="justify-self-start text-primary underline" to="/training/practice" state={{ fromStudyLink: true }}>
           {t('Choose a personal report in Practice')}
         </Link>}
         <TemplatePicker onChange={value => { setTemplate(value); setDisplay(null); }} />
-        {scope ? <>
+        {initial && initial.scope.site_id !== 2 ? <p>{t('Limited personal reports require direct PokerStars uploads. Full read access also supports other rooms and older databases.')}</p> : scope ? <>
           {initial && <p>{t('The field and session breakdowns are available for fictional data only.')}</p>}
           <div className="flex flex-wrap gap-x-4 gap-y-2">
             {[...P26, ...ADDITIONAL].map(name => (
@@ -284,22 +309,26 @@ function Prepare({ initial, code, refresh }: { initial?: LocalStudy; code?: stri
               await client.invalidateQueries();
             })}>{t('Load the fictional study into this empty database')}</Button>
             : <p>{t('Open an empty database to load the fictional study.')} <Link className="underline" to="/databases#new">{t('New database…')}</Link></p>}
+        </>}
         {display && <>
           <Disclosure preview={display} />
           {code && <div className="grid min-w-0 grid-cols-1 gap-2 rounded-md border p-3">
             <p>{t('The client may send these results to a remote service. Stopping access cannot recall earlier answers.')}</p>
             <p>{t('Access ends at {time} or when the connection, data or workspace changes.', { time: clock(display.expires_at) })}</p>
-            {!display.studies[0].description.demo && <>
+            {display.database ? <label className="flex items-start gap-2">
+              <Checkbox checked={confirmPersonal} onCheckedChange={value => setConfirmPersonal(value === true)} />
+              {t('I understand that this client can read all poker data in this database and may send it to a remote service.')}
+            </label> : !display.studies[0].description.demo && <>
               <p>{t('For personal reports, review the current PokerStars rules before connecting.')} <a className="underline" href="https://www.pokerstars.com/poker/room/prohibited/" target="_blank" rel="noreferrer">{t('PokerStars rules')}</a></p>
               <label className="flex items-start gap-2">
                 <Checkbox checked={confirmPersonal} onCheckedChange={value => setConfirmPersonal(value === true)} />
                 {t('I own these hand histories, have closed the poker client and can share these aggregates with this service.')}
               </label>
             </>}
-            <Button className="justify-self-start" disabled={!display.studies[0].description.demo && !confirmPersonal} onClick={() => perform(async () => {
-              await request('approve', { preview: display.preview, workspace_id: activeWorkspaceId, code, personal_rights_confirmed: confirmPersonal });
+            <Button className="justify-self-start" disabled={(!!display.database || !display.studies[0].description.demo) && !confirmPersonal} onClick={() => perform(async () => {
+              await request('approve', { preview: display.preview, workspace_id: activeWorkspaceId, code, personal_rights_confirmed: !display.database && confirmPersonal, full_read_confirmed: !!display.database && confirmPersonal });
               refresh();
-            })}>{t('Allow client {code}', { code })}</Button>
+            })}>{display.database ? t('Grant full read access · {code}', { code }) : t('Allow client {code}', { code })}</Button>
           </div>}
         </>}
       </fieldset>
@@ -319,7 +348,7 @@ export default function ConnectionsSection() {
   const code = data?.state === 'waiting' ? data.code : undefined;
   return (
     <div id="settings-connections">
-      <OptionRow label={t('Connections')} help={t('Use an MCP client or a local script with fictional data.')}>
+      <OptionRow label={t('Connections')} help={t('Use an MCP client or local script with your database.')}>
         <Button asChild size="sm" variant="outline"><Link to={CONNECTIONS_PATH}>
           {data?.state === 'active' ? t('Assistant access is on') : t('Manage connections')}
         </Link></Button>
@@ -329,7 +358,7 @@ export default function ConnectionsSection() {
           className="max-h-[calc(var(--app-h)*0.9)] grid-cols-1 overflow-y-auto text-sm sm:max-w-3xl">
           <DialogHeader>
             <DialogTitle>{t('Connections')}</DialogTitle>
-            <DialogDescription>{t('Each local client needs approval. Start with fictional data or select your own PokerStars study in Practice.')}</DialogDescription>
+            <DialogDescription>{t('Each client requires approval. Choose a limited report or full read access to this database.')}</DialogDescription>
           </DialogHeader>
           {isError && <p role="alert">{t('Study data unavailable.')}</p>}
           {data?.state === 'active' ? <>
