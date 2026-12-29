@@ -69,6 +69,13 @@ try {
       await page.frames()[1].waitForLoadState('networkidle');
       assert.deepEqual(await page.evaluate(() => window.misses), [], 'Unrecorded tour request');
     }
+    for (const screen of ['/focus', '/training/practice', '/configuration#connections']) {
+      await open(screen);
+      await main.getByRole('heading', { name: /Available in the desktop app|Доступно в приложении/ }).waitFor();
+      await main.getByRole('button', { name: /Return to the demo|Вернуться в демо/ }).click();
+      await main.getByRole('button', { name: /^(Biggest pot|Самый большой банк)/ }).first().waitFor();
+    }
+    assert.deepEqual(await page.evaluate(() => window.misses), []);
     assert.deepEqual(errors, []);
     await page.close();
   }

@@ -40,6 +40,7 @@ from app.api import names as names_api
 from app.api import money as money_api
 from app import auto_import
 from app import bet_facts_backfill
+from app.api import study_journal, study_practice
 from app import data_version
 from app.local_access import LocalAccess
 
@@ -172,6 +173,8 @@ app.add_middleware(DataVersionMiddleware)
 # Reject untrusted clients before any request can open the database, even for health.
 app.add_middleware(LocalAccess, desktop_port=_port, token=os.getenv("OHM_SESSION_TOKEN"))
 
+app.include_router(study_practice.router, prefix="/api/study", tags=["study"])
+app.include_router(study_journal.router, prefix="/api/study", tags=["study"])
 app.include_router(import_hands.router, prefix="/api")
 app.include_router(import_h2n.router, prefix="/api")
 app.include_router(import_tracker.router, prefix="/api")

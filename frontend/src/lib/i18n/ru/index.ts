@@ -2,6 +2,7 @@
 import type { Dictionary } from '..';
 import shell from './shell';
 import focus from './focus';
+import study from './study';
 import spots from './spots';
 import ranges from './ranges';
 import sessions from './sessions';
@@ -28,6 +29,7 @@ import feedback from './feedback';
 const entries: Dictionary = {
   ...shell,
   ...focus,
+  ...study,
   ...spots,
   ...ranges,
   ...sessions,

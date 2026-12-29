@@ -1,11 +1,42 @@
 # Study a decision in Mimir Poker
 
-Product proposal · [Roadmap](../../ROADMAP.md) · [Study API, MCP and delivery plan](STUDY-API.md)
+[Roadmap](../../ROADMAP.md) · [Desktop layout](MODERN-UI.md) · [Integration design](STUDY-API.md)
 
-**MCP is required for the first integration release.** The player can do the entire review
-inside Mimir Poker. An assistant or a script can repeat the same analysis with permission.
-The player decides what is worth practising. A coach can give the player a repeatable
-exercise without taking custody of their database.
+## Try a local study
+
+1. Open **Home** or **Focus** in an empty workspace and select **Study a fictional
+   example · 700 hands**. Check the database name and choose **Import fictional
+   study hands here**. This adds 700 six-max cash hands to that workspace and selects
+   January and February 2025. The separate **Use sample data** action loads the
+   general 2,000-hand sample. From a populated workspace, open **Study & practice**
+   and choose **Create a database for the example**, then confirm the import.
+   Reopen the comparison with **Study & practice → Use example periods**.
+2. Compare the **Fold** percentages and opportunity shares below. Choose
+   **Review decisions** under BTN in B. There are 150 opportunities and 90 folds.
+   **Cases only** shows those 90. **Pin and compare** keeps one decision visible
+   as you move through the others. Answers here are temporary.
+3. Select **Practise all opportunities** to draw from the full BTN sample, even
+   if you were inspecting folds. Choose a question, number of decisions and a
+   goal. **Save and practise** saves a spot and a separate local exercise together.
+   Select **Unsure** to reveal the recorded action and queue this decision for
+   review. **Skip** leaves the decision unanswered.
+4. Choose **Pause exercise → Review again**, or reopen **Saved exercises** after
+   a restart. **Continue** opens the remaining unanswered decisions. Each new
+   answer to a decision replaces its review flag. The history retains previous
+   attempts and optional reasoning.
+
+For your own imported hands, use **Study & practice** from cash Focus, Stats,
+Spots or Spot Review. **Study this** also appears on BB vs Steal stat details
+and compatible saved spots. Select a single hero account, room and stake.
+Both windows use complete local poker days with the configured start hour.
+The study offers the previous equal-length period for a bounded date range,
+or the two preceding whole months. If either period falls outside the available
+dates, review the suggested windows before applying them. A local report draft
+can reuse its original dates with **Use report periods**. Confirm any filters to omit.
+A compatible spot carries its position and opener into preflop practice. A postflop
+spot links to a separate preflop study. The global filter stays unchanged.
+Cash and tournament Focus have separate checklists.
+The tournament screen leads to Spot Review and retains its stack selection.
 
 ## The first question
 
@@ -28,6 +59,107 @@ player's true tendency. Different sizes, stacks or hands within those groups can
 That is the product test. A report that flags a ten-point leak, recommends calling wider
 or ranks this as lost EV has failed. A useful next question is whether the player can
 explain a close decision against a button open. Start there even after a winning session.
+
+## What is counted
+
+The local report uses [the Core comparison](../../backend/app/study.py) and
+P26F/C/R. Fold, call and re-raise share a denominator. A direct BB call after a
+BTN open and an SB fold counts. If the SB calls or raises first, the BB decision
+is outside the comparison. A covering shove contributes to all three denominators,
+even when a raise is impossible. A dash means no opportunity. A measured zero is
+shown as zero. The Wilson intervals describe individual rates. The mix explanation
+requires both groups, unchanged within-group rates and an exact weighted match.
+
+A practice round uses known hole cards and draws without replacement. It can
+cover fewer hands than the report. The preparation screen shows coverage and
+chart exclusions. The local [practice matcher](../../backend/app/api/study_practice.py)
+supports first-in decisions before the BB and direct responses to a single open
+on a six-max cash table. RFI practice includes checking whether to enter the pot
+by raising, calling or folding. There is no postflop exercise or tournament chart.
+
+## Exchange a coach assignment
+
+Open **Practice → Coach assignment**. Preview the full JSON before saving
+or accepting a file. The recipient chooses the player and dates on their own
+device. The example asks for up to three decisions.
+
+```json
+{
+  "kind": "mimir-assignment", "version": 1,
+  "spot": "vs_open", "position": "BB", "opener": "BTN",
+  "count": 3, "question": "How would a larger open change your choice?"
+}
+```
+
+Use `"spot": "rfi"` and `"opener": null` for an unopened pot. Positions
+follow EP, MP, CO, BTN, SB, BB in that order. The opener must act first.
+A question has 1–500 characters. Choose 1–30 decisions. Unknown keys and
+versions fail validation. The assignment contains no history, answers, player,
+workspace or chart. Check the question for personal details before exporting.
+A draft from a local integration follows the same review and save path.
+
+## Supply a strategy chart
+
+**Strategy chart → Download example format** provides a two-cell illustration.
+The chart belongs to the player. The illustrative weights below are arbitrary.
+
+```json
+{
+  "kind": "mimir-chart", "version": 1, "revision": "example-1",
+  "format": "cash_6max", "spot": "vs_open", "position": "BB", "opener": "BTN",
+  "open_bb": 2.5, "min_stack_bb": 80, "max_stack_bb": 120,
+  "cells": {
+    "88": {"fold": 0, "call": 0.9, "raise": 0.1},
+    "72o": {"fold": 1, "call": 0, "raise": 0}
+  }
+}
+```
+
+Each supplied hand class needs all three weights, each from zero to one,
+summing to one. An omitted class means no coverage. The matrix shows raise
+weights. Select a cell to see all three. The downloaded BB vs BTN example covers
+11 of 150 opportunities in B. An invalid replacement keeps the previous chart
+and coverage. Use **Remove chart** to return to unrestricted practice.
+Open size and inclusive stack limits tolerate only conversion noise up to
+0.00000001 bb. Stack limits apply to the smaller starting stack of player and opener.
+For RFI, use a null opener and open size. Limits then apply to the player's
+own starting stack. A positive raise weight excludes hands without raise rights.
+Both file types have a 128 KB input limit. Old range targets, reference
+intervals and saved spot files keep their own formats.
+
+## Local progress and limits
+
+The [journal](../../backend/app/api/study_journal.py) stores fixed windows,
+selection, definition version, chart snapshot, the shuffled list of hand IDs
+and action indices, and attempts in the workspace database. It travels with
+database backups. A workspace can have up to 250 exercises and 5,000 attempts
+within 4 MiB. Clear an exercise or the whole history under **Saved exercises**.
+This preserves the linked saved spots, goals and any hands attached there.
+
+A saved spot contains position, table size and first raiser or unopened pot.
+Opening it in Spots applies the current filters and can show a wider group
+than the exercise. Reopen the exercise for its stricter rule and original
+dates. **Since checkpoint** uses only complete days after the checkpoint.
+For BB against BTN or SB it opens the BB comparison with both openers.
+For other situations it opens the same practice setup for the new period.
+A changed checkpoint or missing spot prevents that shortcut. Each queued
+decision carries a local fingerprint of the original hand text. If a hand ID
+is reused for different content or a legacy queue lacks a fingerprint,
+create a new exercise to review it. Fingerprints stay out of assignments. Missing saved
+decisions are never replaced. A changed database revision, including a
+journal write, can trigger a recheck of the saved decision IDs.
+
+**Presentation mode** hides the rail identity, stake, cards, goals and notes,
+including unfinished private drafts. **Show cards** applies to that card for
+the current presentation. Stop sharing before leaving Study or disabling this
+mode. Check questions, chart labels and other free text before showing them.
+The recorded play and chart are shown separately after the answer. Neither produces a correctness score.
+
+## Product design and future work
+
+The remaining sections describe the target experience and proposed research
+checks. Features beyond the local workflows above depend on separate work,
+including the external client and access controls in the [integration plan](STUDY-API.md).
 
 ## Decisions from four perspectives
 

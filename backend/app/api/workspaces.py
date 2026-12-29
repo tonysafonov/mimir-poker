@@ -230,6 +230,7 @@ def delete_workspace(workspace_id: int):
 
         from app import auto_import
         from app.api.saved_spots import settings_key as saved_spots_key
+        from app.api.study_journal import journal_key
         from app.marked_hands import delete_workspace_marks
 
         # The workspace's rows go in one transaction: a failure halfway leaves the workspace
@@ -253,6 +254,7 @@ def delete_workspace(workspace_id: int):
             # dashboards stored by the removed classic Statistics screen (no endpoint reads them)
             db.execute("DELETE FROM settings WHERE key = ?", [f"statistics_dashboards.{workspace_id}"])
             db.execute("DELETE FROM settings WHERE key = ?", [saved_spots_key(workspace_id)])
+            db.execute("DELETE FROM settings WHERE key = ?", [journal_key(workspace_id)])
             # auto_import.forget_workspace's rows; its in-memory state is dropped only after
             # COMMIT, so a rollback can't lose the pending player pass of a workspace that stays.
             db.execute("DELETE FROM auto_import_files WHERE workspace_id = ?", [workspace_id])

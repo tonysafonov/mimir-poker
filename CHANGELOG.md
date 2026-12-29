@@ -29,6 +29,21 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
   completed periods. Imported hands retain their ingestion path for access
   checks. Earlier imports keep their unknown source.
 
+### Study and practice
+
+- Hide private drafts and reset card visibility in presentation mode.
+  Invalid chart imports leave the last valid selection intact. Exercises
+  keep their original spot identity and validate the chart at save time.
+- Count training candidates in one pass, draw a bounded sample and load
+  only selected decisions when returning to an exercise. The recorded tour
+  explains which workflows require the local app.
+
+- Focus and Spot Review link to a two-period comparison of big blind decisions in
+  six-max cash games. Review a pair of hands, save an exercise and repeat decisions
+  marked for review. Import and export an assignment without sharing hand histories.
+- The local journal keeps the exercise scope, optional chart, attempts and notes
+  in workspace backups. Clear it in the study screen before sharing a device.
+
 ### Privacy and data sources
 
 - Site operators can enable feedback in English and Russian. The optional email is for replies only.
@@ -159,7 +174,7 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
 These changes to hand reading and counting have not been checked against Hand2Note's output.
 
 - **iPoker is no longer read** (see Upgrading): its hands are kept apart, out of every number.
-- **Tournament results (visible once the tournament Focus is turned on in 0.2.0).** A tournament
+- **Tournament results in Focus.** A tournament
   summary's result wins over the result lines in hand texts; a tournament with fewer than 3
   entrants is not a Spin; a price made of fees only is not a freeroll; ROI is total net over
   total invested; EV in chips comes from the stored values. Not checked against Hand2Note's output.

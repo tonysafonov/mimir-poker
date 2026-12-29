@@ -56,6 +56,7 @@ import { takeSpotPath } from '@/lib/spots/spot-path-state';
 import { DEFAULT_TREE_DIMS, dimsKey, readStoredDims, storeDims, treeBlockerIndex, type StoredDims } from '@/lib/spots/tree';
 import { cn } from '@/lib/utils';
 import { useModernFilter } from '../filter/FilterContext';
+import StudyLink from '../training/StudyLink';
 import Notice from './Notice';
 import SpotPanel from './SpotPanel';
 import { useSpotPath } from './use-spot-path';
@@ -291,6 +292,7 @@ export default function SpotsScreen() {
   return (
     <div aria-label={t('Spot report')} className="flex min-w-0 flex-col gap-block">
       <h1 className="sr-only">{t('Spots')}</h1>
+      <div><StudyLink steps={path.steps} /></div>
       {content}
     </div>
   );

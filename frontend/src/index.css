@@ -505,3 +505,27 @@ body {
     background: transparent;
   }
 }
+
+/* A study can be presented while the rest of the workspace remains private. */
+body:has([data-study-presentation]) :is([data-sidebar="header"], [data-sidebar="footer"]) {
+  display: none;
+}
+
+/* The Spot Review picker keeps its names and actions on their own line in a narrow pane. */
+.spot-picker {
+  container: spot-picker / inline-size;
+}
+@container spot-picker (width < 58rem) {
+  .spot-picker :is([data-slot="spot-row"], [data-slot="spot-row-header"]) {
+    grid-template-columns: repeat(var(--spot-figures), minmax(0, 1fr)) !important;
+    height: auto;
+    row-gap: 0.375rem;
+    padding-block: 0.5rem;
+  }
+  .spot-picker :is([data-slot="spot-row"], [data-slot="spot-row-header"]) > :first-child {
+    grid-area: 1 / 1 / 2 / -2;
+  }
+  .spot-picker :is([data-slot="spot-row"], [data-slot="spot-row-header"]) > :last-child {
+    grid-area: 1 / -2 / 2 / -1;
+  }
+}

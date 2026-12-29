@@ -53,18 +53,12 @@ or several milestones (XL).
 
 ---
 
-## Next: study features (0.2.0)
+## Study in the source alpha
 
-Built during 0.1.0 and hidden until they are ready.
-
-| Item | Effort |
-|---|---|
-| **Focus**: the spots worth studying, ranked, with a checklist | M |
-| **Spot Review**: study one spot and its hands | M |
-| Goals | M |
-| First run: rework the welcome screen and the first import | S |
-
----
+Review the [study workflow](docs/specs/STUDY.md) on the fictional two-period
+sample. Focus, Spot Review, a preflop practice queue, optional weighted charts
+and portable assignments are available for feedback. Test the first-session
+experience and the follow-up with players and coaches before release.
 
 ## Required for study integrations: local API and MCP
 
@@ -74,10 +68,8 @@ Model Context Protocol (MCP) server before the proposed HUD. No release date yet
 
 | Item | Effort |
 |---|---|
-| [Study workflow](docs/specs/STUDY.md) from a stat to a decision and a saved follow-up | L |
 | [Versioned study API and MCP server](docs/specs/STUDY-API.md) with the same counts, scope and local evidence | L |
 | Desktop pairing, access preview, expiry, revocation and packaged checks | L |
-| Coach assignments and reusable study templates | M–L |
 
 ## Then: HUD
 
