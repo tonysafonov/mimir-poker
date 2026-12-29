@@ -17,7 +17,7 @@ from .catalog import TOURNAMENTS, catalog, describe
 from .contracts import Describe, TIMEOUT_MS
 from .decisions import ACTIONS_TYPES, DECISIONS_SQL, action_rows
 from .errors import Denied, MESSAGES
-from .sandbox import worker
+from .sandbox import dependencies, worker
 
 # One transient cache, bounded across all clients and keyed by data fingerprint and scope.
 # No histories or live cursors survive the export.
@@ -29,11 +29,23 @@ _TYPES = {'VARCHAR': pa.string(), 'DOUBLE': pa.float64(), 'INTEGER': pa.int32(),
 _ACTION_SCHEMA = pa.schema([(key, _TYPES[value]) for key, value in ACTIONS_TYPES.items()])
 
 
-def _sources(workspace_id, session_type):
+# Keep the wide seat table out of decisions-only queries. If the caller also
+# references a dependency directly it still gets the complete public schema.
+_DECISION_FIELDS = {
+    'hands': ('id', 'played_at', 'stakes', 'site_id', 'session_type'),
+    'hand_players': ('hand_id', 'player_id', 'position', 'pot_type', 'card1', 'card2', 'went_to_showdown',
+                     'hv_flop', 'hv_turn', 'hv_river', 'line_preflop', 'line_flop', 'line_turn'),
+}
+
+
+def _sources(workspace_id, session_type, direct=None):
     tables = catalog(session_type)
 
     def fields(name, alias):
-        return ', '.join(f'{alias}.{column}' for column in tables[name][2])
+        columns = tables[name][2]
+        if direct is not None and name not in direct:
+            columns = _DECISION_FIELDS.get(name, columns)
+        return ', '.join(f'{alias}.{column}' for column in columns)
 
     scope = f'h.workspace_id=? AND {hands_scope(session_type)}'
     seated = f"""FROM hand_players hp JOIN hands h ON h.workspace_id=hp.workspace_id AND h.id=hp.hand_id
@@ -143,13 +155,14 @@ def _actions(db, preview, deadline):
             _cache = key, saved
 
 
-def _export(pipe, preview, tables, sources, deadline):
-    if not set(tables) <= sources.keys() | {'actions'}:
+def _export(pipe, preview, tables, deadline):
+    if not set(tables) <= catalog(preview.scope['session_type']).keys():
         raise Denied('scope_denied')
+    sources = _sources(**preview.scope, direct=tables)
     db = get_read_cursor()
     db.execute('BEGIN TRANSACTION READ ONLY')
     try:
-        for name in tables:
+        for name in dependencies(tables):
             batches = _actions(db, preview, deadline) if name == 'actions' else _batches(db, *sources[name])
             for data in batches:
                 if time.monotonic() >= deadline:
@@ -170,12 +183,12 @@ def _receive(pipe, deadline):
     return message
 
 
-def _query(preview, sql, sources):
+def _query(preview, sql):
     # Spawn (including on Linux): never inherit DuckDB buffers or a live database handle.
     context = multiprocessing.get_context('spawn')
     parent, child = context.Pipe()
-    process = context.Process(target=worker, args=(child, sql, set(sources) | {'actions', 'decisions'}, DECISIONS_SQL),
-                              daemon=True)
+    known = set(catalog(preview.scope['session_type']))
+    process = context.Process(target=worker, args=(child, sql, known, DECISIONS_SQL), daemon=True)
     deadline = time.monotonic() + _EXPORT_SECONDS
     with parent, child:
         process.start()
@@ -185,7 +198,7 @@ def _query(preview, sql, sources):
         watchdog.start()
         try:
             tables = _receive(parent, deadline)['tables']
-            _export(parent, preview, tables, sources, deadline)
+            _export(parent, preview, tables, deadline)
             _receive(parent, deadline)
             return _receive(parent, time.monotonic() + TIMEOUT_MS / 1000)['result']
         except (EOFError, OSError):
@@ -200,10 +213,9 @@ def _query(preview, sql, sources):
 
 def read(preview, req):
     session = preview.scope['session_type']
-    sources = _sources(**preview.scope)
     if isinstance(req, Describe):
-        return describe(get_read_cursor(), session, req.table, sources)
+        return describe(get_read_cursor(), session, req.table, _sources(**preview.scope))
     with try_heavy_slot() as available:
         if not available:
             raise Denied('busy')
-        return _query(preview, req.sql, sources)
+        return _query(preview, req.sql)

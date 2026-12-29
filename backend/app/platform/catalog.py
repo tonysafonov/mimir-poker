@@ -53,7 +53,7 @@ SEATS = {
     't_rebuy': 'Rebuy in buy-in currency stated by this hand.',
     't_addon': 'Add-on in buy-in currency stated by this hand.',
     'pot_type': 'Final preflop formation: limped, SRP, 3BP, 4BP or 5BP.',
-    'is_multiway': 'Multiple opponents reached the flop.',
+    'is_multiway': 'At least three players reached the flop.',
     'postflop_ip': 'In position postflop, when known.',
     'vpip': 'Voluntarily put money in preflop. Basic seat flag per dealt hand.',
     'pfr': 'Raised preflop. Basic seat flag per dealt hand.',
@@ -75,8 +75,9 @@ for flag, label in {
     opp = 'steal_opp' if flag == 'steal_attempted' else flag + '_opp'
     SEATS[flag] = f'{label}. Use only rows where {opp} is true.'
     SEATS[opp] = f'Opportunity for {flag}. Count true rows as denominator.'
-for flag in ('fold_to_3bet', 'fold_to_4bet', 'fold_to_squeeze', 'fold_to_steal',
-             'call_steal', 'three_bet_vs_steal'):
+for flag in ('fold_to_steal', 'call_steal', 'three_bet_vs_steal'):
+    SEATS[flag] = flag.replace('_', ' ').capitalize() + '. Count true hits over all seats with faced_steal=true.'
+for flag in ('fold_to_3bet', 'fold_to_4bet', 'fold_to_squeeze'):
     SEATS[flag] = flag.replace('_', ' ').capitalize() + '. Count non-NULL rows as opportunities.'
 for street, categories in STREET_CATEGORIES.items():
     SEATS['saw_' + street] = f'Saw the {street}.'

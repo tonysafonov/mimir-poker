@@ -40,7 +40,6 @@ def call(client, method='connect', params=None, channel=CHANNEL):
         channel=channel, method=method, params=params or {})).json()
 
 
-
 def query(client, sql):
     return call(client, 'query', {'sql': sql})
 
@@ -166,7 +165,7 @@ def test_remembered_sessions_isolated_until_revoked(client, db, monkeypatch):
 
     monkeypatch.setattr(service, 'operation', revoke_during_read)
     assert call(client, 'describe')['error']['code'] == 'access_ended'
-    assert call(client, 'describe_workspace', channel=other)['error']['code'] == 'access_ended'
+    assert call(client, 'describe', channel=other)['error']['code'] == 'access_ended'
     assert not hub.path.exists()
     assert 'code' in keyed(client, 'd' * 32)['result']
 
@@ -197,3 +196,118 @@ def test_codex_survives_disconnect_and_desktop_restart(monkeypatch, tmp_path):
         assert 'code' in keyed(client, CHANNEL)['result']
     finally:
         app_db.close_db()
+
+
+def test_preview_bound_to_code_database_and_game_type(client):
+    for endpoint in ('connect', 'disconnect', 'call'):
+        assert client.post(BASE + endpoint, json={'channel': CHANNEL}).status_code == 403
+    code = connect(client)['result']['code']
+    assert call(client)['error']['code'] == 'approval_required'
+    assert connect(client, 'b' * 32)['error']['code'] == 'busy'
+    assert client.get(BASE + 'status?workspace_id=1').json()['result']['code'] == code
+    old = preview(client, 'tournament')
+    current = preview(client)
+    args = dict(preview=current['preview'], workspace_id=1, code=code, analytics_confirmed=True)
+    for change in (dict(preview=old['preview']), dict(workspace_id=2), dict(code='123456' if code != '123456' else '000000'),
+                   dict(remember_codex=True)):
+        assert 'error' in client.post(BASE + 'approve', json={**args, **change}).json()
+    assert client.post(BASE + 'approve', json={**args, 'full_read_confirmed': True}).status_code == 422
+    assert client.post(BASE + 'approve', json=args).json()['result']['expires_at'] == current['expires_at']
+    assert call(client)['result']['session_type'] == 'cash'
+    for method, params in (
+        ('list_studies', {}), ('read_workspace', {'dataset': 'hands'}),
+        ('connect', {'workspace_id': 2}), ('describe', {'session_type': 'tournament'}),
+        ('query', {'sql': 'SELECT 1', 'workspace_id': 2}), ('query', {'sql': 'x' * 17000}),
+    ):
+        assert call(client, method, params)['error']['code'] == 'invalid_request'
+    assert client.get(BASE + 'status?workspace_id=2').json()['result'] == {'state': 'closed'}
+    assert call(client)['error']['code'] == 'access_ended'
+
+
+def test_data_change_expiry_and_stop_discard_results(client, monkeypatch):
+    from app.platform import grants as service
+    approve(client)
+    client.patch('/api/app-settings', json={'day_start_hour': 5})
+    assert call(client)['error']['code'] == 'data_changed'
+    assert call(client)['error']['code'] == 'access_ended'
+    approve(client)
+    platform.grants.temporary.deadline = 0
+    assert call(client)['error']['code'] == 'access_ended'
+    approve(client)
+    original = service.operation
+
+    def stop_during_read(*args):
+        result = original(*args)
+        assert call(client)['error']['code'] == 'busy'
+        client.post(BASE + 'stop')
+        return result
+
+    monkeypatch.setattr(service, 'operation', stop_during_read)
+    assert call(client, 'describe')['error']['code'] == 'access_ended'
+
+
+def test_saved_v1_permission_cannot_grant_v2_access(client, monkeypatch):
+    path = platform.grants.path
+    path.write_text(json.dumps(dict(codex_id='e' * 64, db_id='test-id', workspace_id=1, name='Example')))
+    monkeypatch.setattr(platform, 'grants', Connections(path))
+    assert 'code' in keyed(client, CHANNEL)['result']
+    assert call(client)['error']['code'] == 'approval_required'
+
+
+def test_workspace_and_game_isolation_including_duplicate_room_ids(client, db):
+    fixture = Path(__file__).parent / 'fixtures' / 'ggpoker' / 'tournament_basic.txt'
+    imported = client.post('/api/import/files', files={'files': ('example.txt', fixture.read_bytes())})
+    assert imported.json()['imported'] == 2
+    db.execute("""
+        INSERT INTO hands (workspace_id, id, site_id, played_at, game_type, stakes, sb_amount, bb_amount)
+            VALUES (1, 'cash-test', 1, now(), 'Holdem', 'A', .5, 1),
+                   (2, 'cash-test', 1, now(), 'Holdem', 'B', 1, 2);
+        INSERT INTO players (id, site_id, username) VALUES (999001, 1, 'A'), (999002, 1, 'B');
+        INSERT INTO hand_players (id, workspace_id, hand_id, player_id, seat, position)
+            VALUES (999001, 1, 'cash-test', 999001, 1, 'BTN'), (999002, 2, 'cash-test', 999002, 2, 'BB');
+        INSERT INTO board_cards (workspace_id, hand_id, street, card, card_order)
+            VALUES (1, 'cash-test', 'turn', 'Ac', 1), (2, 'cash-test', 'turn', '7h', 1)
+    """)
+    approve(client)
+    cash = query(client, """
+        SELECT h.stakes, p.username, b.card, (SELECT count(*) FROM players), (SELECT count(*) FROM actions)
+        FROM hands h JOIN hand_players hp ON h.id=hp.hand_id JOIN players p ON p.id=hp.player_id
+        JOIN board_cards b ON h.id=b.hand_id
+    """)
+    assert cash['result']['rows'] == [['A', 'A', 'Ac', 1, 0]], cash
+    assert client.post(BASE + 'stop').json()['result'] == {}
+    approve(client, 'tournament')
+    for table in ('tournaments', 'tournament_results', 'tournament_summaries'):
+        assert call(client, 'describe', {'table': table})['result']['tables'][0]['columns']
+    tournaments = query(client, """
+        SELECT count(DISTINCT h.id), min(h.session_type), count(DISTINCT t.tournament_id), count(a.action)
+        FROM hands h JOIN tournaments t USING (site_id, tournament_id) JOIN actions a ON a.hand_id=h.id
+    """)
+    row = tournaments['result']['rows'][0]
+    assert row[:3] == [2, 'tournament', 1] and row[3] > 0
+
+
+def test_refused_queries_do_not_expose_internal_data_or_interfere_with_live_writes(client, db):
+    approve(client)
+    for sql, code in (
+        ("SELECT raw_text FROM hands", 'invalid_sql'),
+        ("SELECT value FROM settings", 'unknown_table'),
+        ("SELECT * FROM read_csv('private-file.csv')", 'unsafe_sql'),
+        ("WITH s AS (SELECT 1) DELETE FROM hands", 'unsafe_sql'),
+    ):
+        error = query(client, sql)['error']
+        assert error['code'] == code and 'private-file' not in str(error)
+    status = client.get(BASE + 'status?workspace_id=1').json()['result']
+    assert all(set(event) == {'method', 'status', 'time'} for event in status['activity'])
+    assert 'private-file' not in str(status)
+    assert db.execute("SELECT current_setting('enable_external_access')").fetchone()[0] is True
+    db.execute("INSERT INTO settings VALUES ('still_writable','1')")
+
+
+def test_timeout_reaps_the_worker_and_preserves_the_grant(client, monkeypatch):
+    from app.platform import workspace
+    approve(client)
+    monkeypatch.setattr(workspace, 'TIMEOUT_MS', 50)
+    err = query(client, "SELECT sum(i*j) FROM range(1000000) a(i) CROSS JOIN range(1000000) b(j)")
+    assert err['error']['code'] == 'timeout'
+    assert call(client)['result']['connected']

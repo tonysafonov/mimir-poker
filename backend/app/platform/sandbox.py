@@ -8,6 +8,7 @@ from datetime import date, time as clock_time
 from decimal import Decimal
 import json
 import math
+import os
 import time
 
 import duckdb
@@ -18,12 +19,12 @@ from .errors import Denied
 # Positive list, including operators and names emitted by DuckDB's SQL parser.
 # In particular no dynamic SQL, environment/settings, file or extension functions.
 _FUNCTIONS = frozenset("""
-    + - * / // % ** ^ ! & | ~ << >> || ~~ !~~ ~~* !~~* ~~~ !~~~ ~~* like_escape ilike_escape
+    + - * / // % ** ^ ! & | ~ << >> || ~~ !~~ ~~* !~~* ~~~ !~~~ like_escape ilike_escape
     abs sign sqrt cbrt floor ceil ceiling trunc round round_even roundbankers pow power mod
     sin cos tan asin acos atan atan2 exp log log2 log10 ln pi degrees radians
     greatest least gcd lcm isfinite isinf isnan isnumeric even fmod
     coalesce if ifnull nullif nullifzero typeof
-    count count_star count_if countif sum fsum sum_no_overflow avg favg mean geometric_mean
+    count count_star count_if countif sum fsum avg favg mean geometric_mean
     min max min_by max_by arg_min arg_max argmax argmin arg_max_null arg_min_null
     first last any_value arbitrary mode median quantile quantile_cont quantile_disc
     approx_quantile approx_count_distinct approx_top_k mad weighted_avg stddev stddev_pop
@@ -64,7 +65,7 @@ def isolated_db():
     return db
 
 
-def _inspect(node, known, required, ctes=frozenset()):
+def _inspect(node, known, required, ctes=frozenset(), *, table_call=False):
     if isinstance(node, list):
         for item in node:
             _inspect(item, known, required, ctes)
@@ -84,8 +85,11 @@ def _inspect(node, known, required, ctes=frozenset()):
             raise Denied('unknown_table')
     if kind == 'TABLE_FUNCTION' and node['function'].get('function_name', '').lower() not in _TABLE_FUNCTIONS:
         raise Denied('unsafe_sql')
-    if node.get('class') in ('FUNCTION', 'WINDOW') and node.get('function_name', '').lower() not in _FUNCTIONS:
-        raise Denied('unsafe_sql')
+    if node.get('class') in ('FUNCTION', 'WINDOW'):
+        function = node.get('function_name', '').lower()
+        # Table generators stream. The scalar forms allocate the entire list at once.
+        if function not in _FUNCTIONS or (not table_call and function in ('range', 'generate_series')):
+            raise Denied('unsafe_sql')
     if kind == 'COLUMN_REF' and node['column_names'][0].lower() in {
         'current_user', 'current_schema', 'current_catalog', 'session_user', 'user', 'current_role'
     }:
@@ -95,12 +99,14 @@ def _inspect(node, known, required, ctes=frozenset()):
         if name.startswith(('pg_', 'duckdb_', 'sqlite_', 'pragma_')):
             raise Denied('unsafe_sql')
         # Check earlier CTEs first. Only a recursive CTE can refer to itself.
-        body = entry['value']['query_node']
+        value = entry['value']
+        # DuckDB 1.5 nests the node under query. 2.0 names it query_node.
+        body = value['query_node'] if 'query_node' in value else value['query']['node']
         _inspect(body, known, required, ctes | {name} if body['type'] == 'RECURSIVE_CTE_NODE' else ctes)
         ctes = ctes | {name}
     for key, value in node.items():
         if key != 'cte_map':
-            _inspect(value, known, required, ctes)
+            _inspect(value, known, required, ctes, table_call=kind == 'TABLE_FUNCTION' and key == 'function')
 
 
 def plan(db, sql, known):
@@ -126,6 +132,8 @@ def _value(value):
     if isinstance(value, int):
         # JSON consumers typically use IEEE-754. Preserve long tournament IDs exactly.
         return value if abs(value) < 2**53 else str(value)
+    if isinstance(value, Decimal) and value.as_tuple().exponent == 0:
+        return _value(int(value))
     if isinstance(value, (float, Decimal)):
         number = float(value)
         return number if math.isfinite(number) else None
@@ -153,19 +161,24 @@ def execute(db, sql):
         raise Denied('result_too_large')
     rows = []
     truncated = False
-    batches = cursor.limit(MAX_ROWS + 1).to_arrow_reader(32)
-    for row in ([c[i].as_py() for c in batch.columns] for batch in batches for i in range(batch.num_rows)):
-        if len(rows) == MAX_ROWS:
-            truncated = True
-            break
-        values = _value(row)
-        remaining -= len(_encode(values)) + 1
-        if remaining < 0:
-            if not rows:
-                raise Denied('result_too_large')
-            truncated = True
-            break
-        rows.append(values)
+    with cursor.limit(MAX_ROWS + 1).to_arrow_reader(32) as batches:
+        for batch in batches:
+            for i in range(batch.num_rows):
+                # A single list aggregate could otherwise expand into millions of
+                # Python objects before we get to measure its JSON representation.
+                if len(rows) == MAX_ROWS or batch.slice(i, 1).nbytes > MAX_BYTES * 16:
+                    truncated = True
+                    break
+                values = [_value(column[i].as_py()) for column in batch.columns]
+                remaining -= len(_encode(values)) + 1
+                if remaining < 0:
+                    truncated = True
+                    break
+                rows.append(values)
+            if truncated:
+                if not rows:
+                    raise Denied('result_too_large')
+                break
     return dict(columns=columns, rows=rows, truncated=truncated,
                 execution_ms=round((time.monotonic() - started) * 1000))
 
@@ -183,17 +196,25 @@ def _load(db, pipe, name):
         first = False
 
 
+def dependencies(tables):
+    if 'decisions' in tables:
+        return sorted((set(tables) - {'decisions'}) | {'actions', 'hand_players', 'hands', 'players', 'board_cards'})
+    return sorted(tables)
+
+
 def worker(pipe, sql, known, decision_sql):
     """One process for exactly one query. The parent accepts only bounded JSON replies."""
+    # Spawn inherits environment variables even though it inherits no open DB.
+    # Keep only Windows' DLL lookup root. No app tokens, data path or client keys.
+    for name in tuple(os.environ):
+        if os.name != 'nt' or name.upper() != 'SYSTEMROOT':
+            del os.environ[name]
     try:
         with isolated_db() as db:
             tables = plan(db, sql, known)
             decisions = 'decisions' in tables
-            if decisions:
-                tables.remove('decisions')
-                tables.update(('actions', 'hand_players', 'hands', 'players', 'board_cards'))
             pipe.send_bytes(_encode({'tables': sorted(tables)}))
-            for table in sorted(tables):
+            for table in dependencies(tables):
                 _load(db, pipe, table)
             if decisions:
                 db.execute('CREATE VIEW decisions AS ' + decision_sql)
