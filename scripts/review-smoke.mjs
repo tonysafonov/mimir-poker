@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { connectionsSmoke } from './connections-smoke.mjs';
 import { studySmoke } from './study-smoke.mjs';
 import { chromium } from 'playwright-core';
 import { checkLocalPort, worktreePorts } from './dev.mjs';
@@ -18,6 +19,7 @@ const { ui, api } = worktreePorts(dir);
 const base = 'http://127.0.0.1:' + ui;
 const env = {
   ...process.env, OHM_DATA_DIR: dir, OHM_WORKTREE_API_PORT: String(api),
+  MIMIR_BROKER_TOKEN: randomBytes(32).toString('hex'),
   OHM_SESSION_TOKEN: randomBytes(32).toString('hex'), OHM_IMPORT_WORKERS: '2',
 };
 const evidence = process.env.MIMIR_SCREENSHOTS;
@@ -94,6 +96,7 @@ try {
   await page.reload();
   assert.equal(await page.getByRole('textbox', { name: 'Заметки', exact: true }).inputValue(), note);
   await studySmoke(page, base, evidence);
+  await connectionsSmoke(page, base, evidence, env.MIMIR_BROKER_TOKEN);
   assert.deepEqual(errors, []);
   console.log('Review smoke check passed.');
 } finally {

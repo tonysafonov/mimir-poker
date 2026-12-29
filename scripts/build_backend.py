@@ -15,6 +15,7 @@ if __name__ == "__main__":
         # the experimental Spark adapter or the testing helpers of Starlette.
         "--exclude-module", "duckdb.experimental", "--exclude-module", "pytest",
         "--collect-all", "eval7", "--collect-submodules", "pyparsing",
+        "--collect-data", "app.platform",
         "--hidden-import", "multipart", "--collect-data", "tzdata",
         "--hidden-import", "app.import_worker", "--hidden-import", "app.import_pool",
         "run_server.py",

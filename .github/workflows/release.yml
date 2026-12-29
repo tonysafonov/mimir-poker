@@ -143,6 +143,13 @@ jobs:
         shell: bash
         run: python scripts/third_party_licenses.py
 
+      - name: Check the bundled study helper against the native broker
+        shell: bash
+        run: |
+          helper="backend/dist/ohm-backend/ohm-backend"
+          if [[ "$RUNNER_OS" == "Windows" ]]; then helper="$helper.exe"; fi
+          node scripts/study-broker-smoke.mjs "$helper"
+
       - name: Build Electron app
         shell: bash # PowerShell on Windows would read $PLATFORM as its own (unset) variable
         run: npx electron-builder "--$PLATFORM" "--$ARCH" --publish never
@@ -170,9 +177,34 @@ jobs:
             release/*.exe
             release/*.AppImage
 
+  checksums:
+    name: Verify all six packages and save checksums
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS
+        working-directory: dist
+        run: |
+          sha256sum Mimir-Poker-{arm64,x64}.{dmg,zip} Mimir-Poker-Setup.exe Mimir-Poker.AppImage > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-checksums
+          path: dist/SHA256SUMS.txt
+          if-no-files-found: error
+
   publish:
     name: Draft GitHub release
-    needs: build
+    needs: checksums
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
 
@@ -186,11 +218,14 @@ jobs:
           path: dist
           merge-multiple: true
 
-      - name: Generate SHA256SUMS
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package-checksums
+          path: dist
+
+      - name: Verify release files against the recorded checksums
         working-directory: dist
-        run: |
-          sha256sum Mimir-Poker-{arm64,x64}.{dmg,zip} Mimir-Poker-Setup.exe Mimir-Poker.AppImage > SHA256SUMS.txt
-          sha256sum --check SHA256SUMS.txt
+        run: sha256sum --check SHA256SUMS.txt
 
       - name: Create draft release
         run: >

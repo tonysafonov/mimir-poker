@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { SETTINGS_ROWS, clocksSummary, regularSummary, settingsRedirect } from '../src/lib/config/settings-map.ts';
 
 test('the page is one short list of rows', () => {
-  assert.deepEqual([...SETTINGS_ROWS], ['language', 'scale', 'sessions', 'regulars', 'room-clocks', 'updates', 'about']);
+  assert.deepEqual([...SETTINGS_ROWS], ['language', 'scale', 'sessions', 'regulars', 'room-clocks', 'connections', 'updates', 'about']);
 });
 
 test('old links lead to their new place', () => {

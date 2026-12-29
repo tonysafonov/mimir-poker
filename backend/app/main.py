@@ -33,6 +33,7 @@ from app.api import tournament_focus as tournament_focus_api
 from app.api import spot_tree as spot_tree_api
 from app.api import saved_spots as saved_spots_api
 from app.api import home as home_api
+from app.api import platform as platform_api
 from app.api import opponents as opponents_api
 from app.api import field_bets as field_bets_api
 from app.api import field_more as field_more_api
@@ -204,6 +205,7 @@ app.include_router(tournaments_api.router, prefix="/api", tags=["tournaments"])
 app.include_router(tournament_focus_api.router, prefix="/api", tags=["tournaments"])
 app.include_router(spot_tree_api.router, prefix="/api", tags=["reports"])
 app.include_router(saved_spots_api.router, prefix="/api", tags=["spots"])
+app.include_router(platform_api.router, prefix="/api", tags=["platform"])
 app.include_router(home_api.router, prefix="/api", tags=["home"])
 app.include_router(opponents_api.router, prefix="/api", tags=["opponents"])
 app.include_router(field_bets_api.router, prefix="/api", tags=["field"])

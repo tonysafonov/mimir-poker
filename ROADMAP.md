@@ -60,16 +60,13 @@ sample. Focus, Spot Review, a preflop practice queue, optional weighted charts
 and portable assignments are available for feedback. Test the first-session
 experience and the follow-up with players and coaches before release.
 
-## Required for study integrations: local API and MCP
+## Local integrations in the source alpha
 
-Make the same post-session comparison usable in the app, a script and an assistant.
-Start with a fictional database alongside the study screens. Ship the read-only
-Model Context Protocol (MCP) server before the proposed HUD. No release date yet.
-
-| Item | Effort |
-|---|---|
-| [Versioned study API and MCP server](docs/specs/STUDY-API.md) with the same counts, scope and local evidence | L |
-| Desktop pairing, access preview, expiry, revocation and packaged checks | L |
+The [v1 study API and MCP](docs/specs/STUDY-API.md) share the local comparison
+with a CLI, Python client and approved assistants. The first scope covers the
+fictional study and eligible personal PokerStars uploads. Field and session
+breakdowns are limited to the fictional study. Test packaging and permissions
+on each OS before public distribution. Review new sources individually.
 
 ## Then: HUD
 
@@ -126,7 +123,7 @@ notes and layout editing would follow only where allowed. The figures below are 
 
 ### Ideas, not scheduled
 - Built-in plain English search over supported study filters. External assistants
-  can use the planned MCP tools without a model key in Mimir Poker.
+  can use the MCP tools without a model key in Mimir Poker.
 - Session summaries computed from the user's own stats.
 - OBS overlay for streamers (a browser source fed by the event stream).
 - Sponsorship (GitHub Sponsors / Open Collective).
