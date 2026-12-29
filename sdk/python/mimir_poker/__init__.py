@@ -55,8 +55,8 @@ class Client:
             raise MimirError(**response["error"])
         return response["result"]
 
-    def connect(self) -> dict:
-        return self.call("connect")
+    def connect(self, session_type: str = "cash") -> dict:
+        return self.call("connect", session_type=session_type)
 
     def describe(self, table: str | None = None) -> dict:
         return self.call("describe", **({"table": table} if table is not None else {}))

@@ -1,11 +1,21 @@
 [
   {
     "name": "connect",
-    "description": "Connect to Mimir Poker. If approval_required, show the code, wait for the user to approve in Settings \u2192 Connections, then call connect again on the same client. Access is read-only for one database and game type. expires_at is Unix seconds or 0 for remembered access.",
+    "description": "Connect to local Mimir Poker. Choose cash (default) or tournament for this connection. Call again to change format. If mcp_disabled, ask the user to turn on MCP in Settings \u2192 Connections. Access is read-only. expires_at is 0 while enabled.",
     "inputSchema": {
       "additionalProperties": false,
-      "properties": {},
-      "title": "Model",
+      "properties": {
+        "session_type": {
+          "default": "cash",
+          "enum": [
+            "cash",
+            "tournament"
+          ],
+          "title": "Session Type",
+          "type": "string"
+        }
+      },
+      "title": "Connect",
       "type": "object"
     },
     "outputSchema": {

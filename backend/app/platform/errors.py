@@ -1,14 +1,13 @@
 """Closed error vocabulary. Never include SQL, local paths or database text."""
 
 MESSAGES = {
-    'approval_required': 'Match the pairing code in Settings → Connections.',
+    'mcp_disabled': 'Turn on the MCP server in Mimir Poker Settings → Connections.',
     'access_ended': 'Call connect again to request access.',
     'config_conflict': 'Check the existing client configuration.',
-    'revoke_first': 'Revoke the previous database permission first.',
-    'storage_error': 'Could not update the saved Codex permission.',
+    'storage_error': 'Could not save the MCP settings. Check file permissions.',
     'busy': 'Another request is running. Try later.',
     'invalid_request': 'Check the tool name and arguments against tools/list.',
-    'scope_denied': 'Choose an approved database and game type.',
+    'scope_denied': 'Turn off MCP before selecting another database.',
     'data_changed': 'The database changed or is rebuilding. Reconnect and try again.',
     'timeout': 'The time limit was reached. Narrow the query or aggregate before joining.',
     'unsafe_sql': 'Use one read-only SELECT or WITH. Only the tables from describe and analytical functions are allowed.',

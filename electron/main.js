@@ -463,11 +463,10 @@ handle('study-command', () => studyBroker);
 
 const setupClient = require('./client-setup').clientSetup({
   request: (operation, body) => require('./study-broker').backendRequest(backendPort, apiToken, brokerToken)(operation, body),
-  confirm: options => dialog.showMessageBox(mainWindow, options),
 });
-handle('setup-study-client', async (client, workspace, session, locale) => {
+handle('setup-study-client', async client => {
   if (isDev || typeof await studyBroker !== 'string') return 'unavailable';
-  return setupClient(client, workspace, session, locale);
+  return setupClient(client);
 });
 
 app.whenReady().then(() => {

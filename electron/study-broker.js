@@ -87,22 +87,18 @@ function startBroker(request, home = os.homedir()) {
         if (!connected) {
           if (typeof msg.secret !== 'string' || !/^[a-f0-9]{64}$/.test(msg.secret) ||
               !crypto.timingSafeEqual(Buffer.from(secret), Buffer.from(msg.secret))) return socket.destroy();
-          // Only the configured stdio client carries the independent pairing key.
-          // Never trust an MCP clientInfo name or forward the raw key to the API.
-          const key = msg.codexKey ?? msg.clientKey;
-          const identity = typeof key === 'string' && /^[a-f0-9]{64}$/.test(key)
-            ? { [msg.codexKey ? 'codex_id' : 'client_id']: crypto.createHash('sha256').update(key).digest('hex') } : {};
-          answer = await request('connect', { channel, ...identity });
+          answer = await request('connect', { channel });
           if (answer.result) {
             connected = true;
             if (socket.destroyed) return void request('disconnect', { channel }).catch(() => {});
-            socket.setTimeout(identity.codex_id || identity.client_id ? 0 : 30 * 60 * 1000);
+            socket.setTimeout(0);
           }
         } else {
           const { method, params } = msg;
           if (typeof method !== 'string' || !params || Array.isArray(params) ||
             typeof params !== 'object') return socket.destroy();
           answer = await request('call', { channel, method, params }, controller.signal);
+          if (answer.error?.code === 'access_ended') return socket.end(JSON.stringify(answer) + '\n');
         }
         const line = JSON.stringify(answer) + '\n';
         if (connected) socket.write(line);

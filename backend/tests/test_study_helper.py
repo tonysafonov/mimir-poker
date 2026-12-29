@@ -37,7 +37,6 @@ def test_mcp_survives_desktop_closing_between_calls(monkeypatch):
     sock, peer = socket.socketpair()
     desktop.resources.enter_context(sock)
     desktop.stream = desktop.resources.enter_context(sock.makefile("rwb"))
-    desktop.code = "123456"
     peer.close()
     client = helper.Mcp(desktop)
     client.dispatch(dict(jsonrpc="2.0", id=1, method="initialize", params={"protocolVersion": "2025-11-25"}))
@@ -46,9 +45,9 @@ def test_mcp_survives_desktop_closing_between_calls(monkeypatch):
     result = client.dispatch(request)["result"]
     assert result["isError"]
     assert json.loads(result["content"][0]["text"])["code"] == "app_closed"
-    assert desktop.stream is None and desktop.code is None and sock.fileno() == -1
+    assert desktop.stream is None and sock.fileno() == -1
     assert client.dispatch(dict(jsonrpc="2.0", id=3, method="ping"))["result"] == {}
-    # A later read must start a new connection, never reuse the old approval.
+    # A later read must start a new connection, never reuse the old socket.
     monkeypatch.setattr(desktop, "connect", lambda: helper.error("busy", "Another client is waiting."))
     retry = client.dispatch({**request, "id": 4})["result"]
     assert json.loads(retry["content"][0]["text"])["code"] == "busy"

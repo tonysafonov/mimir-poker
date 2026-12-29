@@ -78,18 +78,11 @@ try {
   const { imported } = await desktop('study/v1/sample?workspace_id=1', {});
   assert.equal(imported, 700);
   stop = await startBroker(backendRequest(port, session, key), home);
-  async function approve(message, remember = false) {
-    const { result: waiting } = await desktop('platform/v1/status?workspace_id=1');
-    assert.equal(waiting.state, 'waiting');
-    assert(message.includes(waiting.code));
-    if (remember) assert.equal(waiting.can_remember, true);
-    const { result } = await desktop('platform/v1/preview-database', { workspace_id: 1, session_type: 'cash' });
-    const approval = await desktop('platform/v1/approve', {
-      workspace_id: 1, code: waiting.code, preview: result.preview, analytics_confirmed: true, remember_codex: remember,
-    });
-    assert.ok(approval.result);
+  async function setServer(enabled) {
+    const { result } = await desktop('platform/v1/switch', { workspace_id: 1, enabled });
+    assert.equal(result.enabled, enabled);
   }
-  clientEnv.MIMIR_CODEX_KEY = randomBytes(32).toString('hex');
+  const errorCode = reply => JSON.parse(reply.content[0].text).code;
   let mcp = guest(executable, [...prefix, 'mcp']);
   let id = 0;
   async function rpc(method, params) {
@@ -108,8 +101,8 @@ try {
   const tools = (await rpc('tools/list', {})).tools.map(t => t.name);
   assert.deepEqual(tools.sort(), ['connect', 'describe', 'query']);
   const first = await tool('connect');
-  assert(first.isError);
-  await approve(first.content[0].text);
+  assert.equal(errorCode(first), 'mcp_disabled');
+  await setServer(true);
   assert.equal((await tool('connect')).structuredContent.session_type, 'cash');
   const catalog = (await tool('describe')).structuredContent;
   assert(catalog.tables.some(t => t.name === 'decisions'));
@@ -129,13 +122,9 @@ try {
   assert.equal(stats.structuredContent.truncated, false);
   assert((await query('SELECT raw_text FROM hands')).isError);
   assert((await query('DELETE FROM hands')).isError);
-  await desktop('platform/v1/stop', {});
-  const errorCode = reply => JSON.parse(reply.content[0].text).code;
-  assert.equal(errorCode(await query(count)), 'access_ended');
-  const pending = await tool('connect');
-  assert.equal(errorCode(pending), 'approval_required');
-  await approve(pending.content[0].text, true);
-  assert.equal((await tool('connect')).structuredContent.expires_at, 0);
+  assert.equal((await tool('connect', { session_type: 'tournament' })).structuredContent.session_type, 'tournament');
+  assert.deepEqual((await query(count)).structuredContent.rows, [[0]]);
+  assert.equal((await tool('connect')).structuredContent.session_type, 'cash');
   const original = mcp;
   mcp = guest(executable, [...prefix, 'mcp']);
   await initialize();
@@ -144,19 +133,19 @@ try {
   const second = mcp;
   mcp = original;
   assert.deepEqual((await query(count)).structuredContent.rows, [[700]]);
-  await desktop('platform/v1/revoke-codex', {});
+  await setServer(false);
   assert.equal(errorCode(await query(count)), 'access_ended');
   await original.close();
   mcp = second;
   assert.equal(errorCode(await tool('connect')), 'access_ended');
   await mcp.close();
 
-  // A fresh connection requires a separate grant. Run the actual Python SDK over JSONL.
+  // The Python SDK follows the same switch over JSONL.
   const source = [
     'from mimir_poker import Client, MimirError', 'import json, sys',
     'with Client(sys.argv[1:]) as c:',
     '    try: c.connect()',
-    '    except MimirError as e: print(json.dumps(str(e)), flush=True)',
+    '    except MimirError as e: print(json.dumps(e.code), flush=True)',
     '    input()',
     '    assert c.connect()["connected"]',
     '    assert c.describe("hands")["tables"][0]["columns"]',
@@ -164,7 +153,8 @@ try {
     '    input()',
   ].join('\n');
   const sdk = guest(python, ['-c', source, executable, ...prefix]);
-  await approve(await sdk.read());
+  assert.equal(await sdk.read(), 'mcp_disabled');
+  await setServer(true);
   sdk.write(true);
   assert.deepEqual(await sdk.read(), [[700]]);
   sdk.write(true);

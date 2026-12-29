@@ -56,7 +56,7 @@ test('a socket must authenticate and cannot choose the backend channel or operat
   ]);
 });
 
-test('Codex key is bound only during handshake and never reaches the desktop API in clear text', async t => {
+test('obsolete client credentials have no effect on the broker', async t => {
   const dir = await fs.mkdtemp(path.join(process.platform === 'darwin' ? '/tmp' : os.tmpdir(), 'mp-'));
   const calls = [];
   const close = await startBroker(async (op, body) => {
@@ -73,7 +73,7 @@ test('Codex key is bound only during handshake and never reaches the desktop API
   socket.write(JSON.stringify({ method: 'connect', params: {}, codexKey: 'spoof' }) + '\n');
   await lines.next();
   socket.end();
-  assert.equal(calls[0].body.codex_id, require('node:crypto').createHash('sha256').update(codexKey).digest('hex'));
+  assert.deepEqual(Object.keys(calls[0].body), ['channel']);
   assert.equal(calls[1].body.codex_id, undefined);
   assert.ok(!JSON.stringify(calls).includes(codexKey));
 });

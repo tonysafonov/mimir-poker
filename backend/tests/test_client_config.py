@@ -1,4 +1,3 @@
-import hashlib
 import json
 import os
 import sys
@@ -28,19 +27,18 @@ def entry(client, path):
 
 
 @pytest.mark.parametrize('client', cc.CLIENTS)
-def test_install_upgrade_repeat_and_rotate(client, tmp_path):
+def test_setup_only_registers_once(client, tmp_path):
     path = cc.config_path(client)
     assert path.is_relative_to(tmp_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     previous = '# keep\n[mcp_servers.other]\ncommand="existing"\n' if client == 'codex' else '{"mcpServers":{"other":{"args":[]}},"private":"keep"}'
     path.write_text(previous)
-    assert cc.register(client, COMMAND, False, None) is None
+    assert cc.register(client, COMMAND) is None
     assert 'env' not in entry(client, path)
-    digest = cc.register(client, COMMAND, True, None)
     server = entry(client, path)
     assert server['command'] == COMMAND and server['args'] == ['mcp']
-    key = next(iter(server['env'].values()))
-    assert len(key) == 64 and hashlib.sha256(key.encode()).hexdigest() == digest
+    if client == 'cursor':
+        assert path == tmp_path / '.cursor/mcp.json'
     if os.name != 'nt':
         assert path.stat().st_mode & 0o077 == 0
     if client == 'codex':
@@ -49,24 +47,23 @@ def test_install_upgrade_repeat_and_rotate(client, tmp_path):
         doc = json.loads(path.read_text())
         assert doc['private'] == 'keep' and doc['mcpServers']['other'] == {'args': []}
     before = path.read_bytes()
-    assert cc.register(client, COMMAND, True, digest) == digest
+    cc.register(client, COMMAND)
     assert path.read_bytes() == before
-    assert cc.register(client, COMMAND, True, None) != digest
 
 
 @pytest.mark.parametrize('client', cc.CLIENTS)
 def test_new_config_and_conflicts(client):
     path = cc.config_path(client)
     cmd = r'C:\Program Files\Тест\backend.exe'
-    assert cc.register(client, cmd, True, None)
+    cc.register(client, cmd)
     assert entry(client, path)['command'] == cmd
     original = path.read_bytes()
     with pytest.raises(Denied):
-        cc.register(client, COMMAND, True, None)
+        cc.register(client, COMMAND)
     assert path.read_bytes() == original
     path.write_text('not valid [')
     with pytest.raises(Denied):
-        cc.register(client, COMMAND, False, None)
+        cc.register(client, COMMAND)
     assert path.read_text() == 'not valid ['
 
 

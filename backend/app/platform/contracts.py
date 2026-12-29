@@ -1,11 +1,10 @@
 """Mimir MCP 2.0. Regenerate tools.json with python -m app.platform.contracts."""
 import json
 from pathlib import Path
-from typing import Annotated, Any, Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-Handle = Annotated[str, Field(pattern=r'^[a-zA-Z0-9_-]{12,40}$')]
 Session = Literal['cash', 'tournament']
 MAX_SQL = 12_000
 MAX_ROWS = 1_000
@@ -15,6 +14,10 @@ TIMEOUT_MS = 5_000
 
 class Model(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
+
+
+class Connect(Model):
+    session_type: Session = 'cash'
 
 
 class Describe(Model):
@@ -59,10 +62,10 @@ class Result(Model):
 
 
 TOOLS = {
-    'connect': (Model, Connected,
-                'Connect to Mimir Poker. If approval_required, show the code, wait for the user to '
-                'approve in Settings → Connections, then call connect again on the same client. '
-                'Access is read-only for one database and game type. expires_at is Unix seconds or 0 for remembered access.'),
+    'connect': (Connect, Connected,
+                'Connect to local Mimir Poker. Choose cash (default) or tournament for this connection. '
+                'Call again to change format. If mcp_disabled, ask the user to turn on MCP in Settings → Connections. '
+                'Access is read-only. expires_at is 0 while enabled.'),
     'describe': (Describe, Catalog,
                  'List the approved poker tables and their joins. Supply table to get its column types, '
                  'units and definitions. Use players.is_hero to identify the hero.'),
