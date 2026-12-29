@@ -19,6 +19,7 @@ _SCOPED = re.compile(r"session_scope|is_tournament|session_type|hp_scope|hands_s
 
 # Modules whose reads mean every hand, cash and tournament
 UNSCOPED = {
+    "api/study.py": "sample import requires a workspace empty of cash and tournament hands",
     "clock_db.py": "re-localises every stored time after a time zone change (a write)",
     "config_sections.py": "'has the database any hands' for the rebuild-required check",
     "data_version.py": "the data fingerprint: changes with every hand",
@@ -54,6 +55,8 @@ READS = {
     "api/session_types.py": 1,
     "api/sessions.py": 2,
     "api/stats.py": 5,
+    "api/study.py": 1,  # sample import checks the whole workspace for emptiness
+    "study.py": 5,  # six-max cash scope and sequence / opener seats
     "api/workspaces.py": 2,       # + Data's hands by month (cash and tournament counted apart)
     "bet_facts_backfill.py": 6,   # the fill reads every hand of both types (UNSCOPED)
     "unsupported_hands.py": 3,    # moves a room no longer read out of the stats (UNSCOPED)
@@ -82,12 +85,13 @@ READS = {
     "opponents_field.py": 2,      # the Field: the distinct field players and the scope's hands
                                   # (Target.hp_scope); the aggregate pass is in api/general.py
     "player_classification.py": 3,  # + the main blind per hand for bb_hands (cash rows)
-    "player_notes.py": 8,         # + optional six-max cash sample (hp and hands),
+    "player_notes.py": 9,         # + optional six-max cash sample (hp and hands),
                                   # the name card's hands (hp_scope), won from you and its
-                                  # hero-seat subquery (hp_scope); + a note's hand_id exists
+                                  # hero-seat subquery and currency join (hp_scope); + a note's hand_id exists
                                   # (by id, in its workspace or any: no screen reads); + a
                                   # workspace-less link's hand still stored (unlink_workspace)
-    "reports/chain.py": 16,        # + HU_SQL: players seated per hand (heads-up positions);
+    "reports/chain.py": 18,        # + case currency (workspace, target.hp_scope and case_row_filter)
+                                  # + HU_SQL: players seated per hand (heads-up positions);
     #                                the `nohu` seat count (same read); the `bounty` step's hand lines
     #                                (tournament rows only: t_bounty_won);
                                   # a subquery of the scoped hand_players rows (same hand), reads no other hand

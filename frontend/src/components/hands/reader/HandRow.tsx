@@ -77,7 +77,7 @@ function HandRow({ hand: h, selected, tournament, wrapLine = false, onSelect }: 
           </span>
           <HandMoneyChips cashDrop={h.cash_drop} cashout={h.is_cashout} />
           {Math.abs(money) >= (tournament ? 0.5 : 0.005) && (
-            <span className={cn('shrink-0 tabular-nums', toneClass(handMoneyTone(money, tournament)))}>{handMoney(money, tournament)}</span>
+            <span className={cn('shrink-0 tabular-nums', toneClass(handMoneyTone(money, tournament)))}>{handMoney(money, tournament, h.stakes)}</span>
           )}
         </span>
       )}

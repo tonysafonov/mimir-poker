@@ -40,7 +40,7 @@ export function StatNumber({ stat }: { stat: SpotStat }) {
       value={stat.value}
       title={stat.value === null ? undefined : timeStatHint(stat.id)}
       sample={showsSample(stat.format) ? stat.sample : null}
-      text={formatSpotValue(stat.value, stat.format, stat.sample)}
+      text={formatSpotValue(stat.value, stat.format, stat.sample, stat.currency)}
       tone={tone ?? 'default'}
       sampleDot
     />

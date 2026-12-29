@@ -122,7 +122,7 @@ test('scopeBrief: sums the rows; no rows is zero', () => {
   const r = (won: number, ev: number) => ({ won, won_ev: ev, won_bb: won * 10, won_ev_bb: ev * 10 } as SessionRow);
   const b = scopeBrief([r(5, 2), r(-1, 1)]);
   assert.deepEqual([b.result, b.ev, b.luck, b.resultBb, b.evBb], [4, 3, 1, 40, 30]);
-  assert.deepEqual(scopeBrief([]), { result: 0, ev: 0, luck: 0, resultBb: 0, evBb: 0 });
+  assert.deepEqual(scopeBrief([]), { currency: 'USD', result: 0, ev: 0, luck: 0, resultBb: 0, evBb: 0 });
 });
 
 test('ignoredScope: names the clean view, which the list ignores too', () => {

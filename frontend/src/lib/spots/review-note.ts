@@ -62,7 +62,7 @@ function sampleText(response: SpotResponse | null): string {
   return `${handCount(sample.hands, grouped)} (${sample.label})`;
 }
 
-const statText = (stat: SpotStat | null) => (stat ? formatSpotValue(stat.value, stat.format) : '--');
+const statText = (stat: SpotStat | null) => (stat ? formatSpotValue(stat.value, stat.format, stat.sample, stat.currency) : '--');
 
 function startLine(moment: WorkMoment): string {
   if (moment.checkpoint_name !== null) return t('Counted from: {at}, checkpoint "{name}"', { at: clock(moment.at), name: moment.checkpoint_name });

@@ -17,6 +17,7 @@ import type { HandListParams, HandSummary } from '@/lib/api';
 import { targetOf } from '@/lib/players/target';
 import type { ReportQuery } from '@/lib/reports/types';
 import type { SessionRow } from '@/lib/sessions/types';
+import { sessionCurrency } from './days';
 import { moneyTone } from '@/lib/format';
 import type { BiggestCall, BiggestCallsParams } from './types';
 
@@ -137,17 +138,18 @@ export function neighbourHand(list: readonly FactHand[], hand: HandSummary, step
 }
 
 export interface ResultBrief {
-  result: number;
-  ev: number;
+  currency?: string | null;
+  result: number | null;
+  ev: number | null;
   /** Result minus all-in EV: what the cards added or took on all-ins. */
-  luck: number;
+  luck: number | null;
   resultBb: number;
   evBb: number;
 }
 
 /** Money or chips as the row states them (cash money, a tournament list chips). */
 export function resultBrief(row: Pick<SessionRow, 'won' | 'won_ev' | 'won_bb' | 'won_ev_bb'>): ResultBrief {
-  return { result: row.won, ev: row.won_ev, luck: row.won - row.won_ev, resultBb: row.won_bb, evBb: row.won_ev_bb };
+  return { result: row.won, ev: row.won_ev, luck: row.won === null || row.won_ev === null ? null : row.won - row.won_ev, resultBb: row.won_bb, evBb: row.won_ev_bb };
 }
 
 export type LuckWords = 'below' | 'above' | 'even';
@@ -164,5 +166,14 @@ export function luckWords(luck: number, digits = 2): LuckWords {
 /** The listed sessions together, in the rows' unit. */
 export function scopeBrief(rows: readonly SessionRow[]): ResultBrief {
   const sum = (pick: (r: SessionRow) => number) => rows.reduce((t, r) => t + pick(r), 0);
-  return resultBrief({ won: sum((r) => r.won), won_ev: sum((r) => r.won_ev), won_bb: sum((r) => r.won_bb), won_ev_bb: sum((r) => r.won_ev_bb) });
+  const currency = sessionCurrency(rows);
+  return {
+    currency,
+    ...resultBrief({
+      won: currency ? sum((r) => r.won ?? 0) : null,
+      won_ev: currency ? sum((r) => r.won_ev ?? 0) : null,
+      won_bb: sum((r) => r.won_bb),
+      won_ev_bb: sum((r) => r.won_ev_bb),
+    }),
+  };
 }

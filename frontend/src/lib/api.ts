@@ -73,17 +73,17 @@ export interface GraphPoint {
   cumulative_jackpot_bb: number;
   cumulative_showdown_bb: number;
   cumulative_nonshowdown_bb: number;
-  cumulative_usd: number;
-  cumulative_ev_usd: number;
-  cumulative_rake_usd: number;
-  cumulative_jackpot_usd: number;
-  cumulative_showdown_usd: number;
-  cumulative_nonshowdown_usd: number;
+  cumulative_usd: number | null;
+  cumulative_ev_usd: number | null;
+  cumulative_rake_usd: number | null;
+  cumulative_jackpot_usd: number | null;
+  cumulative_showdown_usd: number | null;
+  cumulative_nonshowdown_usd: number | null;
   /** Won + rakeback (Rake Paid x the account's Configuration > Rakeback percent) + Configuration >
    *  Bonuses dated within the graphed days (backend api/reports.graph_series); equals Won on a
    *  tournament graph. Optional: absent from older cached responses and the landing mocks. */
   cumulative_rakeback_bb?: number;
-  cumulative_rakeback_usd?: number;
+  cumulative_rakeback_usd?: number | null;
 }
 
 export interface VarianceStats {
@@ -103,6 +103,8 @@ export interface SessionMarker {
 }
 
 export interface GraphResponse {
+  /** Null for several cash currencies. The legacy *_usd fields are then null too. */
+  currency?: string | null;
   /** The points the chart draws (at most ~1000, always including the last hand), not one per hand. */
   points: GraphPoint[];
   /** Session markers and variance cover every hand. */
@@ -734,6 +736,7 @@ export interface FilterOptions {
 }
 
 export interface StakeBreakdown {
+  currency?: string;
   stakes: string;
   game_mode: string;
   bb_amount: number;
@@ -750,6 +753,7 @@ export interface StakeBreakdown {
 }
 
 export interface MonthBreakdown {
+  currency?: string;
   month: string;
   hands: number;
   won_bb: number;
@@ -764,6 +768,7 @@ export interface MonthBreakdown {
 }
 
 export interface PositionBreakdown {
+  currency?: string;
   position: string;
   hands: number;
   won_bb: number;
@@ -813,16 +818,17 @@ export async function getResultsBreakdown(params?: {
 // ── Cash Drop Types ──────────────────────────────────────────────────
 
 export interface CashDropSummary {
+  currency?: string | null;
   total_hands: number;
   cash_drop_hands: number;
   eligible_hands: number;
   pots_won: number;
   total_paid_bb: number;
-  total_paid_usd: number;
+  total_paid_usd: number | null;
   total_received_bb: number;
-  total_received_usd: number;
+  total_received_usd: number | null;
   net_bb: number;
-  net_usd: number;
+  net_usd: number | null;
   frequency: number;
   avg_drop_bb: number;
   hero_vpip_pct: number | null;
@@ -840,7 +846,7 @@ export interface CashDropSummary {
 export interface CashDropTypeBreakdown {
   drop_bb: number;
   count: number;
-  total_usd: number;
+  total_usd: number | null;
 }
 
 export interface CashDropRangeCategory {
@@ -1038,6 +1044,7 @@ export interface PlayerSummary {
    * Hand2Note's player dialog columns (backend PlayerSummary). Cash: Won EV (money), bb/100 EV,
    * Won from Hero (money); tournament: tournament count, Chip EV per tournament. Null for the other type.
    */
+  currency?: string | null;
   won_ev?: number | null;
   bb100_ev?: number | null;
   won_from_hero?: number | null;

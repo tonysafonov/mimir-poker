@@ -5,9 +5,9 @@ Mimir Poker's own code, in source and compiled form, is licensed under the
 GNU Affero General Public License v3.0 only (AGPL-3.0-only). See LICENSE.
 Source code is available at https://github.com/tonysafonov/mimir-poker.
 
-The source tree includes a placeholder logo and derivative artwork. Permission
-to redistribute that artwork remains unverified. See docs/specs/ASSETS.md in
-the source tree for provenance and regeneration instructions.
+The maintainer confirms permission to distribute the AI-generated artwork and
+its derived icons with Mimir Poker. See docs/specs/ASSETS.md for provenance
+and regeneration instructions.
 
 The list below summarizes the main third-party components. Each has its
 own license. See THIRD-PARTY-LICENSES.txt for the build's individual notices.

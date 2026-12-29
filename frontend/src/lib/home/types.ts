@@ -7,7 +7,7 @@
  * the player's study work (read by the study badges). VPIP, money and the graph come from the screens' own endpoints, so
  * Home and Stats can't disagree. Mimir Poker's own figures: nothing here has a Hand2Note number.
  *
- * Cash records are the most money, tournament records the most big blinds. Badges read bb, so a
+ * Cash records rank by money within one currency, otherwise by bb like tournament records. Badges read bb, so a
  * hand at a low stake can earn one without being the money record. Each kind is at most one hand
  * per session type, absent when no hand fits it (see `RecordKind`); records come in
  * `RecordKind` order.
@@ -24,6 +24,7 @@ export interface CareerMilestone {
 
 /** The session the career's best: cash by money, tournaments by bb; null with no winning session. */
 export interface CareerSession {
+  currency?: string | null;
   start: string;
   duration_s: number;
   hands: number;

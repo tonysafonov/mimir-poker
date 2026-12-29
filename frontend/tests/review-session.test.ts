@@ -65,7 +65,7 @@ test('weekStart: the Monday of the week', () => {
 test('periodTotals: this week and this month by start day; cash sums money', () => {
   const rows = [row('2026-11-10T10:00:00', 1.5, 200), row('2026-11-07T22:19:28', 0.53, 1022), row('2026-11-06T16:35:54', -3.88, 421), row('2026-10-31T23:00:00', -2, 50)];
   const { week, month } = periodTotals(rows, '2026-11-12', false);
-  assert.deepEqual(week, { sessions: 1, hands: 200, won: 1.5, wonBb: 15, tournaments: 0 });
+  assert.deepEqual(week, { currency: 'USD', sessions: 1, hands: 200, won: 1.5, wonBb: 15, tournaments: 0 });
   assert.equal(month.sessions, 3);
   assert.equal(month.hands, 1643);
   assert.ok(Math.abs(month.won - -1.85) < 1e-9);

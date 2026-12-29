@@ -9,7 +9,7 @@ import { getHeroes, getPlayers, getSites, updatePlayerNotes, type PlayerFilterPa
 import { PLAYER_CLASSES } from '@/lib/config/types';
 import { classDot } from '@/lib/players/class-colors';
 import { cn } from '@/lib/utils';
-import { count, formatMoney, formatNumber, grouped, plural } from '@/lib/format';
+import { cashSymbol, count, formatMoney, formatNumber, grouped, plural } from '@/lib/format';
 import { getAliasTargets, getPlayerIds } from '@/lib/players/api';
 import {
   EMPTY_BASE_FILTER, baseFilterParams, foundSummary, historyOf, isBaseFilterSet, pushHistory, rangeSections, redoHistory, undoHistory,
@@ -84,7 +84,7 @@ function usePickerPlayers(session: SessionType, q: string, sort: PickerSort, fil
       return {
         id: p.id, username: p.username, site: p.site ?? acc?.site_name ?? fallbackSite, hands: p.hands,
         vpip: p.vpip, pfr: p.pfr, last_seen: p.last_seen, hero: !!acc, marker: p.marker ?? null,
-        won_ev: p.won_ev ?? null, bb100_ev: p.bb100_ev ?? null, won_from_hero: p.won_from_hero ?? null,
+        currency: p.currency, won_ev: p.won_ev ?? null, bb100_ev: p.bb100_ev ?? null, won_from_hero: p.won_from_hero ?? null,
         tournaments: p.tournaments ?? null, chip_ev_t: p.chip_ev_t ?? null,
       };
     });
@@ -117,7 +117,7 @@ const roomColumn = col.accessor('room', { header: t('Room'), size: 100, meta: { 
 const handsColumn = col.accessor('hands', { header: t('Hands'), size: 70, meta: { numeric: true }, cell: (i) => count(i.getValue()) });
 const vpipColumn = col.accessor('vpip', { header: 'VPIP', size: 60, meta: { numeric: true }, cell: statCell<PickerRow>((r) => r.hands) });
 const pfrColumn = col.accessor('pfr', { header: 'PFR', size: 60, meta: { numeric: true }, cell: statCell<PickerRow>((r) => r.hands) });
-const money = (v: number | null) => (v == null ? '' : formatMoney(v));
+const money = (v: number | null, currency?: string | null) => (v == null ? '' : formatMoney(v).replace('$', cashSymbol(currency ?? undefined)));
 
 /**
  * Hand2Note's player dialog columns (its cash and tournament stat sets, the
@@ -127,10 +127,10 @@ const money = (v: number | null) => (v == null ? '' : formatMoney(v));
  */
 const CASH_COLUMNS = col.columns([
   nameColumn, roomColumn, handsColumn, vpipColumn, pfrColumn,
-  col.accessor('won_ev', { header: 'Won EV', size: 84, meta: { numeric: true, tone: 'winnings' }, cell: (i) => money(i.getValue()) }),
+  col.accessor('won_ev', { header: 'Won EV', size: 84, meta: { numeric: true, tone: 'winnings' }, cell: (i) => money(i.getValue(), i.row.original.currency) }),
   col.accessor('bb100_ev', { header: 'bb/100 EV', size: 80, meta: { numeric: true }, cell: statCell<PickerRow>((r) => r.hands, 'bb100') }),
   col.accessor('won_from_hero', {
-    header: 'Won from Hero', size: 100, meta: { numeric: true, tone: 'winnings', title: t('What the player won from you') }, cell: (i) => money(i.getValue()),
+    header: 'Won from Hero', size: 100, meta: { numeric: true, tone: 'winnings', title: t('What the player won from you') }, cell: (i) => money(i.getValue(), i.row.original.currency),
   }),
 ]);
 const TOURNAMENT_COLUMNS = col.columns([

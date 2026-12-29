@@ -29,6 +29,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app import player_markers as pm
+from app.cash_currency import CASH_CURRENCY, single_currency
 from app.room_names import room_name
 from app.stat_registry import VALID_SQL
 from app.targets import Target
@@ -151,6 +152,7 @@ class NameCard(BaseModel):
     color_tag: str | None
     stats: NameStats | None
     hands_with_you: int
+    won_from_you_currency: str | None = None
     won_from_you: float | None
     won_from_you_ci: list[float] | None
     # The unit of `won_from_you` and its interval: the session type's ('money' = the cash
@@ -440,7 +442,7 @@ def _class_parts(rules, color_tag, cls) -> tuple[str, MarkerRef | None, str | No
 
 
 def _won_from_you(db, ws: int, player_id: int, users: list[int],
-                  target: Target) -> tuple[int, float | None, list[float] | None]:
+                  target: Target) -> tuple[int, float | None, list[float] | None, str | None]:
     """(shared hands, won from the hero accounts, its 95% interval) of a non-hero player, in the
     hand currency of the session type: money in cash, chips in tournaments (FIELD.md §14.3).
 
@@ -453,12 +455,13 @@ def _won_from_you(db, ws: int, player_id: int, users: list[int],
     1.96 x SD per shared hand x sqrt(n) around the total (Not checked against Hand2Note:
     chosen); none under 2 hands."""
     if not users:
-        return 0, None, None
-    n, total, sd = db.execute(f"""
-        SELECT COUNT(*), SUM(x), stddev_samp(x) FROM (
-            SELECT CASE WHEN hp.h2n_vs_seat = hu.seat
+        return 0, None, None, None
+    n, total, sd, codes = db.execute(f"""
+        SELECT COUNT(*), SUM(x), stddev_samp(x), LIST(DISTINCT currency) FROM (
+            SELECT {CASH_CURRENCY} AS currency, CASE WHEN hp.h2n_vs_seat = hu.seat
                         THEN CAST(COALESCE(hp.h2n_won_from_ref, 0) AS DOUBLE) ELSE 0.0 END AS x
             FROM hand_players hp
+            JOIN hands h ON h.id = hp.hand_id AND h.workspace_id = hp.workspace_id
             JOIN (SELECT u.hand_id, MIN(u.seat) AS seat FROM hand_players u
                   WHERE u.workspace_id = ? AND u.player_id = ANY(?::INTEGER[])
                     AND {target.hp_scope("u")}
@@ -467,13 +470,14 @@ def _won_from_you(db, ws: int, player_id: int, users: list[int],
               AND {VALID_SQL}
         )""", [ws, users, ws, player_id]).fetchone()
     n = int(n or 0)
-    if n == 0:
-        return n, None, None
+    currency = None if target.is_tournament else single_currency(codes or [])
+    if n == 0 or (currency is None and not target.is_tournament):
+        return n, None, None, currency
     won = round(float(total or 0.0), 2)
     if n < 2 or sd is None or not math.isfinite(float(sd)):
-        return n, won, None
+        return n, won, None, currency
     half = CI_Z * float(sd) * math.sqrt(n)
-    return n, won, [round(won - half, 2), round(won + half, 2)]
+    return n, won, [round(won - half, 2), round(won + half, 2)], currency
 
 
 def name_card(db, ws: int, player_id: int, session: str) -> NameCard | None:
@@ -509,9 +513,9 @@ def name_card(db, ws: int, player_id: int, session: str) -> NameCard | None:
     users = hero_account_ids(db, ws)
     is_hero = player_id in users
     if is_hero:
-        shared, won, ci = 0, None, None
+        shared, won, ci, currency = 0, None, None, None
     else:
-        shared, won, ci = _won_from_you(db, ws, player_id, users, target)
+        shared, won, ci, currency = _won_from_you(db, ws, player_id, users, target)
     cohort, marker, source = _class_parts(pm.get_rules(db), row[4], cls)
     site = room_name(row[3])
     return NameCard(
@@ -523,6 +527,7 @@ def name_card(db, ws: int, player_id: int, session: str) -> NameCard | None:
         cohort=cohort,
         marker=marker, marker_source=source, color_tag=row[4],
         stats=name_stats(cls),
+        won_from_you_currency=currency,
         hands_with_you=shared, won_from_you=won, won_from_you_ci=ci,
         won_from_you_unit="chips" if target.is_tournament else "money",
         notes=note_summaries(db, [player_id])[player_id],

@@ -84,7 +84,7 @@ export default function HandPanel({
         ) : (
           <>
             <div className="mb-2">
-              <HandResultLine wonBb={owner?.won_bb ?? 0} evBb={evBb} isCashout={!!owner?.is_cashout} bbAmount={hand.bb_amount} chips={isChipStakes(hand.stakes)} />
+              <HandResultLine wonBb={owner?.won_bb ?? 0} evBb={evBb} isCashout={!!owner?.is_cashout} bbAmount={hand.bb_amount} stakes={hand.stakes} chips={isChipStakes(hand.stakes)} />
             </div>
             <HandActionsDisplay actions={hand.actions} board={hand.board} extraBoards={hand.extra_boards} owner={owner} pots={pots} />
             <div className="mt-3">

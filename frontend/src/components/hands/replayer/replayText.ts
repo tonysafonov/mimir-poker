@@ -1,21 +1,21 @@
 import { t } from '@/lib/i18n';
-/** Replayer wording: amounts in BB or dollars, seat action labels, and the caption for each step. Pure, for tests. */
-import { bb, usd } from '@/lib/format';
+/** Replayer wording: amounts in BB or cash, seat action labels, and the caption for each step. Pure, for tests. */
+import { bb, moneyGrouped, stakesCurrency } from '@/lib/format';
 import { SUIT_SYMBOL } from '@/lib/suits';
 import type { ActionVerb, ReplayEvent, SeatAction } from './useReplayerState';
 
 export interface AmountFormat {
   showBb: boolean;
-  /** Big blind in dollars (for the $ view). */
+  stakes?: string;
   bbAmount: number;
 }
 
 /** "2.5" (BB) or "$0.25". */
 export function amountText(valueBb: number, f: AmountFormat): string {
-  return f.showBb ? bb(valueBb, 2) : usd(valueBb * f.bbAmount, 2);
+  return f.showBb ? bb(valueBb, 2) : moneyGrouped(valueBb * f.bbAmount, stakesCurrency(f.stakes));
 }
 
-/** Unit suffix after a BB amount; dollars carry their own sign. */
+/** Unit suffix after a BB amount; amounts carry their own sign. */
 export function unitText(f: AmountFormat): string {
   return f.showBb ? 'bb' : '';
 }

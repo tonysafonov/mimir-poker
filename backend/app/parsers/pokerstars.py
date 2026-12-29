@@ -789,10 +789,15 @@ def parse_hand_history(hand_text: str) -> ParsedHand:
         bb_amount = Decimal(m.group(3))
         played_at_utc = header_utc(lines[0][m.start(4):])
 
+        # Preserve the header currency for stake filters and the cash ledger.
+        # This changes the label only. Never convert amounts between currencies.
+        label = m.group(0).partition("(")[2].partition(")")[0]
+        symbol = "€" if "€" in label or "EUR" in label else "£" if "£" in label or "GBP" in label else "$"
+
         def _fmt_stake(d: Decimal) -> str:
             if d == d.to_integral_value():
-                return f"${int(d)}"
-            return f"${d:.2f}"
+                return f"{symbol}{int(d)}"
+            return f"{symbol}{d:.2f}"
         stakes = f"{_fmt_stake(sb_amount)}/{_fmt_stake(bb_amount)}"
         R, num = _CASH, Decimal
         m = RE_TABLE.search(lines[1])

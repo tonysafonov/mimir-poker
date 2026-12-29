@@ -3,7 +3,7 @@
  * player's to show: both start on in the share dialog (money off while Home hides it), and
  * `sharedCard` drops whichever is switched off.
  */
-import { fixed, grouped, signedUsdGrouped, usdGrouped } from '@/lib/format';
+import { fixed, grouped, signedMoneyGrouped, usdGrouped } from '@/lib/format';
 import type { SessionType } from '@/lib/players/types';
 import type { SpotResponse } from '@/lib/reports/types';
 import type { TournamentRow } from '@/lib/tournaments/types';
@@ -94,7 +94,7 @@ export function playerCard(args: {
   const earned = badges.filter((b) => b.earned > 0).length;
   const money: CardMoney[] = [];
   const main = curves.find((c) => c.points.length > 0);
-  if (type === 'cash' && cashWon !== null && career.cash) money.push({ label: t('Cash'), value: signedUsdGrouped(cashWon), amount: cashWon, verdict: true });
+  if (type === 'cash' && cashWon !== null && career.cash) money.push({ label: t('Cash'), value: signedMoneyGrouped(cashWon, spot?.currency ?? undefined), amount: cashWon, verdict: true });
   if (type === 'tournament' && main) {
     const total = main.points[main.points.length - 1].total;
     money.push({ label: t('Tournaments'), value: moneyIn(total, main.currency), amount: total, verdict: tournamentVerdict });

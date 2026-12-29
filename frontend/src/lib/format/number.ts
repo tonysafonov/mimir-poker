@@ -93,6 +93,14 @@ export function signedUsdGrouped(value: number, digits = 2): string {
 /** Symbols of the currencies money is entered or played in (the Money tab); others print their code. */
 const CURRENCY_SYMBOLS: Readonly<Record<string, string>> = { USD: '$', EUR: '€', GBP: '£', CAD: 'C$', CNY: '¥', INR: '₹' };
 
+export function cashSymbol(currency = 'USD'): string {
+  return CURRENCY_SYMBOLS[currency] ?? currency;
+}
+
+export function stakesCurrency(stakes?: string | null): string {
+  return stakes?.startsWith('€') ? 'EUR' : stakes?.startsWith('£') ? 'GBP' : 'USD';
+}
+
 /** `usdGrouped` in a currency: moneyGrouped(-3.5, 'EUR') -> "-€3.50"; an unknown code -> "-3.50 XYZ". */
 export function moneyGrouped(value: number, currency = 'USD', digits = 2): string {
   const s = usdGrouped(value, digits);

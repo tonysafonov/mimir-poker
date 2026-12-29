@@ -1,9 +1,9 @@
-"""Build the Mimir Poker brand assets from the placeholder logo raster.
+"""Build the Mimir Poker brand assets from the project logo raster.
 
     python3 frontend/scripts/brand/make_assets.py   (from the repo root; needs Pillow)
 
 Input:  frontend/src/assets/brand/mimir-logo.webp (1024x1024, transparent; AI-generated
-        placeholder until the illustrator's vector arrives).
+        source described in docs/specs/ASSETS.md).
 Output: the full logo as PNG, a mascot-only crop, the desktop app icon (build/icon.png,
         .icns via iconutil on macOS, .ico), PNG exports of the hand-drawn mini mark
         (frontend/src/assets/brand/mimir-mark.svg) for favicons. Run render-og.mjs for

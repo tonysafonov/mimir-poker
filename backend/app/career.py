@@ -17,6 +17,7 @@ import json
 
 from app.api.saved_spots import settings_key
 from app.api.sessions import list_sessions
+from app.cash_currency import CASH_CURRENCY, single_currency
 from app.concurrency import heavy_slot
 from app.hand_value import (MADE_FLUSH, MADE_FULL_HOUSE, MADE_QUADS, MADE_STRAIGHT,
                             MADE_STRAIGHT_FLUSH, STREET_CATEGORIES, hand_facts)
@@ -156,12 +157,14 @@ def _sessions(db, workspace_id: int, target: Target, who: dict) -> dict:
     res = list_sessions(db, workspace_id, session=target.session, **who)
     rows = res["sessions"]
     won = (lambda s: s.get("won_bb") or 0)
-    # The best session as the records pick a hand: cash by money, tournaments by bb
-    key = (lambda s: s.get("won") or 0) if target.session == SESSION_CASH else won
+    # Rank only comparable amounts across the full career.
+    currency = single_currency(s.get("currency") for s in rows)
+    key = (lambda s: s.get("won") or 0) if currency else won
     top = max(rows, key=key, default=None)
     best = None if top is None or won(top) <= 0 else {
         "start": top["start"], "duration_s": int(top["duration_s"] or 0), "hands": int(top["hands"]),
-        "won": float(top["won"]) if target.session == SESSION_CASH and top.get("won") is not None else None,
+        "currency": currency,
+        "won": float(top["won"]) if currency and top.get("won") is not None else None,
         "won_bb": float(won(top)), "won_ev_bb": float(top.get("won_ev_bb") or 0)}
     return {
         "best_session": best,
@@ -179,7 +182,11 @@ def _facts(db, workspace_id: int, target: Target, who: dict) -> tuple[dict | Non
     allin = f"ABS(({WON_BB}) - ({EV_BB})) >= {_LUCK_MIN_BB}"
     # A cash record is the most money, so a big pot at NL2 doesn't outrank a bigger one at NL25; a
     # tournament hand has no money of its own, so its records go by big blinds. Badges read bb.
+    currency = None
     if target.session == SESSION_CASH:
+        currency = single_currency(r[0] for r in db.execute(
+            f"SELECT DISTINCT {CASH_CURRENCY} {base}", [workspace_id, *params]).fetchall())
+    if currency:
         won, luck = f"CAST({WON_AMOUNT} AS DOUBLE)", f"CAST({WON_AMOUNT} AS DOUBLE) - CAST({EV_AMOUNT} AS DOUBLE)"
     else:
         won, luck = WON_BB, f"({WON_BB}) - ({EV_BB})"

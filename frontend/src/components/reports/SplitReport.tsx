@@ -44,7 +44,7 @@ function valueCell(c: SplitColumn, dimSmall: boolean, percentSign = false) {
     useStatAppearanceVersion();
     const vals = row.original.values;
     const value = (c.id === 'stat_value' ? row.original.shareText : undefined)
-      ?? formatReportValue(vals[c.id], c.format, c.sample ? (vals[c.sample] ?? null) : null);
+      ?? formatReportValue(vals[c.id], c.format, c.sample ? (vals[c.sample] ?? null) : null, c.currency);
     const text = percentSign && c.format === 'pct' && value !== NO_VALUE ? `${value}%` : value;
     if (text === NO_VALUE && !c.winnings) {
       return <span className="text-subtle-foreground" title={splitCellHover(c.id, vals)}>{NO_VALUE}</span>;

@@ -107,7 +107,7 @@ export default function MigrationSection() {
             'Поддержка формата GGPoker не означает, что рум разрешает использовать трекер. Не запускайте Mimir Poker вместе с клиентом GGPoker. Даже после его закрытия нельзя импортировать или конвертировать раздачи GGPoker сторонними программами, делиться историями раздач или давать другим доступ к данным PokerCraft.',
           )}
         </p>
-        <a href={`${REPO_URL}#using-mimir-poker-with-ggpoker`} className="self-start text-highlight hover:underline">
+        <a href={tr(`${REPO_URL}#using-mimir-poker-with-ggpoker`, `${REPO_URL}/blob/main/README.ru.md#mimir-poker-и-ggpoker`)} className="self-start text-highlight hover:underline">
           {tr('Read the restrictions and policy', 'Подробнее об ограничениях и правилах рума')}
         </a>
       </aside>

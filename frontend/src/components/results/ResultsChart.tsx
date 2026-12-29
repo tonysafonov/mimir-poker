@@ -16,8 +16,8 @@ import {
   useYAxisScale,
 } from 'recharts';
 import type { Checkpoint, GraphPoint, SessionMarker, VarianceStats } from '@/lib/api';
-import { fixed, formatClockTime, formatDateTime, grouped, handCount, signedGrouped, signedUsdGrouped, usdGrouped } from '@/lib/format';
-import { graphAmount, graphEndTick, type ChartUnit } from '@/lib/results/graph-prefs';
+import { fixed, formatClockTime, formatDateTime, grouped, handCount, signedGrouped, signedMoneyGrouped, moneyGrouped, cashSymbol } from '@/lib/format';
+import { graphAmount, graphEndTick, isMoney, type ChartUnit } from '@/lib/results/graph-prefs';
 import { CALLOUT_POINTER, calloutBox, endLabelY, type Rect } from '@/lib/results/chart-labels';
 import { chartColors, axisTick } from '@/lib/chart-theme';
 import { ChartTooltipBox } from '@/components/ChartTooltipBox';
@@ -50,7 +50,7 @@ function XTick({ x, y, payload, last }: { x?: number; y?: number; payload?: { va
 
 /** The end label's text: Hand2Note's graph format, or Home's own (`plainMoney`). */
 function endLabelText(value: number, unit: ChartUnit, plainMoney: boolean): string {
-  return !plainMoney ? graphAmount(value, unit, true) : unit === 'usd' ? signedUsdGrouped(value) : signedGrouped(value, unit === 'bb' ? 1 : 0);
+  return !plainMoney ? graphAmount(value, unit, true) : isMoney(unit) ? signedMoneyGrouped(value, unit.toUpperCase()) : signedGrouped(value, unit === 'bb' ? 1 : 0);
 }
 
 /** Home's end label: right of the line's end, in a margin of its own, so it never sits on a line. */
@@ -171,7 +171,7 @@ interface CustomTooltipProps {
 function CustomTooltip({ active, payload, label, unit, tooltipNames, activeSession, plainMoney = false }: CustomTooltipProps) {
   if (!active || !payload?.length) return null;
   const point = payload[0]?.payload as GraphPoint | undefined;
-  const prefix = unit === 'usd' ? '$' : '';
+  const prefix = isMoney(unit) ? cashSymbol(unit.toUpperCase()) : '';
   const suffix = unit === 'bb' ? ' BB' : unit === 'chips' ? ' chips' : '';
   return (
     <ChartTooltipBox>
@@ -194,7 +194,7 @@ function CustomTooltip({ active, payload, label, unit, tooltipNames, activeSessi
         return (
           <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
             <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: entry.color, display: 'inline-block', flexShrink: 0 }} />
-            <span>{name}: {plainMoney && unit === 'usd' ? usdGrouped(entry.value) : `${prefix}${fixed(entry.value, 2)}${suffix}`}</span>
+            <span>{name}: {plainMoney && isMoney(unit) ? moneyGrouped(entry.value, unit.toUpperCase()) : `${prefix}${fixed(entry.value, 2)}${suffix}`}</span>
           </div>
         );
       })}
@@ -366,7 +366,7 @@ export default function ResultsChart({ points: data, sessions, variance, unit, l
         ...d,
         ...(addRake ? {
           neg_rake_bb: -d.cumulative_rake_bb,
-          neg_rake_usd: -d.cumulative_rake_usd,
+          neg_rake_usd: d.cumulative_rake_usd === null ? null : -d.cumulative_rake_usd,
         } : {}),
         ...(addCI ? {
           ci_range: [
@@ -462,7 +462,7 @@ export default function ResultsChart({ points: data, sessions, variance, unit, l
   // Points of interest: the Won line's highest and lowest point (the origin when it never crosses 0)
   const poi = useMemo(() => {
     if (!lines.has('poi') || chartData.length === 0) return null;
-    return wonExtremes(chartData.map((d) => ({ hand: d.hand_number, won: d[mainKey] })));
+    return wonExtremes(chartData.map((d) => ({ hand: d.hand_number, won: d[mainKey] ?? d.cumulative_bb })));
   }, [lines, chartData, mainKey]);
   // Mimir Poker's own format: no call-out at the origin, none on the last point (the end label says it)
   const lastHand = chartData.length > 0 ? chartData[chartData.length - 1].hand_number : 0;
@@ -477,7 +477,7 @@ export default function ResultsChart({ points: data, sessions, variance, unit, l
         if (d.hand_number > m.x) break;
         point = d;
       }
-      return point ? [{ ...m, x: point.hand_number, y: point[mainKey] }] : [];
+      return point ? [{ ...m, x: point.hand_number, y: point[mainKey] ?? point.cumulative_bb }] : [];
     });
   }, [marks, chartData, mainKey]);
 
@@ -563,7 +563,7 @@ export default function ResultsChart({ points: data, sessions, variance, unit, l
         )}
       </div>
       <ResponsiveContainer width="100%" height={height}>
-        <ComposedChart data={chartDataEnriched} margin={{ top: unit === 'bb' || checkpointLines.length > 0 ? 18 : 4, right: plainMoney && endPoint ? endMargin(endLabelText(endPoint[mainKey], unit, true)) : 16, bottom: 4, left: 8 }} onMouseMove={handleChartMouseMove} onMouseLeave={handleChartMouseLeave}>
+        <ComposedChart data={chartDataEnriched} margin={{ top: unit === 'bb' || checkpointLines.length > 0 ? 18 : 4, right: plainMoney && endPoint ? endMargin(endLabelText((endPoint[mainKey] ?? endPoint.cumulative_bb), unit, true)) : 16, bottom: 4, left: 8 }} onMouseMove={handleChartMouseMove} onMouseLeave={handleChartMouseLeave}>
           <defs>
             <linearGradient id="gradientMain" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor={LINE_COLORS.main} stopOpacity={0.25} />
@@ -589,7 +589,7 @@ export default function ResultsChart({ points: data, sessions, variance, unit, l
             axisLine={false}
             tickLine={false}
             width={50}
-            tickFormatter={(v: number) => !plainMoney ? (unit === 'usd' ? `$${v}` : String(v)) : unit === 'usd' ? usdGrouped(v, Number.isInteger(v) ? 0 : 2) : grouped(v)}
+            tickFormatter={(v: number) => !plainMoney ? (isMoney(unit) ? `${cashSymbol(unit.toUpperCase())}${v}` : String(v)) : isMoney(unit) ? moneyGrouped(v, unit.toUpperCase(), Number.isInteger(v) ? 0 : 2) : grouped(v)}
             label={unit === 'bb' ? { value: 'bb', position: 'top', offset: 8, ...axisTick(11) } : undefined}
           />
           <Tooltip
@@ -734,7 +734,7 @@ export default function ResultsChart({ points: data, sessions, variance, unit, l
             </>
           )}
           {endPoint && (
-            <ReferenceDot x={endPoint.hand_number} y={endPoint[mainKey]} r={0} ifOverflow="visible" shape={(p: { cx?: number; cy?: number }) => <EndLabel cx={p.cx} cy={p.cy} value={endPoint[mainKey]} unit={unit} plainMoney={plainMoney} extremes={extremes} />} />
+            <ReferenceDot x={endPoint.hand_number} y={(endPoint[mainKey] ?? endPoint.cumulative_bb)} r={0} ifOverflow="visible" shape={(p: { cx?: number; cy?: number }) => <EndLabel cx={p.cx} cy={p.cy} value={(endPoint[mainKey] ?? endPoint.cumulative_bb)} unit={unit} plainMoney={plainMoney} extremes={extremes} />} />
           )}
           {placedMarks.map((m) => (
             <ReferenceDot

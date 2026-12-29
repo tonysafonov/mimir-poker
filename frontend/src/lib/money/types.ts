@@ -11,12 +11,8 @@
  */
 import type { BonusCurrency, RoomCode } from '@/lib/config/types';
 
-/**
- * Currency of a cash hand. Hands store none: a hand is in euros when its stakes are written with
- * "€" (Winamax), in dollars otherwise. PokerStars' euro tables are read in dollars by its parser,
- * so they count as dollars (open item).
- */
-export type HandCurrency = 'USD' | 'EUR';
+/** The currency of a cash hand follows the symbol on the stakes label. */
+export type HandCurrency = 'USD' | 'EUR' | 'GBP';
 
 /**
  * One calendar month (same local day start as the Month breakdown) × room × account of the target ×

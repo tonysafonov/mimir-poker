@@ -159,9 +159,8 @@ Copyright © 2025-2026 Anton Safonov.
 
 The project code is licensed under the [GNU Affero General Public License v3.0 only](LICENSE) (`AGPL-3.0-only`). See [NOTICE](NOTICE) for third-party components and their licenses.
 
-**Artwork rights remain unverified.** The mascot and wordmark use an AI-generated placeholder.
-Confirm permission to redistribute the artwork or replace it and regenerate the derived icons
-before distribution. See [asset sources and licensing notes](docs/specs/ASSETS.md) for details,
+The maintainer confirms permission to distribute the AI-generated artwork
+and derived icons with Mimir Poker. See [asset sources and licensing notes](docs/specs/ASSETS.md) for details,
 including the separate SVG mark, fonts and sample data.
 
 ## Trademarks

@@ -14,7 +14,7 @@
 import type { PlayerSummary } from '@/lib/api';
 import { PLAYER_CLASSES } from '@/lib/config/types';
 import { classDot } from '@/lib/players/class-colors';
-import { grouped, signedGrouped, signedUsd } from '@/lib/format';
+import { grouped, signedGrouped, signedMoneyGrouped } from '@/lib/format';
 import { matchesSearch, roomName } from '@/lib/players/target';
 import type { PlayerTarget, SessionType } from '@/lib/players/types';
 import { findPreset, presetDateStep } from '@/lib/reports/steps';
@@ -390,15 +390,18 @@ function signedChips(value: number): string {
  * card from before the unit (the landing demo) is money, and a tournament card then has no number.
  */
 export function wonFromYou(
-  card: Pick<NameCard, 'is_hero' | 'won_from_you' | 'won_from_you_ci' | 'hands_with_you'> & Partial<Pick<NameCard, 'won_from_you_unit'>>,
+  card: Pick<NameCard, 'is_hero' | 'won_from_you' | 'won_from_you_ci' | 'hands_with_you'> & Partial<Pick<NameCard, 'won_from_you_unit' | 'won_from_you_currency'>>,
   session: SessionType,
 ): WonFromYou | null {
   if (card.is_hero) return null;
   const unit = card.won_from_you_unit ?? (session === 'tournament' ? null : 'money');
   if (unit === null) return { ...WON_WORDS.money, text: '--', band: null, note: t('Counted in cash hands only.') };
   const words = WON_WORDS[unit];
+  if (unit === 'money' && card.hands_with_you > 0 && card.won_from_you_currency === null) {
+    return { ...words, text: '--', band: null, note: t('Shared hands use different currencies.') };
+  }
   if (card.hands_with_you <= 0 || card.won_from_you === null) return { ...words, text: '--', band: null, note: t('No hands with you.') };
-  const fmt = unit === 'chips' ? signedChips : signedUsd;
+  const fmt = unit === 'chips' ? signedChips : (v: number) => signedMoneyGrouped(v, card.won_from_you_currency ?? undefined);
   const n = card.hands_with_you;
   return {
     ...words,

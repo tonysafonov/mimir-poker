@@ -53,7 +53,7 @@ export default function LocalSection() {
             </li>
           ))}
           <li>
-            <a href={`${REPO_URL}#privacy--network`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-highlight hover:underline">
+            <a href={tr(`${REPO_URL}#privacy--network`, `${REPO_URL}/blob/main/README.ru.md#приватность-и-сеть`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-highlight hover:underline">
               {tr('What feedback and GitHub reports send', 'Какие данные уходят с отзывами и отчётами на GitHub')} <ArrowUpRight className="size-4" aria-hidden />
             </a>
           </li>
