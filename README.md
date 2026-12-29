@@ -13,7 +13,7 @@ The interface is available in English and Russian. There is no HUD.
 The project was previously called Open Holdem Manager. Imports, calculations and
 storage can change. [Back up your data](#before-opening-an-older-database) before upgrading.
 
-[Local demo](#local-demo) · [Run from source](#run-from-source) · [Room rules](#using-mimir-poker-with-ggpoker) · [Privacy](#privacy--network) · [Roadmap](ROADMAP.md) · [Website](https://mimirpoker.com)
+[Player guide](https://mimirpoker.com/docs) · [Local demo](#local-demo) · [Run from source](#run-from-source) · [Room rules](#using-mimir-poker-with-ggpoker) · [Privacy](#privacy--network) · [Roadmap](ROADMAP.md) · [Website](https://mimirpoker.com)
 
 ![Stats showing preflop and postflop decisions on fictional hands](frontend/landing/public/demo/stats.webp)
 
@@ -123,14 +123,17 @@ AppImage supports local review without client connections.
 
 Ask your assistant how often opponents bet at least the pot on the river,
 or compare your results by position. In the installed app, go to **Settings →
-Connections**, copy the configuration, ask your client to call `connect`,
-match the code and select cash or tournaments. Try the fictional sample first.
+Connections → Manage connections**. Choose cash or tournaments, then **Codex**,
+**Claude Desktop** or **Claude Code**. In the native dialog choose **Connect and trust**
+for read-only SQL access until revoked or **Set up only** to register the server without
+granting new access. Restart the client and ask it to call `connect` in a new chat.
+Match the code if requested. [Connection guide](https://mimirpoker.com/docs#mcp)
 
 [Three tools](docs/specs/STUDY-API.md) cover pairing, schema discovery and
 read-only SQL. The same interface works with Python and JSON Lines. Results
 can include player names, identifiers, known cards, actions and winnings.
 Check your room's rules before granting access. Keep the client and app open
-for the session. Use **Stop access** to disconnect.
+for the session. Use **Stop access** for temporary access or revoke a trusted client in Connections.
 
 ## Hand histories
 
@@ -159,7 +162,7 @@ Imports and analysis use a local DuckDB database. The browser or Electron profil
 
 | Action | What leaves your computer |
 |---|---|
-| Approve a local client | The client may send query results from the selected workspace and game type to its provider. Temporary access lasts up to 30 minutes. A remembered Codex key works until revoked. Earlier answers cannot be recalled. |
+| Approve a local client | The client may send query results from the selected workspace and game type to its provider. Temporary access lasts up to 30 minutes. A remembered client key works until revoked. Earlier answers cannot be recalled. |
 | Use **Share hand** | Copying is local. All names, including yours, are replaced unless you opt in. Anyone with the URL can decode the hand, cards, bets and results. Links never expire and cannot be revoked. The new viewer reads `#d=…` in the browser. The fragment stays out of the initial HTTP request but the page can read it. Older `?d=…` links send the hand to the website and preview services. |
 | Send **Feedback** | The service receives your message, optional email, source, language and form duration. It limits requests by IP and can forward messages to the developer via Telegram. Technical details are off by default. If enabled, review the preview for app and OS information, language, counts, screen and up to ten error codes. |
 | Open a prefilled GitHub report | GitHub can receive the app version, stat name, displayed value and counts in the URL before you submit the issue. |

@@ -48,6 +48,14 @@
       "destination": "/index.html"
     },
     {
+      "source": "/docs",
+      "destination": "/docs.html"
+    },
+    {
+      "source": "/ru/docs",
+      "destination": "/docs-ru.html"
+    },
+    {
       "source": "/ru",
       "destination": "/ru.html"
     }

@@ -5,6 +5,7 @@ import path from 'path'
 import { existsSync, readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { bundledPackages } from './scripts/bundled-packages'
+import { renderGuide } from './landing/docs/guide'
 import { REPO_URL } from './src/lib/electron'
 
 const rootPkg = JSON.parse(readFileSync(path.resolve(__dirname, '../package.json'), 'utf-8'))
@@ -24,15 +25,28 @@ function sourceUrl() {
   return `${REPO_URL}/tree/${revision}`
 }
 
-/** Dev server: /ru opens the Russian entry, as vercel.json's rewrite does in production. */
-const ruRoute: Plugin = {
-  name: 'landing-ru-route',
-  configureServer(server) {
-    server.middlewares.use((req, _res, next) => {
-      if (req.url === '/ru' || req.url === '/ru/' || req.url?.startsWith('/ru?')) req.url = '/ru.html' + (req.url.split('?')[1] ? `?${req.url.split('?')[1]}` : '')
-      next()
-    })
-  },
+// Keep local routes identical to Vercel. Render the entire guide into each HTML
+// entry so anchors, browser search and the instructions work without JavaScript.
+const pages = new Map([['/ru', '/ru.html'], ['/docs', '/docs.html'], ['/ru/docs', '/docs-ru.html']])
+
+function landingPages(source: string): Plugin {
+  return {
+    name: 'landing-pages',
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const url = req.url ?? ''
+        const pathname = url.split('?')[0]
+        const page = pages.get(pathname.replace(/\/$/, ''))
+        if (page) req.url = page + url.slice(pathname.length)
+        next()
+      })
+    },
+    transformIndexHtml(html, { filename }) {
+      if (!html.includes('<!--guide-->')) return
+      const lang = filename.endsWith('docs-ru.html') ? 'ru' : 'en'
+      return html.replace('<!--guide-->', () => renderGuide(lang, source, rootPkg.version))
+    },
+  }
 }
 
 export default defineConfig(({ command }) => {
@@ -44,7 +58,7 @@ export default defineConfig(({ command }) => {
       __APP_VERSION__: JSON.stringify(rootPkg.version),
       __LANDING_SOURCE__: JSON.stringify(source),
     },
-    plugins: [ruRoute, react(), tailwindcss(), bundledPackages(source)],
+    plugins: [landingPages(source), react(), tailwindcss(), bundledPackages(source)],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),
@@ -58,6 +72,8 @@ export default defineConfig(({ command }) => {
         input: {
           main: path.resolve(__dirname, 'landing/index.html'),
           ru: path.resolve(__dirname, 'landing/ru.html'),
+          docs: path.resolve(__dirname, 'landing/docs.html'),
+          docsRu: path.resolve(__dirname, 'landing/docs-ru.html'),
           demo: path.resolve(__dirname, 'landing/demo.html'),
         },
       },

@@ -3,7 +3,7 @@ import { MimirMark } from '@/components/brand/MimirMark';
 import { TELEGRAM_CHANNEL_URL } from '@/lib/community';
 import { REPO_URL } from '@/lib/electron';
 import { cn } from '@/lib/utils';
-import { LANG, PAGE_URL, tr, type Lang } from '../i18n';
+import { DOCS_URL, LANG, PAGE_URL, tr, type Lang } from '../i18n';
 
 const LINKS = [
   { href: '#parity', label: tr('Stats', 'Статистика') },
@@ -21,16 +21,19 @@ export default function Nav() {
       <nav aria-label={tr('Main', 'Главное меню')} className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:gap-6 sm:px-8">
         <a href={`${PAGE_URL[LANG]}#top`} className="flex items-center gap-2 text-base font-semibold tracking-tight">
           <MimirMark className="size-6" />
-          <span>Mimir <span className="text-primary">Poker</span></span>
+          <span className="max-[370px]:sr-only">Mimir <span className="text-primary">Poker</span></span>
         </a>
-        <ul className="ml-auto hidden items-center gap-6 text-sm text-muted-foreground lg:flex">
+        <ul className="ml-auto hidden items-center gap-4 text-sm text-muted-foreground lg:flex xl:gap-6">
           {LINKS.map((l) => (
             <li key={l.href}>
               <a href={l.href} className="transition-colors duration-(--motion-fast) hover:text-foreground">{l.label}</a>
             </li>
           ))}
         </ul>
-        <div className="ml-auto flex items-center gap-2 lg:ml-0">
+        <div className="ml-auto flex items-center gap-1 sm:gap-2 lg:ml-0">
+          <a href={DOCS_URL[LANG]} className="px-1 py-2 text-sm font-medium hover:text-highlight">
+            {tr('Docs', 'Справка')}
+          </a>
           <div className="flex items-center text-xs font-medium" aria-label={tr('Language', 'Язык')}>
             {LANGS.map((l) => (
               <a

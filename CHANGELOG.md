@@ -8,6 +8,12 @@ notes on GitHub are drafted from this file.
 The first release since v0.0.10 (February 2026). Open Holdem Manager, now Mimir Poker, grows from
 a GGPoker-only tracker into a tracker for six sites. One filter applies across views.
 
+### Player guide and setup
+
+- Search the website guide in English or Russian and link to individual topics.
+- Set up Codex, Claude Desktop and Claude Code in Connections. Choose temporary
+  pairing or trust each client separately for one workspace and game type.
+
 ### Session review and import checks
 
 - Data updates the last backup only after the desktop finishes saving it.
