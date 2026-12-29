@@ -106,6 +106,14 @@ export function review({ t, ru, file, demo }: Guide): Chapter {
         body: <>
           <p>{t('Home shows the selected player’s career. Open Review to see the newest matching session. Pick another day or choose All sessions for a summary. Compare the graph with individual pots before attributing a swing to a change in play.',
             'На «Главной» видна карьера выбранного игрока. «Разбор» открывает последнюю подходящую сессию. Выберите другой день или «Все сессии» для сводки. Прежде чем связывать скачок графика с изменением игры, посмотрите отдельные банки.')}</p>
+          <figure>
+            <a href={'/demo.html?screen=/review' + (ru ? '&lang=ru' : '')}>
+              <img src={ru ? '/demo/review-ru.webp' : '/demo/review.webp'} loading="lazy" width="1440" height="900"
+                alt={t('Review a fictional session in the demo', 'Разобрать учебную сессию в демо')} />
+            </a>
+            <figcaption>{t('Open Review in the demo. Compare a large change on the graph with the hands in that session.',
+              'Откройте «Разбор» в демо. Сопоставьте крупный скачок на графике с раздачами той же сессии.')}</figcaption>
+          </figure>
           <p>{t('To take this session into Stats, choose Keep this session first. Otherwise leaving Review through the sidebar clears the session. Direct links to its hands or spots carry it with them.',
             'Чтобы посмотреть статы этой сессии, сначала нажмите «Закрепить сессию». Иначе при переходе через боковое меню выбор сессии сбросится. Прямые ссылки на раздачи или споты сессии сохраняют её.')}</p>
           <p>{t('Read the hand count above the report. Check player, dates, stakes, format and situation. The bar names filters a screen leaves out. Reset clears restrictions while keeping the player and session type. Comparison adds another value without narrowing the sample.',
@@ -131,6 +139,7 @@ export function review({ t, ru, file, demo }: Guide): Chapter {
             <li><strong>WTSD / WWSF.</strong> {t('Among hands with a flop action, count showdowns or wins respectively. W$SD counts wins among those showdowns. A preflop all-in without flop action stays outside all three.',
               'Среди раздач с действием на флопе считаются выходы на шоудаун и победы соответственно. W$SD показывает долю побед на этих шоудаунах. Префлоп-олл-ин без действия на флопе не войдёт ни в один из трёх статов.')}</li>
           </ul>
+          <p>{t('Look up a stat', 'Найти стат в словаре')} · <a href="#cbet">{t('Continuation bet', 'Контбет')}</a> · <a href="#vs-cbet">{t('Facing a c-bet', 'Ответ на контбет')}</a> · <a href="#reraises">3-Bet</a> · <a href="#showdown">WTSD</a></p>
           <p>{t('In cash Stats, Reference values adds estimates for six-max. Edit reference values adjusts these bounds without changing your hands or counts. See the ',
             'В кэш-статистике «Ориентиры» показывают оценки для 6-max. Через «Изменить ориентиры» можно настроить границы без изменения выборок и расчётов. Подробнее в ')}
             <a href={file('docs/specs/H2N-COMPATIBLE-STATS.md')}>{t('counting rules', 'правилах подсчёта')}</a>.</p>

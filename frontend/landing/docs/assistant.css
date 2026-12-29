@@ -1,0 +1,55 @@
+.mcp-clients, .mcp-toolbar, .mcp-next, .mcp-result, .mcp-copy {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.mcp-clients[hidden], .mcp-copy[hidden] { display: none; }
+.mcp-clients { flex-wrap: wrap; margin-block: 1.5rem; gap: .375rem; }
+.mcp-clients button {
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  padding: .45rem .8rem;
+  color: var(--tx);
+  font-size: .875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.mcp-clients button:hover { background: var(--dim); }
+.mcp-clients button[aria-pressed=true] { background: var(--soft); border-color: var(--accent); color: var(--accent); }
+.mcp-steps {
+  --indent: 1.95rem;
+  margin-left: .85rem;
+  padding: 1px 0 .25rem var(--indent);
+  border-left: 1px solid var(--line);
+  counter-reset: step;
+}
+.mcp-steps h3 { position: relative; counter-increment: step; }
+.mcp-steps h3:first-child { margin-top: .25rem; }
+.mcp-steps h3::before {
+  content: counter(step);
+  position: absolute;
+  left: calc(-1 * var(--indent) - .95rem);
+  top: -.1rem;
+  width: 1.85rem;
+  line-height: 1.75rem;
+  font-size: .875rem;
+  text-align: center;
+  background: var(--bg);
+  color: var(--accent);
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+.mcp-steps img { max-width: 100%; height: auto; margin-top: .9rem; }
+.mcp-prompt { padding: 1rem; background: var(--dim); border: 1px solid var(--line); border-radius: .65rem; margin-block: 1rem; }
+.mcp-toolbar { flex-wrap: wrap; font-size: .8125rem; margin-bottom: .5rem; color: var(--mut); }
+.mcp-toolbar:has([hidden]) { display: none; }
+.mcp-copy { cursor: pointer; font-weight: 600; color: var(--accent); }
+.mcp-copy:hover { text-decoration: underline; }
+.mcp-prompt [data-prompt-text] { color: var(--tx); line-height: 1.65; font-size: .9375rem; }
+.mcp-next { font-size: .875rem; font-weight: 600; }
+.mcp-result { font-size: .875rem; color: var(--green); font-weight: 500; }
+.mcp-next svg, .mcp-result svg { flex-shrink: 0; }
+@media (max-width: 32rem) {
+  .mcp-steps { --indent: 1.35rem; }
+  .mcp-clients button { padding: .55rem .45rem; font-size: .8125rem; }
+}

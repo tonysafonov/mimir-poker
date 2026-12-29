@@ -23,6 +23,10 @@ npm dependencies installed. It produces two groups of files.
   Keep the inline drawing in [MimirMark.tsx](../../frontend/src/components/brand/MimirMark.tsx)
   in sync by hand.
 
+The player guide uses an original [card and chips illustration](../../frontend/landing/public/docs/cards.svg)
+with the Mimir spade and a [Connections screenshot](../../frontend/landing/public/docs/quick-en.png)
+from a fresh isolated profile with the fictional 700-hand example.
+
 ## Fonts and interface
 
 * The app and website bundle Geist and Geist Mono from `geist@1.7.0`.
@@ -35,6 +39,8 @@ npm dependencies installed. It produces two groups of files.
   files preserve the adaptations. [License sources](../../scripts/licenses/README.md)
   identify the exact font and CSS archives. The frontend lockfile pins Lucide
   icons and other npm dependencies.
+* The player guide bundles Inter 400–700 locally from `@fontsource/inter`.
+  Its OFL notice ships in the website's `THIRD-PARTY-LICENSES.txt`.
 * The [shared-hand preview service](../../frontend/api/og-image.ts) renders
   PNGs with Satori and `@resvg/resvg-wasm`. The function bundles Latin and Cyrillic
   Inter 600 WOFF files from `@fontsource/inter` and its SIL OFL 1.1 license.

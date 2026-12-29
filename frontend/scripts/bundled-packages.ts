@@ -78,6 +78,8 @@ export function bundledPackages(landingSource?: string): Plugin {
         }
       }
       if (roots.size === 2) this.error('No bundled npm modules found')
+      // The guide imports Inter via CSS, outside Rollup's JavaScript module list.
+      if (landingSource) roots.add('node_modules/@fontsource/inter')
       const packages = [...roots].sort()
       const entries = interfaceNotices(packages)
       if (landingSource) {

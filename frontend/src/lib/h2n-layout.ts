@@ -16,7 +16,7 @@
  */
 
 import type { H2NUnits } from './h2n-format';
-import { t } from '@/lib/i18n';
+import { t } from './i18n';
 
 // ── Tones ──────────────────────────────────────────────────────────
 

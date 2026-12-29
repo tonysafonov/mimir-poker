@@ -10,7 +10,9 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
 
 ### Player guide and setup
 
-- Search the website guide in English or Russian and link to individual topics.
+- Search the English and Russian player guides with poker abbreviations or
+  questions. Jump to a stat definition, try the big blind example or copy
+  a session review prompt. The search runs locally in the browser.
 - Set up Codex, Claude Desktop and Claude Code in Connections. Choose temporary
   pairing or trust each client separately for one workspace and game type.
 

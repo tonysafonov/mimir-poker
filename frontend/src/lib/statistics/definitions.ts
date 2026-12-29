@@ -10,7 +10,7 @@
  */
 import type { LayoutTable } from '../h2n-layout';
 import { statTitle } from '../general-titles';
-import { t } from '@/lib/i18n';
+import { t } from '../i18n';
 
 export interface StatDefinition {
   /** What a case is and what a chance is. */

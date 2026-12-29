@@ -1,89 +1,143 @@
-// The table of contents and all articles are present in the original HTML.
-// Search indexes only that text and never puts a query in a URL or storage.
-const contents = document.querySelector<HTMLElement>('#contents')!;
-const button = contents.querySelector('button')!;
-const input = contents.querySelector('input')!;
-const empty = contents.querySelector<HTMLElement>('[role="status"]')!;
-const links = contents.querySelector<HTMLElement>('.links')!;
-const languages = document.querySelectorAll<HTMLAnchorElement>('header a[hreflang]');
-const normalize = (text: string) => text.toLowerCase().replaceAll('ё', 'е').replace(/[-–‑]/g, '');
-const items = Array.from(links.querySelectorAll('a'), link => {
-  const section = document.getElementById(link.hash.slice(1))!;
-  return { link, section, text: normalize(section.textContent) };
-});
+import { tr } from '../i18n';
+import { initAssistant } from './assistant';
+import { initSearch } from './search-dialog';
 
-function search() {
-  const words = normalize(input.value).trim().split(/\s+/);
-  for (const { link, text } of items) link.hidden = !words.every(word => text.includes(word));
-  for (const group of links.querySelectorAll('div')) group.hidden = !group.querySelector('a:not([hidden])');
-  empty.hidden = items.some(({ link }) => !link.hidden);
-  links.scrollTop = 0;
+const root = document.documentElement;
+const home = document.getElementById('home')!;
+const sections = Array.from(document.querySelectorAll<HTMLElement>('#guide > section'));
+const contents = document.getElementById('contents')!;
+const links = Array.from(contents.querySelectorAll('a'));
+const language = document.querySelector<HTMLAnchorElement>('header a[hreflang]')!;
+const menu = document.getElementById('menu')!;
+const toc = document.getElementById('toc')!;
+const pageTitle = document.title;
+
+function initTheme() {
+  const theme = document.getElementById('theme')!;
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const key = 'mimir-docs-theme';
+  let preference: string | null = null;
+  try { preference = localStorage.getItem(key); } catch { /* Storage is optional. */ }
+  function apply() {
+    const dark = preference ? preference === 'dark' : system.matches;
+    root.classList.toggle('dark', dark);
+    theme.setAttribute('aria-pressed', String(dark));
+  }
+  theme.onclick = () => {
+    preference = root.classList.contains('dark') ? 'light' : 'dark';
+    apply();
+    try { localStorage.setItem(key, preference); } catch { /* Keep it for this page. */ }
+  };
+  system.addEventListener('change', apply);
+  apply();
 }
 
-function menu(open: boolean) {
-  button.setAttribute('aria-expanded', String(open));
-}
-
-button.onclick = () => menu(button.getAttribute('aria-expanded') !== 'true');
-input.oninput = search;
-input.onkeydown = event => {
-  if (event.key === 'Enter') links.querySelector<HTMLAnchorElement>('a:not([hidden])')?.click();
-};
-document.addEventListener('keydown', event => {
-  if (event.altKey || event.ctrlKey || event.metaKey) return;
-  if (event.key === '/' && event.target !== input) {
-    event.preventDefault();
-    menu(true);
-    input.focus();
-    input.select();
-  } else if (event.key === 'Escape' && (contents.contains(document.activeElement) || button.getAttribute('aria-expanded') === 'true')) {
-    if (input.value) {
-      input.value = '';
-      search();
-    } else {
-      menu(false);
-      if (button.offsetWidth) button.focus();
-      else input.blur();
+function initExamples() {
+  const sliders = document.querySelectorAll<HTMLInputElement>('.lab input');
+  function update(share: number) {
+    // Of 200 chances, 2 × share face BTN. Folding frequencies stay at 60% and 40%.
+    const folds = Math.round(2 * share * .6 + (200 - 2 * share) * .4);
+    for (const slider of sliders) {
+      slider.value = String(share);
+      slider.setAttribute('aria-valuetext', share + '% BTN, ' + (100 - share) + '% SB');
+      const panel = slider.parentElement!;
+      panel.querySelector('strong')!.textContent = folds / 2 + '%';
+      panel.querySelector('.fig span')!.textContent = 'BTN ' + share + '%';
+      panel.querySelector('.fig span:last-child')!.textContent = 'SB ' + (100 - share) + '%';
+      panel.querySelector('small')!.textContent = folds + tr(' folds in 200 decisions', ' фолдов из 200 решений');
     }
   }
-});
-document.addEventListener('click', event => {
-  if (!(event.target instanceof Element)) return;
-  if (!contents.contains(event.target) || event.target.closest('a')) menu(false);
-  if (event.target.closest('a[href^="#"]') && input.value) {
-    input.value = '';
-    search();
-  }
-});
-
-const fromBottom = [...items].reverse();
-let current: HTMLAnchorElement | undefined;
-function updateLocation() {
-  const edge = contents.getBoundingClientRect().top + button.offsetHeight + 36;
-  const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
-  // While a linked heading is visible, preserve that link even if a font finishes
-  // loading after navigation and moves the article a few lines down.
-  const target = items.find(({ link }) => link.hash === location.hash);
-  const heading = target?.section.querySelector('h2')?.getBoundingClientRect();
-  const active = heading && heading.bottom > edge - 36 && heading.top < window.innerHeight
-    ? target?.link
-    : atEnd ? fromBottom[0].link : fromBottom.find(({ section }) => section.getBoundingClientRect().top <= edge)?.link;
-  if (active === current) return;
-  current?.removeAttribute('aria-current');
-  current = active;
-  for (const link of languages) link.hash = active?.hash ?? '';
-  if (!active) return;
-  active.setAttribute('aria-current', 'location');
-  if (!input.value && !button.offsetWidth && !contents.matches(':hover, :focus-within')) {
-    const top = active.offsetTop - links.scrollTop;
-    if (top < 0 || top + active.offsetHeight > links.clientHeight) links.scrollTop += top - links.clientHeight / 2;
-  }
+  for (const slider of sliders) slider.oninput = () => update(slider.valueAsNumber);
+  update(sliders[0].valueAsNumber);
 }
 
-input.closest('label')!.hidden = false;
-document.documentElement.classList.add('enhanced');
-window.addEventListener('scroll', updateLocation, { passive: true });
-window.addEventListener('resize', updateLocation);
-window.addEventListener('hashchange', updateLocation);
-window.addEventListener('load', updateLocation);
-updateLocation();
+function showMenu(open: boolean) {
+  menu.setAttribute('aria-expanded', String(open));
+  contents.classList.toggle('open', open);
+  if (open) contents.querySelector<HTMLAnchorElement>('[aria-current]')?.focus();
+}
+
+menu.onclick = () => showMenu(!contents.classList.contains('open'));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && contents.classList.contains('open')) {
+    showMenu(false);
+    menu.focus();
+  }
+});
+document.addEventListener('focusin', event => {
+  if (event.target instanceof Node && !contents.contains(event.target) && !menu.contains(event.target)) showMenu(false);
+});
+
+function outline(section: HTMLElement) {
+  const headings = Array.from(section.querySelectorAll<HTMLElement>('.body h3'))
+    .filter(heading => !heading.closest('details, [data-no-toc], [hidden]'));
+  toc.hidden = headings.length < 2;
+  toc.querySelector('div')!.replaceChildren(...headings.map(heading => {
+    const anchor = document.createElement('a');
+    anchor.href = '#' + heading.id;
+    anchor.textContent = heading.textContent;
+    if (anchor.hash === location.hash) anchor.setAttribute('aria-current', 'location');
+    return anchor;
+  }));
+  section.append(toc);
+}
+
+function navigate(focus: boolean) {
+  const target = document.getElementById(location.hash.slice(1));
+  const article = target?.closest<HTMLElement>('#guide > section');
+  const page = article ?? home;
+  for (const item of [home, ...sections]) item.hidden = item !== page;
+  if (article) outline(article);
+  const heading = article && target?.matches('h3') ? target : null;
+  const title = heading ?? article?.querySelector('h2');
+  document.title = title ? title.textContent + ' · Mimir Poker' : pageTitle;
+  language.hash = heading?.id ?? article?.id ?? '';
+
+  for (const link of links) {
+    if (link.hash !== '#' + page.id) {
+      link.removeAttribute('aria-current');
+      continue;
+    }
+    link.setAttribute('aria-current', 'location');
+    const group = link.closest('details');
+    if (group) group.open = true;
+    const top = link.offsetTop - contents.scrollTop;
+    if (top < 0 || top + link.offsetHeight > contents.clientHeight) contents.scrollTop += top - contents.clientHeight / 2;
+  }
+  if (focus) (heading ?? page).focus({ preventScroll: true });
+  if (heading) heading.scrollIntoView();
+  else window.scrollTo(0, 0);
+}
+
+document.addEventListener('click', event => {
+  if (!(event.target instanceof Element)) return;
+  const anchor = event.target.closest<HTMLAnchorElement>('a[href^="#"]');
+  if (anchor || !event.target.closest('#menu, #contents')) showMenu(false);
+  if (!anchor || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (anchor.hash === '#guide') {
+    event.preventDefault();
+    document.getElementById('guide')!.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  } else if (anchor.hash === location.hash) {
+    // Reopening the current article from search or the drawer has no hashchange.
+    event.preventDefault();
+    navigate(true);
+  }
+});
+
+initTheme();
+initExamples();
+initSearch(sections, () => showMenu(false));
+initAssistant();
+contents.querySelector('details')!.open = false;
+for (const section of sections) {
+  section.querySelector('h2')!.setAttribute('aria-level', '1');
+  section.querySelectorAll<HTMLElement>('.body h3').forEach((heading, index) => {
+    heading.id ||= section.id + '-' + (index + 1);
+    heading.tabIndex = -1;
+    heading.setAttribute('aria-level', '2');
+  });
+}
+root.classList.add('enhanced');
+window.addEventListener('hashchange', () => navigate(true));
+navigate(false);

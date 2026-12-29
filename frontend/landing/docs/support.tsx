@@ -1,42 +1,108 @@
 /** @jsxRuntime classic */
 import * as React from 'react';
+import { ArrowRight, Check, Copy } from 'lucide-react';
 import type { Chapter, Guide } from './guide';
 
+const clients = ['Codex', 'Claude Desktop', 'Claude Code'];
+
+function Prompt({ t, children }: { t: Guide['t']; children: string }) {
+  return <div className="mcp-prompt" data-prompt="">
+    <div className="mcp-toolbar">
+      <button type="button" className="mcp-copy" hidden data-copy-prompt="">
+        <Copy size={15} aria-hidden />{t('Copy prompt', 'Скопировать запрос')}
+      </button>
+      <span role="status" />
+    </div>
+    <div data-prompt-text="">{children}</div>
+  </div>;
+}
+
 export function connections({ t }: Guide): Chapter {
+  const client = <span data-client-name="">{t('the client', 'клиент')}</span>;
   return {
-    title: t('AI assistants', 'Помощники'),
+    title: t('AI and MCP', 'ИИ и MCP'),
     topics: [
       {
-        id: 'mcp', title: t('Connect Codex or Claude via MCP', 'Подключение Codex и Claude по MCP'),
+        id: 'mcp', title: t('Connect via MCP', 'Подключение через MCP'),
         body: <>
-          <p>{t('Mimir MCP 2.0 lets a local client analyse completed sessions using read-only SQL. Install your preferred client separately. Keep the ',
-            'Через Mimir MCP 2.0 локальный клиент может разбирать сыгранные сессии с помощью SQL-запросов на чтение. Установите выбранный клиент отдельно. Запустите и оставьте открытым ')}
-            <a href="#desktop">{t('packaged desktop app', 'собранное приложение')}</a>
-            {t(' open. Start in a separate database with ', '. Для первой проверки используйте отдельную базу с ')}
-            <a href="#study">{t('700 fictional hands', '700 учебными раздачами')}</a>.</p>
-          <ol>
-            <li><strong>{t('Settings → Connections → Manage connections', 'Настройки → Подключения → Управление подключениями')}</strong>.
-              {' '}{t('Under Quick setup choose Cash (default) for the example or Tournaments for tournament analysis. Select Codex, Claude Desktop or Claude Code. Each client has a separate permission.',
-                'В «Быстрой настройке» выберите «Кэш» для примера (по умолчанию) или «Турниры» для турнирного разбора. Нажмите Codex, Claude Desktop или Claude Code. У каждого клиента своё разрешение.')}</li>
-            <li>{t('Check the database and game type in the confirmation dialog. Choose one of the two options. Both register the mimir server in the client’s user settings.',
-              'Сверьте базу и тип игры в окне подтверждения. Выберите один из двух вариантов. Оба добавят сервер mimir в личные настройки клиента.')}</li>
-          </ol>
-          <p><strong>{t('Set up only', 'Только настроить')}</strong>
-            {t(' grants no new access. Choose it for ', ' не выдаёт новых разрешений. Выберите этот вариант для ')}
-            <a href="#approval">{t('temporary pairing by code', 'временного подключения по коду')}</a>.
-            {' '}{t('Existing permissions stay in effect.', 'Прежние разрешения останутся в силе.')}</p>
-          <aside><strong>{t('Connect and trust', 'Подключить и доверять')}</strong>
-            {t(' lets every chat with that client key read the selected database and game type until revoked, including future hands. The client may forward answers to its provider. Check the ',
-              ' разрешит всем чатам с ключом клиента читать данные выбранного типа игры в этой базе до отзыва доступа, включая новые раздачи. Клиент может передать ответы провайдеру. Сначала проверьте ')}
-            <a href="#approval">{t('data scope', 'состав данных')}</a>
-            {t(' and room rules first.', ' и правила румов.')}</aside>
-          <p>{t('Fully quit and reopen the client. In a new chat ask it to call ', 'Полностью закройте и снова откройте клиент. В новом чате попросите вызвать ')}
-            <code>connect</code>{t(' in Mimir. If prompted, follow the pairing steps below. After connecting, check ', ' в Mimir. Если появится код, сверьте его по инструкции ниже. После подключения проверьте ')}
-            <code>session_type</code> (<code>cash</code> / <code>tournament</code>).</p>
-          <blockquote>{t('Call describe to list the available tables. Run query with SELECT count(*) FROM hands. Show only the count and the game type.',
-            'Вызови describe для списка доступных таблиц. Выполни через query запрос SELECT count(*) FROM hands. Покажи только число раздач и тип игры.')}</blockquote>
-          <p>{t('In the untouched example expect 700 cash hands. If you trusted a client in v1, choose the game type and Connect and trust again in v2. Restart the client. Your local hands and exercises need no conversion for this change.',
-            'В исходном примере должно быть 700 кэш-раздач. Если вы доверяли клиенту в v1, в v2 выберите тип игры и снова нажмите «Подключить и доверять». Перезапустите клиент. Для смены версии MCP не нужно преобразовывать раздачи и упражнения.')}</p>
+          <p className="lead">{t('Choose where to review your hands. Mimir MCP 2.0 keeps a separate read permission for each client.',
+            'Выберите, где будете разбирать сыгранные руки. В Mimir MCP 2.0 у каждого клиента своё разрешение на чтение.')}</p>
+          <div className="mcp-clients" data-client-picker="" hidden role="group" aria-label={t('MCP client', 'MCP-клиент')}>
+            {clients.map(name => <button key={name} type="button" aria-pressed={false} data-client={name}>{name}</button>)}
+          </div>
+          <div className="mcp-steps">
+            <h3>{t('Select a database and format', 'Выберите базу и формат')}</h3>
+            <p>{t('In the ', 'В ')}<a href="#desktop">{t('installed desktop app', 'установленном приложении')}</a>
+              {t(' open the database you want to analyse. Go to ', ' откройте нужную базу. Перейдите в ')}
+              <strong>{t('Settings → Connections → Manage connections', 'Настройки → Подключения → Управление подключениями')}</strong>.
+              {' '}{t('Under Quick setup select Cash (default) or Tournaments and click ', 'В «Быстрой настройке» выберите «Кэш» (по умолчанию) или «Турниры» и нажмите ')}
+              <strong data-client-name="">{t('Codex, Claude Desktop or Claude Code', 'Codex, Claude Desktop или Claude Code')}</strong>.</p>
+            <details>
+              <summary>{t('Where is the button? See the Mimir window', 'Где искать кнопку? Экран Mimir на английском')}</summary>
+              <img src="/docs/quick-en.png" width="900" height="600" loading="lazy"
+                alt={t('Quick setup with Cash and Tournaments above the Codex, Claude Desktop and Claude Code buttons',
+                  'В Quick setup над кнопками Codex, Claude Desktop и Claude Code находится переключатель Cash и Tournaments')} />
+            </details>
+            <h3>{t('Allow read access', 'Разрешите чтение')}</h3>
+            <p>{t('Check the database and game type. ', 'Сверьте название базы и тип игры. ')}
+              <strong>{t('Connect and trust', 'Подключить и доверять')}</strong>
+              {t(' lets all chats using the key for ', ' разрешит всем чатам с ключом ')}
+              <span data-client-name="">{t('this client', 'этого клиента')}</span>
+              {t(' read this selection until revoked, including future hands. The client may send names, known cards and results to its provider. Check room rules before granting access.',
+                ' читать эту выборку до отзыва доступа, включая будущие раздачи. Клиент может передать провайдеру ники, известные карты и результаты. Сначала проверьте правила румов.')}</p>
+            <a className="mcp-next" href="#approval">{t('Temporary access and revocation', 'Как дать временный доступ или отозвать разрешение')} <ArrowRight size={16} aria-hidden /></a>
+            <h3>{t('Check the connection', 'Проверьте подключение')}</h3>
+            <p>{t('Leave Mimir open. Fully quit and restart ', 'Оставьте Mimir открытым. Полностью перезапустите ')}{client}
+              {t(' and send this in a new chat.', ' и отправьте запрос в новом чате.')}</p>
+            <Prompt t={t}>{t('Connect to Mimir with connect. If approval_required appears, show me the code and wait. Once I approve, repeat connect in the same process. Check the hands table with describe and use query to run SELECT count(*) FROM hands. Show only the game type and hand count.',
+              'Подключись к Mimir через connect. При approval_required покажи мне код и дождись подтверждения. Затем повтори connect в том же процессе. Проверь таблицу hands через describe и выполни через query запрос SELECT count(*) FROM hands. Покажи только тип игры и число раздач.')}</Prompt>
+            <div className="mcp-result"><Check size={17} aria-hidden /><span>
+              {t('In the ', 'В ')}<a href="#study">{t('study sample', 'учебной базе')}</a>
+              {t(' expect “Cash · 700 hands”.', ' ожидайте «Кэш · 700 раздач».')}</span></div>
+          </div>
+          <details>
+            <summary>{t('Asked to pair again?', 'Снова появляется код?')}</summary>
+            <p>{t('When upgrading from MCP 1.0, choose the game type and Connect and trust again, then restart the client. No hand or exercise conversion is needed. Set up only registers the server without granting new access. Existing permissions stay in effect.',
+              'При переходе с MCP 1.0 снова выберите формат, нажмите «Подключить и доверять» и перезапустите клиент. Переносить раздачи и упражнения не нужно. «Только настроить» добавляет сервер без новых разрешений. Прежние разрешения остаются в силе.')}</p>
+            <a href="#troubleshooting">{t('Troubleshooting', 'Решение проблем')}</a>
+          </details>
+          <details>
+            <summary>{t('What does quick setup change?', 'Что меняет быстрая настройка?')}</summary>
+            <p>{t('Install the client separately. Both options add the mimir server to the client’s user settings. Registration does not launch the client or send poker data. Keep the configuration private. For nonstandard paths, use Set up an MCP client in Connections.',
+              'Клиент нужно установить отдельно. Оба варианта добавляют сервер mimir в личные настройки клиента. При настройке Mimir не запускает клиент и не передаёт раздачи. Храните конфигурацию в тайне. Для нестандартных путей откройте «Подключения → Настроить MCP-клиент».')}</p>
+          </details>
+        </>,
+      },
+      {
+        id: 'prompts', title: t('Review prompts', 'Запросы для разбора'),
+        body: <>
+          <p className="lead">{t('After connecting, choose a question. Ask for the SQL, the exact sample and any exclusions. Compare the answer against Mimir before drawing conclusions.',
+            'После подключения выберите вопрос. Попросите показать SQL, точную выборку и исключения. Прежде чем делать выводы, сверьте ответ с Mimir.')}</p>
+          <h3>{t('Player · review one session', 'Игрок · разбор сессии')}</h3>
+          <Prompt t={t}>{t('Ask me for the start and end of a completed cash session in Mimir local time and the hero account. Check the schema with describe. Use query to group my hands by room, stake and position. For each group show the hand count, net bb and bb/100. Count each hero seat once before joining any actions. Pick one frequent decision to review and explain how you counted opportunities.',
+            'Уточни у меня начало и конец завершённой кэш-сессии по местному времени Mimir и аккаунт героя. Проверь схему через describe. Через query сгруппируй мои раздачи по руму, лимиту и позиции. Покажи число раздач, результат в bb и bb/100. Учти героя один раз за раздачу до соединения с действиями. Выбери одно частое решение для разбора и объясни, как посчитал возможности.')}</Prompt>
+          <h3>{t('Player · large river bets at NL2', 'Игрок · ставки поля на ривере NL2')}</h3>
+          <Prompt t={t}>{t('Check which room and stakes labels represent NL2 and confirm them with me. In decisions take only street = \'river\', NOT is_hero, players_remaining = 2, action = \'bet\' and bet_pct_pot >= 100. Group pot-sized bets and overbets separately for each room. Show total bets, showdowns, known and unknown cards. Among known cards show hand_strength counts and missing classifications. Keep unknown cards in the total. Do not infer bluff frequency from revealed hands.',
+            'Уточни со мной, какие румы и обозначения лимита соответствуют NL2. Из decisions возьми ставки оппонентов при street = \'river\', NOT is_hero, players_remaining = 2, action = \'bet\' и bet_pct_pot >= 100. По каждому руму раздели ставки ровно в банк и овербеты. Покажи число ставок, шоудаунов, известных и неизвестных рук. Для известных карт дай разбивку по hand_strength и число пропусков. Оставь неизвестные руки в общем числе ставок. Не оценивай частоту блефа по вскрытым картам.')}</Prompt>
+          <p>{t('The size is capped at what an opponent can call. A shove for 30 bb into 20 bb counts as 60% if only 12 bb can be called.',
+            'Сайзинг ограничен суммой, которую можно уравнять. Если в банке 20 bb и соперник может ответить только на 12 bb, олл-ин 30 bb считается ставкой 60%.')}</p>
+          <h3>{t('Player · audit the sample', 'Игрок · проверка выборки')}</h3>
+          <Prompt t={t}>{t('Check my last Mimir query. Show the filters, distinct hands in hands and how many have decisions. Count rows and unique keys before and after each join. Check for missing cards, duplicated results and truncated replies. Show each rate as cases over opportunities. Leave it blank if there are no opportunities. Flag any rule that may differ from Stats.',
+            'Проверь мой последний запрос к Mimir. Покажи фильтры, число разных раздач в hands и сколько из них есть в decisions. Сравни число строк и уникальных ключей до и после каждого соединения. Проверь пропуски карт, дубли результатов и усечение ответа. Покажи каждую частоту как число действий из числа возможностей. Без возможностей оставь частоту пустой. Отметь правила, которые могут отличаться от «Статистики».')}</Prompt>
+          <h3>{t('Player · tournament summaries', 'Игрок · турнирные саммари')}</h3>
+          <Prompt t={t}>{t('With tournament access, count distinct tournaments with hands and those with matching summaries by room and currency. Join on both room and tournament ID. Show missing summaries separately. Keep chip results apart from monetary prizes.',
+            'В режиме турниров по каждому руму и валюте посчитай уникальные турниры с раздачами и турниры с подходящими саммари. Соединяй по руму и ID турнира. Отдельно покажи число пропусков. Не смешивай результат в фишках с денежными призами.')}</Prompt>
+          <h3>{t('Coach · practise three decisions', 'Тренер · тренировка на трёх решениях')}</h3>
+          <Prompt t={t}>{t('Find three direct hero BB replies to a BTN open with known hero cards. Do not select by result, showdown or recorded answer. Present one at a time. Before I answer, show only my cards, positions, stacks and prior actions. Ask how a larger open would change my choice. After my answer reveal the recorded decision without grading it. If fewer than three qualify, explain the shortfall.',
+            'Найди три прямых ответа героя на BB против открытия BTN с известными картами героя. Не отбирай по результату, шоудауну или сыгранному действию. Давай по одной задаче. До ответа покажи только мои карты, позиции, стеки и предшествующие действия. Спроси, как более крупное открытие изменит выбор. После ответа раскрой сыгранное решение без оценки. Если решений меньше трёх, объясни почему.')}</Prompt>
+          <p>{t('MCP only reads data. To save a round and its answers, set up a ', 'MCP работает только на чтение. Чтобы сохранить тренировку и ответы, создайте ')}
+            <a href="#coach">{t('coach assignment', 'задание тренера')}</a>{t(' in Mimir.', ' в Mimir.')}</p>
+          <h3>{t('Coach · track change over time', 'Тренер · проверка прогресса')}</h3>
+          <Prompt t={t}>{t('Compare January and February 2025 in the fictional cash database. Use direct BB replies to a BTN or SB open, excluding intervening calls or raises. Show folds, opportunities, frequency and share of opportunities by opener. Apply January’s rates to February’s mix. How much of the gap remains? Suggest one follow-up question. A frequency change alone cannot show improvement.',
+            'В учебной кэш-базе сравни январь и февраль 2025 года. Возьми прямые ответы BB на открытие BTN или SB без промежуточного колла или рейза. Для каждой позиции покажи фолды, возможности, частоту и долю возможностей. Примени январские частоты к февральскому составу. Какая часть разницы осталась? Предложи один вопрос для следующего разбора. Изменение частоты само по себе не доказывает прогресс.')}</Prompt>
+          <p>{t('Compare with the ', 'Сверьте ответ с ')}<a href="#study">{t('worked example', 'учебным примером')}</a>.
+            {' '}{t('Expect 90/200 and 110/200. To repeat on your own hands, specify one hero, room, stake and two complete periods. Stored seat flags may differ from Stats rules. The practice journal is private.',
+              'Ожидаются 90/200 и 110/200. Для повтора на своих раздачах укажите одного героя, рум, лимит и два полных периода. Готовые признаки по игрокам могут отличаться от правил «Статистики». Журнал тренировок помощнику недоступен.')}</p>
         </>,
       },
       {
@@ -48,6 +114,8 @@ export function connections({ t }: Guide): Chapter {
           <p>{t('Queries run locally. Results may include player names, IDs, times, stakes, known cards, actions, statistics and winnings. Tournament access also covers summaries and prizes. The client could reconstruct a hand or identify a player. Raw hand histories, private notes, tags, journals, saved exercises, settings and other databases are outside the SQL catalog.',
             'Запросы выполняются локально. В ответ могут попасть ники, идентификаторы, время, лимиты, известные карты, действия, статы и выигрыши. Для турниров доступны также саммари и призы. По этим данным можно восстановить раздачу или узнать игрока. Исходные тексты раздач, личные заметки, теги, журналы, сохранённые упражнения, настройки и другие базы недоступны через SQL.')}</p>
           <h3>{t('Temporary connection', 'Временное подключение')}</h3>
+          <p>{t('In Quick setup choose Set up only. This adds the server without granting new access. If you already trust this client, revoke that permission first. Restart the client and ask it to call connect.',
+            'В «Быстрой настройке» нажмите «Только настроить». Так вы добавите сервер без нового разрешения. Если клиенту уже выдан постоянный доступ, сначала отзовите его. Перезапустите клиент и попросите вызвать connect.')}</p>
           <ol>
             <li>{t('On approval_required compare the six digits in your client with Connections. Reject unexpected requests. Select Cash or Tournaments, verify the database name and read the disclosure.',
               'При ответе approval_required сверьте шесть цифр в клиенте и в «Подключениях». Неожиданный запрос отклоните. Выберите «Кэш» или «Турниры», проверьте имя базы и прочитайте условия доступа.')}</li>
@@ -59,27 +127,6 @@ export function connections({ t }: Guide): Chapter {
           <h3>{t('Trusted client', 'Доверенный клиент')}</h3>
           <p>{t('Choose Revoke access for that client in Connections. This ends access for all chats with the key. Switching databases does not move a grant. Revoke it before authorizing another selection. The client entry stays installed. Removing the entry alone does not revoke the key. You cannot recall answers already sent.',
             'В «Подключениях» отзовите доступ у нужного клиента. Это закроет доступ всем чатам с его ключом. При смене базы разрешение не переносится. Отзовите его, прежде чем открыть другую базу или тип игры. Настройка клиента сохранится. Удаление одной записи клиента не отзывает ключ. Вернуть уже переданные ответы нельзя.')}</p>
-        </>,
-      },
-      {
-        id: 'prompts', title: t('Questions for players and coaches', 'Запросы игроков и тренеров'),
-        body: <>
-          <p>{t('After connect, ask the assistant to check definitions with describe, then use query. Request the SQL, sample size and any missing data alongside the answer.',
-            'После connect попросите помощника сверить определения через describe и выполнить запрос через query. Вместе с ответом запросите SQL, размер выборки и сведения о пропусках.')}</p>
-          <h3>{t('Player · check the big blind sample', 'Игрок · проверка защиты BB')}</h3>
-          <blockquote>{t('In the fictional cash database compare January and February 2025. Count direct BB replies to a BTN or SB open. Exclude intervening calls and raises. For each opener show folds, opportunities, frequency and opportunity share. Apply January’s rates to February’s mix. What explains the gap?',
-            'В учебной кэш-базе сравни январь и февраль 2025 года. Возьми прямые ответы BB на открытие BTN или SB. Исключи раздачи с промежуточным коллом или рейзом. Для каждой позиции покажи фолды, возможности, частоту и долю возможностей. Примени январские частоты к февральскому составу. Что объясняет разницу?')}</blockquote>
-          <p>{t('Compare with the ', 'Сверьте ответ с ')}<a href="#study">{t('worked example', 'учебным примером')}</a>.
-            {' '}{t('Expect 90/200 and 110/200. Ask how the assistant identified a direct reply. Stored seat flags can differ from the rules in Stats.',
-              'Ожидаются 90/200 и 110/200. Уточните, как помощник определил прямой ответ. Готовые признаки по игрокам могут отличаться от правил «Статистики».')}</p>
-          <h3>{t('Coach · discuss a decision', 'Тренер · обсуждение решения')}</h3>
-          <blockquote>{t('Find three BB decisions against a BTN open. Use only information available before the decision. Hide the recorded answer, later cards and result. Ask how a bigger open would change the choice. Do not select hands by profit or showdown.',
-            'Найди три решения BB против открытия BTN. Используй только сведения, доступные до решения. Скрой сыгранное действие, следующие карты и итог. Спроси, как более крупное открытие изменит выбор. Не отбирай раздачи по прибыли или шоудауну.')}</blockquote>
-          <p>{t('To save an exercise, create a ', 'Чтобы сохранить упражнение, создайте ')}<a href="#coach">{t('coach assignment', 'задание тренера')}</a>
-            {t(' in Mimir. MCP can only read.', ' в Mimir. MCP работает только на чтение.')}</p>
-          <h3>{t('Tournaments · check coverage', 'Турниры · проверка полноты данных')}</h3>
-          <blockquote>{t('For each room and currency, count tournaments with hands and those with matching summaries. Join by room and tournament ID. List missing counts separately. Keep chip results apart from cash prizes.',
-            'По каждому руму и валюте посчитай турниры с раздачами и турниры с подходящими саммари. Соединяй по руму и ID турнира. Отдельно укажи число пропусков. Не смешивай результат в фишках с денежными призами.')}</blockquote>
         </>,
       },
     ],
