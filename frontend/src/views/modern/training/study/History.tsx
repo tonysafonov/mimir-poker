@@ -97,7 +97,7 @@ export function Round({ exercise: e, queue, finish, record, presentation, busy }
   if (!query.data) return <p role="status">{t('Loading…')}</p>;
   const ref = queue[index];
   const d = query.data.decisions.find(item => decisionKey(item) === decisionKey(ref));
-  if (!d || s.stat_version !== query.data.stat_version || exclusion(d, a, e.chart)) {
+  if (!ref.fingerprint || !d || s.stat_version !== query.data.stat_version || exclusion(d, a, e.chart)) {
     return <p role="alert">{t('The original decision or definition is unavailable. No replacement was made.')}</p>;
   }
   return (

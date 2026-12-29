@@ -167,3 +167,33 @@ def test_old_sequences_replay_original_text_in_practice(session, db):
     from app import data_generation
     data_generation.bump()
     assert candidates(session).json()["decisions"] == gold["decisions"]
+
+
+def test_reused_hand_id_never_replaces_a_saved_decision(session, db):
+    client, _ = session
+    journal = client.post(START, json=make_exercise(session)).json()
+    refs = journal["exercises"][0]["scope"]["queue"]
+    assert all(len(d["fingerprint"]) == 64 for d in refs)
+    assert candidates(session, queue=refs).json()["total"] == 2
+    db.execute("UPDATE hands SET raw_text=raw_text || 'different deal' WHERE id=?", [refs[0]["hand_id"]])
+    found = candidates(session, queue=refs).json()["decisions"]
+    assert [d["hand_id"] for d in found] == [refs[1]["hand_id"]]
+
+
+def test_reject_blank_question_and_boolean_chart_replacement(session):
+    client, _ = session
+    start = make_exercise(session)
+    start["exercise"]["assignment"]["question"] = " "
+    assert client.post(START, json=start).status_code == 422
+    from app.api.study_practice import CLASSES
+
+    draft = make_exercise(session)
+    draft["exercise"]["chart"] = dict(kind="mimir-chart", version=1, format="cash_6max",
+        revision="example", spot="vs_open", position="BB", opener="BTN", min_stack_bb=80,
+        max_stack_bb=120, open_bb=2.5, cells={k: {"fold": 1, "call": 0, "raise": 0}
+        for k in sorted(CLASSES)})
+    r = client.post(START, json=draft)
+    assert r.status_code == 200, r.text
+    saved = r.json()
+    saved["exercises"][0]["chart"]["cells"]["88"]["fold"] = True
+    assert client.put(JOURNAL, json=saved).status_code == 422

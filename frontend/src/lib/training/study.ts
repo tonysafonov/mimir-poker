@@ -30,7 +30,7 @@ export type Assignment = {
 export type PracticeRequest = Pick<Assignment, 'spot' | 'position' | 'opener'> & {
   scope: StudyScope; period: Period;
 };
-export type DecisionRef = { hand_id: string; action_index: number };
+export type DecisionRef = { hand_id: string; action_index: number; fingerprint?: string };
 export type Play = 'fold' | 'call' | 'raise';
 export type Decision = DecisionRef & {
   opener: Seat | null; action: Play | 'reraise'; cards: [string, string] | null;

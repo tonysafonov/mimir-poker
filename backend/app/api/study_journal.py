@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+import json
 from uuid import uuid4
 from typing import Annotated, Literal, Self
 
@@ -29,12 +30,13 @@ class Assignment(Record):
     position: Seat
     opener: Seat | None
     count: int = Field(ge=1, le=30)
-    question: str = Field(max_length=1000)
+    question: str = Field(min_length=1, max_length=500, pattern=r"\S")
 
 
 class Decision(Record):
     hand_id: Key
     action_index: int = Field(ge=0)
+    fingerprint: str | None = Field(default=None, pattern="^[0-9a-f]{64}$", exclude_if=lambda value: value is None)
 
 
 class Period(Record):
@@ -129,7 +131,10 @@ def put_journal(doc: Journal, workspace_id: int = Query(ge=1)) -> Journal:
             raise HTTPException(409, "Study journal changed. Reload before saving.")
         existing = {e.id: e for e in previous.exercises}
         # Only /start can create a definition or bind an exact decision.
-        if any(existing.get(e.id) != e for e in doc.exercises):
+        # JSON booleans and numbers are distinct even when Python compares them equal.
+        if any(e.id not in existing or existing[e.id] != e
+               or json.dumps(existing[e.id].chart, sort_keys=True) != json.dumps(e.chart, sort_keys=True)
+               for e in doc.exercises):
             raise HTTPException(422, "Cannot replace an exercise")
         kept = {e.id for e in doc.exercises}
         history = [a for a in previous.attempts if a.exercise_id in kept]
@@ -223,7 +228,14 @@ def start_exercise(request: Start, workspace_id: int = Query(ge=1)) -> Journal:
             )
         except ValueError:
             raise HTTPException(422, "Invalid spot") from None
-        new = exercise.model_copy(update={"spot_id": spot_id, "spot_instance_id": spot.instance_id})
+        # Reimport after a clear can reuse an ID for a different deal. Bind each
+        # reference to the original local text, ignoring client-supplied fingerprints.
+        fingerprints = {d.hand_id: d.fingerprint for d in page.decisions}
+        if not all(fingerprints.values()):
+            raise HTTPException(409, "Original hand unavailable")
+        pinned = [d.model_copy(update={"fingerprint": fingerprints[d.hand_id]}) for d in scope.queue]
+        new = exercise.model_copy(update={"spot_id": spot_id, "spot_instance_id": spot.instance_id,
+                                          "scope": scope.model_copy(update={"queue": pinned})})
         journal.exercises.append(new)
         spots.spots.append(spot)
         db.execute("BEGIN")

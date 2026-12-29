@@ -1,5 +1,6 @@
 """Local preflop exercise candidates. Filter on what was known before the reply."""
 from collections import Counter
+from hashlib import sha256
 from itertools import islice
 from random import randrange
 from typing import Literal, Self
@@ -23,6 +24,7 @@ _ACTIONS = {FOLD: "fold", CALL: "call", RAISE: "raise"}
 class DecisionRef(StrictModel):
     hand_id: str = Field(min_length=1, max_length=160)
     action_index: int = Field(ge=0)
+    fingerprint: str | None = Field(default=None, pattern="^[0-9a-f]{64}$")
 
 
 class Situation(StrictModel):
@@ -93,6 +95,8 @@ class DrawRequest(Filters):
 
 
 class PracticeDecision(StrictModel):
+    # Only materialized for a small local queue. No history or fingerprint in report responses.
+    fingerprint: str | None = Field(default=None, exclude=True)
     hand_id: str
     action_index: int
     opener: Seat | None
@@ -191,6 +195,7 @@ def _candidates(db, request: Filters, ids: list[str] | None = None):
             if stack is None or (request.opener and other is None):
                 raise HTTPException(409, "evidence_unavailable")
             yield PracticeDecision(
+                fingerprint=sha256(text.encode()).hexdigest() if ids is not None and text else None,
                 hand_id=hid, action_index=answer.idx, opener=request.opener,
                 action=_ACTIONS[answer.eff], cards=(c1, c2), open_bb=size,
                 stack_bb=float(stack), opener_stack_bb=float(other) if other is not None else None,
@@ -209,8 +214,9 @@ def practice_page(db, request: PracticeRequest, ids: list[str] | None = None):
     if ids is not None:
         found = list(_candidates(db, request, ids))
         if request.queue is not None:
-            keys = {(d.hand_id, d.action_index) for d in request.queue}
-            found = [d for d in found if (d.hand_id, d.action_index) in keys]
+            keys = {(d.hand_id, d.action_index): d.fingerprint for d in request.queue}
+            found = [d for d in found if (d.hand_id, d.action_index) in keys
+                     and keys[d.hand_id, d.action_index] in (None, d.fingerprint)]
         total = len(found)
     else:
         # Legacy pagination. Cache only a bounded selection. Interactive

@@ -142,7 +142,10 @@ than the exercise. Reopen the exercise for its stricter rule and original
 dates. **Since checkpoint** uses only complete days after the checkpoint.
 For BB against BTN or SB it opens the BB comparison with both openers.
 For other situations it opens the same practice setup for the new period.
-A changed checkpoint or missing spot prevents that shortcut. Missing saved
+A changed checkpoint or missing spot prevents that shortcut. Each queued
+decision carries a local fingerprint of the original hand text. If a hand ID
+is reused for different content or a legacy queue lacks a fingerprint,
+create a new exercise to review it. Fingerprints stay out of assignments. Missing saved
 decisions are never replaced. A changed database revision, including a
 journal write, can trigger a recheck of the saved decision IDs.
 
