@@ -23,16 +23,16 @@ test('both static guides have the same stable destinations, including the deskto
     assert.match(html, /Claude Desktop/);
     assert.match(html, /Claude Code/);
     assert.match(html, /Mimir MCP 2\.0/);
-    assert.match(html, /approval_required/);
+    assert.match(html, /mcp_disabled/);
+    assert.match(html, /Cursor/);
+    assert.doesNotMatch(html, /approval_required|Connect and trust|Подключить и доверять/);
     assert.match(html, /data_changed/);
     assert.match(html, /session_type/);
     assert.doesNotMatch(html, /list_studies|describe_workspace|open_study|prepare_exercise|compare_stat|explain_cell/);
     assert.ok(html.includes('/blob/' + revision + '/docs/specs/STUDY-API.md'));
   }
-  assert.match(english, /Set up only/);
-  assert.match(russian, /Только настроить/);
-  assert.match(english, /Connect and trust/);
-  assert.match(russian, /Подключить и доверять/);
+  assert.match(english, /MCP server/);
+  assert.match(russian, /Сервер MCP/);
 });
 
 test('both JSON Lines examples use the current read-only MCP tools and request format', () => {

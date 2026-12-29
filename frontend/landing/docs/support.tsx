@@ -3,7 +3,7 @@ import * as React from 'react';
 import { ArrowRight, Check, Copy } from 'lucide-react';
 import type { Chapter, Guide } from './guide';
 
-const clients = ['Codex', 'Claude Desktop', 'Claude Code'];
+const clients = ['Codex', 'Claude Desktop', 'Claude Code', 'Cursor'];
 
 function Prompt({ t, children }: { t: Guide['t']; children: string }) {
   return <div className="mcp-prompt" data-prompt="">
@@ -25,51 +25,43 @@ export function connections({ t }: Guide): Chapter {
       {
         id: 'mcp', title: t('Connect via MCP', 'Подключение через MCP'),
         body: <>
-          <p className="lead">{t('Choose where to review your hands. Mimir MCP 2.0 keeps a separate read permission for each client.',
-            'Выберите, где будете разбирать сыгранные руки. В Mimir MCP 2.0 у каждого клиента своё разрешение на чтение.')}</p>
+          <p className="lead">{t('One switch controls read-only access to your database for all local MCP clients under your account.',
+            'Один переключатель открывает чтение базы всем локальным MCP-клиентам под вашей учётной записью.')}</p>
           <div className="mcp-clients" data-client-picker="" hidden role="group" aria-label={t('MCP client', 'MCP-клиент')}>
             {clients.map(name => <button key={name} type="button" aria-pressed={false} data-client={name}>{name}</button>)}
           </div>
           <div className="mcp-steps">
-            <h3>{t('Select a database and format', 'Выберите базу и формат')}</h3>
+            <h3>{t('Turn on the MCP server', 'Включите сервер MCP')}</h3>
             <p>{t('In the ', 'В ')}<a href="#desktop">{t('installed desktop app', 'установленном приложении')}</a>
               {t(' open the database you want to analyse. Go to ', ' откройте нужную базу. Перейдите в ')}
               <strong>{t('Settings → Connections → Manage connections', 'Настройки → Подключения → Управление подключениями')}</strong>.
-              {' '}{t('Under Quick setup select Cash (default) or Tournaments and click ', 'В «Быстрой настройке» выберите «Кэш» (по умолчанию) или «Турниры» и нажмите ')}
-              <strong data-client-name="">{t('Codex, Claude Desktop or Claude Code', 'Codex, Claude Desktop или Claude Code')}</strong>.</p>
+              {' '}{t('Check the database name and turn on MCP server. This shares cash and tournaments, including new hands. Clients may send results to their providers.',
+                'Проверьте название базы и включите «Сервер MCP». Клиентам будут доступны кэш и турниры, включая новые раздачи. Они могут отправлять результаты своим провайдерам.')}</p>
+            <a className="mcp-next" href="#approval">{t('What clients can read', 'Что видят клиенты')} <ArrowRight size={16} aria-hidden /></a>
+            <h3>{t('Add Mimir to your client', 'Добавьте Mimir в клиент')}</h3>
+            <p>{t('Under Quick setup click ', 'В «Быстрой настройке» нажмите ')}
+              <strong data-client-name="">{t('Codex, Claude Desktop, Claude Code or Cursor', 'Codex, Claude Desktop, Claude Code или Cursor')}</strong>.
+              {' '}{t('You only need to register once. For another app, expand Other MCP clients and copy the configuration.',
+                'Достаточно сделать это один раз. Для другого приложения раскройте «Другие MCP-клиенты» и скопируйте настройки.')}</p>
             <details>
-              <summary>{t('Where is the button? See the Mimir window', 'Где искать кнопку? Экран Mimir на английском')}</summary>
+              <summary>{t('Where is the switch?', 'Где переключатель?')}</summary>
               <img src="/docs/quick-en.png" width="900" height="600" loading="lazy"
-                alt={t('Quick setup with Cash and Tournaments above the Codex, Claude Desktop and Claude Code buttons',
-                  'В Quick setup над кнопками Codex, Claude Desktop и Claude Code находится переключатель Cash и Tournaments')} />
+                alt={t('MCP server switch and four setup buttons', 'Переключатель сервера MCP и четыре кнопки настройки')} />
             </details>
-            <h3>{t('Allow read access', 'Разрешите чтение')}</h3>
-            <p>{t('Check the database and game type. ', 'Сверьте название базы и тип игры. ')}
-              <strong>{t('Connect and trust', 'Подключить и доверять')}</strong>
-              {t(' lets all chats using the key for ', ' разрешит всем чатам с ключом ')}
-              <span data-client-name="">{t('this client', 'этого клиента')}</span>
-              {t(' read this selection until revoked, including future hands. The client may send names, known cards and results to its provider. Check room rules before granting access.',
-                ' читать эту выборку до отзыва доступа, включая будущие раздачи. Клиент может передать провайдеру ники, известные карты и результаты. Сначала проверьте правила румов.')}</p>
-            <a className="mcp-next" href="#approval">{t('Temporary access and revocation', 'Как дать временный доступ или отозвать разрешение')} <ArrowRight size={16} aria-hidden /></a>
             <h3>{t('Check the connection', 'Проверьте подключение')}</h3>
             <p>{t('Leave Mimir open. Fully quit and restart ', 'Оставьте Mimir открытым. Полностью перезапустите ')}{client}
               {t(' and send this in a new chat.', ' и отправьте запрос в новом чате.')}</p>
-            <Prompt t={t}>{t('Connect to Mimir with connect. If approval_required appears, show me the code and wait. Once I approve, repeat connect in the same process. Check the hands table with describe and use query to run SELECT count(*) FROM hands. Show only the game type and hand count.',
-              'Подключись к Mimir через connect. При approval_required покажи мне код и дождись подтверждения. Затем повтори connect в том же процессе. Проверь таблицу hands через describe и выполни через query запрос SELECT count(*) FROM hands. Покажи только тип игры и число раздач.')}</Prompt>
+            <Prompt t={t}>{t('Call connect in Mimir. Check the hands table with describe and use query to run SELECT count(*) FROM hands. Show only the game type and hand count.',
+              'Подключись к Mimir через connect. Проверь таблицу hands через describe и выполни через query запрос SELECT count(*) FROM hands. Покажи только тип игры и число раздач.')}</Prompt>
             <div className="mcp-result"><Check size={17} aria-hidden /><span>
               {t('In the ', 'В ')}<a href="#study">{t('study sample', 'учебной базе')}</a>
               {t(' expect “Cash · 700 hands”.', ' ожидайте «Кэш · 700 раздач».')}</span></div>
           </div>
           <details>
-            <summary>{t('Asked to pair again?', 'Снова появляется код?')}</summary>
-            <p>{t('When upgrading from MCP 1.0, choose the game type and Connect and trust again, then restart the client. No hand or exercise conversion is needed. Set up only registers the server without granting new access. Existing permissions stay in effect.',
-              'При переходе с MCP 1.0 снова выберите формат, нажмите «Подключить и доверять» и перезапустите клиент. Переносить раздачи и упражнения не нужно. «Только настроить» добавляет сервер без новых разрешений. Прежние разрешения остаются в силе.')}</p>
-            <a href="#troubleshooting">{t('Troubleshooting', 'Решение проблем')}</a>
-          </details>
-          <details>
             <summary>{t('What does quick setup change?', 'Что меняет быстрая настройка?')}</summary>
-            <p>{t('Install the client separately. Both options add the mimir server to the client’s user settings. Registration does not launch the client or send poker data. Keep the configuration private. For nonstandard paths, use Set up an MCP client in Connections.',
-              'Клиент нужно установить отдельно. Оба варианта добавляют сервер mimir в личные настройки клиента. При настройке Mimir не запускает клиент и не передаёт раздачи. Храните конфигурацию в тайне. Для нестандартных путей откройте «Подключения → Настроить MCP-клиент».')}</p>
+            <p>{t('The button adds the local mimir command to the selected app’s settings. It never starts the client or changes the switch. If you already have a working entry, just turn on MCP and restart your client.',
+              'Кнопка добавляет локальную команду mimir в настройки приложения. Она не запускает клиент и не меняет состояние переключателя. Если запись уже есть, достаточно включить MCP и перезапустить клиент.')}</p>
+            <a href="#troubleshooting">{t('Troubleshooting', 'Решение проблем')}</a>
           </details>
         </>,
       },
@@ -90,8 +82,8 @@ export function connections({ t }: Guide): Chapter {
           <Prompt t={t}>{t('Check my last Mimir query. Show the filters, distinct hands in hands and how many have decisions. Count rows and unique keys before and after each join. Check for missing cards, duplicated results and truncated replies. Show each rate as cases over opportunities. Leave it blank if there are no opportunities. Flag any rule that may differ from Stats.',
             'Проверь мой последний запрос к Mimir. Покажи фильтры, число разных раздач в hands и сколько из них есть в decisions. Сравни число строк и уникальных ключей до и после каждого соединения. Проверь пропуски карт, дубли результатов и усечение ответа. Покажи каждую частоту как число действий из числа возможностей. Без возможностей оставь частоту пустой. Отметь правила, которые могут отличаться от «Статистики».')}</Prompt>
           <h3>{t('Player · tournament summaries', 'Игрок · турнирные саммари')}</h3>
-          <Prompt t={t}>{t('With tournament access, count distinct tournaments with hands and those with matching summaries by room and currency. Join on both room and tournament ID. Show missing summaries separately. Keep chip results apart from monetary prizes.',
-            'В режиме турниров по каждому руму и валюте посчитай уникальные турниры с раздачами и турниры с подходящими саммари. Соединяй по руму и ID турнира. Отдельно покажи число пропусков. Не смешивай результат в фишках с денежными призами.')}</Prompt>
+          <Prompt t={t}>{t('Call connect with session_type set to tournament, then count distinct tournaments with hands and those with matching summaries by room and currency. Join on both room and tournament ID. Show missing summaries separately. Keep chip results apart from monetary prizes.',
+            'Вызови connect с session_type равным tournament. По каждому руму и валюте посчитай уникальные турниры с раздачами и турниры с подходящими саммари. Соединяй по руму и ID турнира. Отдельно покажи число пропусков. Не смешивай результат в фишках с денежными призами.')}</Prompt>
           <h3>{t('Coach · practise three decisions', 'Тренер · тренировка на трёх решениях')}</h3>
           <Prompt t={t}>{t('Find three direct hero BB replies to a BTN open with known hero cards. Do not select by result, showdown or recorded answer. Present one at a time. Before I answer, show only my cards, positions, stacks and prior actions. Ask how a larger open would change my choice. After my answer reveal the recorded decision without grading it. If fewer than three qualify, explain the shortfall.',
             'Найди три прямых ответа героя на BB против открытия BTN с известными картами героя. Не отбирай по результату, шоудауну или сыгранному действию. Давай по одной задаче. До ответа покажи только мои карты, позиции, стеки и предшествующие действия. Спроси, как более крупное открытие изменит выбор. После ответа раскрой сыгранное решение без оценки. Если решений меньше трёх, объясни почему.')}</Prompt>
@@ -106,27 +98,15 @@ export function connections({ t }: Guide): Chapter {
         </>,
       },
       {
-        id: 'approval', title: t('Scope, pairing and revocation', 'Доступ, сверка кода и отзыв'),
+        id: 'approval', title: t('What clients can read', 'Что видят клиенты'),
         body: <>
-          <p><strong>{t('One database and one game type.', 'Одна база и один тип игры.')}</strong> {t(
-            'Both temporary and trusted access include every room, stake and date in that selection, including restored records. Stats filters and chat instructions cannot narrow this permission. If you only want to share a sample, use a separate database containing just those hands.',
-            'В обоих режимах доступны все румы, лимиты и даты для выбранного типа игры в этой базе, включая восстановленные записи. Фильтры «Статистики» и текст запроса в чате не ограничивают разрешение. Чтобы открыть только часть раздач, используйте отдельную базу с нужными раздачами.')}</p>
+          <p>{t('MCP is off by default. While on, all local clients under your account can query cash and tournaments in one database, across all rooms, stakes and dates. Stats filters do not limit access. Use a separate database to share a sample.',
+            'По умолчанию MCP выключен. Когда сервер включён, всем локальным клиентам под вашей учётной записью доступны кэш и турниры одной базы за любые даты, по всем румам и лимитам. Фильтры статистики не ограничивают доступ. Чтобы открыть только выборку, используйте отдельную базу.')}</p>
           <p>{t('Queries run locally. Results may include player names, IDs, times, stakes, known cards, actions, statistics and winnings. Tournament access also covers summaries and prizes. The client could reconstruct a hand or identify a player. Raw hand histories, private notes, tags, journals, saved exercises, settings and other databases are outside the SQL catalog.',
             'Запросы выполняются локально. В ответ могут попасть ники, идентификаторы, время, лимиты, известные карты, действия, статы и выигрыши. Для турниров доступны также саммари и призы. По этим данным можно восстановить раздачу или узнать игрока. Исходные тексты раздач, личные заметки, теги, журналы, сохранённые упражнения, настройки и другие базы недоступны через SQL.')}</p>
-          <h3>{t('Temporary connection', 'Временное подключение')}</h3>
-          <p>{t('In Quick setup choose Set up only. This adds the server without granting new access. If you already trust this client, revoke that permission first. Restart the client and ask it to call connect.',
-            'В «Быстрой настройке» нажмите «Только настроить». Так вы добавите сервер без нового разрешения. Если клиенту уже выдан постоянный доступ, сначала отзовите его. Перезапустите клиент и попросите вызвать connect.')}</p>
-          <ol>
-            <li>{t('On approval_required compare the six digits in your client with Connections. Reject unexpected requests. Select Cash or Tournaments, verify the database name and read the disclosure.',
-              'При ответе approval_required сверьте шесть цифр в клиенте и в «Подключениях». Неожиданный запрос отклоните. Выберите «Кэш» или «Турниры», проверьте имя базы и прочитайте условия доступа.')}</li>
-            <li>{t('Leave any option to remember the key off. Confirm that the code matches and you can share these records. Choose Allow client next to the code. Have the same client process repeat connect. Review recent requests in Connections.',
-              'Не включайте запоминание ключа. Подтвердите совпадение кода и право передать данные. Нажмите «Разрешить доступ клиенту» с нужным кодом. Повторите connect в том же процессе клиента. Последние запросы видны в «Подключениях».')}</li>
-            <li>{t('Choose Stop access in Connections or the app header. Another read should fail. Temporary access lasts up to 30 minutes from the request and ends on disconnect, app exit, database switch or a change to the data.',
-              'Нажмите «Отключить доступ» в «Подключениях» или верхней панели. Следующее чтение должно завершиться отказом. Временный доступ действует до 30 минут с момента запроса и прекращается при разрыве связи, выходе из приложения, смене базы или изменении данных.')}</li>
-          </ol>
-          <h3>{t('Trusted client', 'Доверенный клиент')}</h3>
-          <p>{t('Choose Revoke access for that client in Connections. This ends access for all chats with the key. Switching databases does not move a grant. Revoke it before authorizing another selection. The client entry stays installed. Removing the entry alone does not revoke the key. You cannot recall answers already sent.',
-            'В «Подключениях» отзовите доступ у нужного клиента. Это закроет доступ всем чатам с его ключом. При смене базы разрешение не переносится. Отзовите его, прежде чем открыть другую базу или тип игры. Настройка клиента сохранится. Удаление одной записи клиента не отзывает ключ. Вернуть уже переданные ответы нельзя.')}</p>
+          <h3>{t('Turn access off', 'Как выключить доступ')}</h3>
+          <p>{t('Turn off MCP in the header or in Connections. This ends every session, including pending reads. Clients keep earlier answers. The switch survives restarts and stays tied to the selected database. To change it, turn MCP off, open the other database and switch MCP on again.',
+            'Выключите MCP в верхней панели или в «Подключениях». Все сеансы завершатся, ответы на текущие запросы будут отброшены. Уже полученные ответы останутся у клиентов. Переключатель сохраняется после перезапуска и привязан к выбранной базе. Для смены базы выключите MCP, откройте другую базу и включите его снова.')}</p>
         </>,
       },
     ],
@@ -163,14 +143,14 @@ export function support({ t, file }: Guide): Chapter {
           <p>{t('Split large uploads. One request allows 512 MiB of files, 500 MiB of unpacked text and 20,000 ZIP entries. Free disk space and retry a failed rebuild from the progress banner. Check the ',
             'Разделите крупную загрузку. На запрос допускается 512 МиБ файлов, 500 МиБ распакованного текста и 20 000 записей ZIP. Освободите место на диске и повторите неудавшийся пересчёт из панели прогресса. См. ')}
             <a href={file('docs/specs/LOCAL-DATA.md')}>{t('import limits', 'ограничения импорта')}</a>.</p>
-          <h3>{t('No client tools or repeated approval requests', 'Нет инструментов или код запрашивается снова')}</h3>
+          <h3>{t('No client tools or server unavailable', 'Нет инструментов или сервер недоступен')}</h3>
           <p>{t('Check that Mimir is running from a permanent location. Fully restart the client and use a new chat. A browser, development session or mounted AppImage cannot provide the executable. A remote client needs a local adapter.',
             'Проверьте, что Mimir запущен из постоянной папки. Полностью перезапустите клиент и откройте новый чат. Браузер, режим разработки и смонтированный AppImage не предоставляют команду запуска. Удалённому клиенту нужен локальный адаптер.')}</p>
-          <p>{t('For custom settings or a conflict, save a private copy of the existing configuration. Inspect the mimir entry and correct it manually using Connections → Set up an MCP client. Use the generated executable path and the single argument mcp. Never paste configuration keys into chat. Recheck the path if the app moves.',
-            'При нестандартных настройках или конфликте сохраните приватную копию файла конфигурации. Проверьте запись mimir и исправьте её вручную по образцу из «Подключения → Настроить MCP-клиент». Укажите сгенерированный путь и один аргумент mcp. Не вставляйте ключи из конфигурации в чат. При переносе приложения проверьте путь заново.')}</p>
+          <p>{t('For custom settings or a conflict, save a private copy of the existing configuration. Inspect the mimir entry and correct it manually using Connections → Other MCP clients. Use the generated executable path and the single argument mcp. Never paste configuration keys into chat. Recheck the path if the app moves.',
+            'При нестандартных настройках или конфликте сохраните приватную копию файла конфигурации. Проверьте запись mimir и исправьте её вручную по образцу из «Подключения → Другие MCP-клиенты». Укажите сгенерированный путь и один аргумент mcp. Не вставляйте ключи из конфигурации в чат. При переносе приложения проверьте путь заново.')}</p>
           <ul>
-            <li>{t('On access_ended or data_changed wait for any rebuild, then call connect again. On approval_required wait for confirmation. If the code keeps changing, keep the same helper process open for both calls.',
-              'При access_ended или data_changed дождитесь конца пересчёта и снова вызовите connect. При approval_required дождитесь подтверждения. Если код постоянно меняется, убедитесь, что оба вызова идут из одного процесса клиента.')}</li>
+            <li>{t('For mcp_disabled, turn on MCP server in Connections. For access_ended or data_changed, check the switch, wait for any rebuild and call connect again.',
+              'При mcp_disabled включите сервер MCP в «Подключениях». При access_ended или data_changed проверьте переключатель, дождитесь пересчёта и снова вызовите connect.')}</li>
             <li>{t('For scope_denied check the database and game type. If a table is missing, use describe. Tournament summaries require tournament access. If only old tools appear, restart the client and repeat ',
               'При scope_denied проверьте базу и тип игры. Если таблица отсутствует, вызовите describe. Турнирные саммари доступны в режиме турниров. Если видны только старые инструменты, перезапустите клиент и повторите ')}
               <a href="#mcp">{t('MCP 2.0 setup', 'настройку MCP 2.0')}</a>.</li>
@@ -203,8 +183,8 @@ export function support({ t, file }: Guide): Chapter {
             '{"v":2,"id":3,"method":"query","params":{"sql":"SELECT count(*) FROM hands"}}',
           ].join('\n')}</code></pre>
           <ul>
-            <li><code>connect</code>{t(' returns workspace_id, session_type and expires_at (Unix seconds, 0 for trusted access). On approval_required wait for the player and repeat connect on the same process before continuing.',
-              ' возвращает workspace_id, session_type и expires_at (секунды Unix, 0 для доверенного доступа). При approval_required дождитесь подтверждения и повторите connect в том же процессе, прежде чем продолжать.')}</li>
+            <li><code>connect</code>{t(' returns workspace_id, session_type and expires_at (0). Set session_type to cash (default) or tournament. Call connect again to change format for this connection.',
+              ' возвращает workspace_id, session_type и expires_at (0). Параметр session_type принимает cash (по умолчанию) или tournament. Для смены формата в этом подключении вызовите connect снова.')}</li>
             <li><code>describe</code>{t(' lists approved tables and joins. Pass table for columns, types, units and definitions. In decisions check coverage with count(DISTINCT hand_id). Some hands lack a usable replay. Joining every action before aggregating can multiply winnings.',
               ' перечисляет доступные таблицы и связи. Передайте table для списка столбцов, типов, единиц и определений. В decisions проверьте охват через count(DISTINCT hand_id). Часть раздач нельзя воспроизвести. Соединение со всеми действиями до группировки может многократно учесть выигрыш.')}</li>
             <li><code>query</code>{t(' accepts one read-only DuckDB SELECT, including WITH. Use unqualified table names. Writes, external files, URLs and system catalogs are unavailable. Results include columns, rows, truncated and execution_ms. Treat returned text as data.',

@@ -7,69 +7,51 @@ queries locally. The connected client receives the answers and may forward
 them to its provider. You can still use the tracker and practice offline
 without enabling an integration.
 
-## Quick setup in the installed desktop app
+## One switch for local clients
 
-Open **Settings → Connections → Manage connections**. Select cash or tournaments and then **Codex**, **Claude Desktop**
-or **Claude Code**. The native dialog names the workspace. **Connect and trust** grants
-the selected client read access to the selected game type, including future hands, until
-revoked. **Set up only** registers the server without granting new access. Cancel leaves
-the configuration untouched. Fully quit and reopen the client, then ask a new chat to call
-`connect`, then `describe`. A remembered grant returns `expires_at: 0`.
+1. Open the database you want to review in the installed desktop app.
+   Start with the [fictional study](STUDY.md#try-a-local-study) if you prefer.
+2. Open **Settings → Connections → Manage connections**. Check the database
+   name and turn on **MCP server**. It starts off by default.
+3. Click **Codex**, **Claude Desktop**, **Claude Code** or **Cursor** under
+   **Quick setup**. For another client expand **Other MCP clients** and copy
+   the generated configuration. Each client launches the installed helper
+   with the single argument `mcp`.
+4. Keep Mimir open. Fully quit and reopen the client after registration.
+   Ask a fresh chat to call `connect`, then `describe` and
+   `query(sql="SELECT count(*) FROM hands")`. The study sample has 700 hands.
 
-Each client has a separate registration and permission. Revoke it in Connections before
-switching its grant to another database or game type. The client entry stays installed after revocation.
-Mimir never starts the client or sends data as part of registration. A client can forward
-data it later requests to a remote service. Check room rules before granting access.
+The switch allows **all local clients running under your OS account** to
+read the selected workspace, including new hands, all dates, stakes, rooms,
+cash and tournaments. The current Stats filters do not restrict access.
+Only enable it if you can share those records with the clients and their
+providers. A client can forward its answers. No pairing codes, per-client
+permissions or manual keys are required.
 
-| Client | User settings edited by the desktop |
-|---|---|
+**Turn off MCP** in the header or disable the switch to end every session.
+Pending results are discarded. Clients keep answers already delivered.
+The switch is saved locally outside database backups. It survives a normal
+restart and stays bound to the database identity and workspace you enabled.
+To change the selection, turn it off, switch workspaces and turn it on again.
+A restored or replaced database requires a fresh opt-in.
+
+### What quick setup changes
+
+Registration only adds the command to the selected client's user settings.
+It never changes the switch, starts a client, or sends poker data. An
+existing matching entry is left alone. Incompatible or invalid entries
+return `config_conflict`. Manual setup works for custom configuration paths.
+
+| Client | User configuration |
+| --- | --- |
 | Codex | `$CODEX_HOME/config.toml`, default `~/.codex/config.toml` |
 | Claude Desktop | `Claude/claude_desktop_config.json` under Application Support on macOS, AppData/Roaming on Windows or the Linux config directory |
 | Claude Code | `~/.claude.json` or the file under `CLAUDE_CONFIG_DIR` |
+| [Cursor](https://cursor.com/docs/context/mcp) | `~/.cursor/mcp.json` |
 
-Mimir only configures the local stdio entry named `mimir`. It refuses invalid files and
-conflicting commands. If a client uses a different location, use manual setup below.
-When trusting, the client receives a random key via its private MCP environment.
-Mimir keeps a digest beside the database. Treat local client configs as secrets.
-Grants from MCP 1.0 do not carry over. Choose Connect and trust again for MCP 2.0.
-
-## Connect a local client manually
-
-1. In the installed desktop app, open **Settings → Connections → Set up an MCP client**.
-   Copy the generated configuration. The client must be able to start that
-   executable with the argument `mcp` on this computer. Keep Mimir open.
-2. Start with the [fictional study](STUDY.md#try-a-local-study) in a separate
-   database. Ask the assistant to call `connect`. If it returns
-   `approval_required`, match the six digits in both windows. Reject an
-   unexpected request.
-3. Select **Cash** or **Tournaments**, check the database and data disclosure,
-   confirm and choose **Allow client**. The selection covers all dates and
-   stakes in that workspace and format, including restored hands. The current
-   Stats filters do not restrict access. Only approve if permitted by your
-   room and if you can share those records with the client and provider.
-4. Have the **same process** repeat `connect`. Ask it to describe the tables,
-   then try “Group my hands by position. Show hand counts and bb/100. Keep
-   rooms and stakes separate.” You can check recent requests in Connections.
-5. Choose **Stop access** from the app header or Connections. Temporary access
-   lasts up to 30 minutes from the request and ends on disconnect, app exit,
-   workspace switch or a change to the data revision. Stopping a client
-   cannot recall data already delivered.
-
-### Remember Codex on this computer
-
-An optional dedicated key enables repeat visits without another code. Set
-`MIMIR_CODEX_KEY` in the private environment for that MCP server to a random
-32-byte key encoded as 64 lowercase hex characters. Never paste it into chat,
-source control, shared configuration or command arguments. The generated
-configuration omits the key.
-
-When pairing, select **Remember this Codex key until I revoke access**,
-confirm the disclosure and choose **Trust Codex**. Mimir stores the digest,
-database identity, workspace and selected format locally outside backups.
-All local sessions with the key can read that same selection, including new
-hands after restart. Switching workspaces never retargets that grant. Choose
-**Revoke Codex access** to end all its sessions and forget the grant. Removing
-a client entry alone leaves the grant in place.
+Older pairing keys and grants have no effect. Existing registrations pointing
+to the installed helper keep working after a client restart. The local
+broker still authenticates each socket with its private process secret.
 
 ### Linux installation
 
@@ -89,7 +71,7 @@ cannot supply a persistent command.
 
 | Call | Result |
 | --- | --- |
-| `connect()` | `connected`, `workspace_id`, `session_type`, `expires_at` (Unix seconds, 0 for remembered access) |
+| `connect(session_type="cash")` | Returns `connected`, `workspace_id`, `session_type`, `expires_at` (0). Pass `"tournament"` to select tournaments for this connection. Call again to switch formats. |
 | `describe()` | Approved tables, purpose, joins, format and limits. Use `describe(table="decisions")` for columns, types, units and definitions. |
 | `query(sql)` | `columns`, `rows` as ordered arrays, `truncated`, `execution_ms` for the SQL step |
 
@@ -109,7 +91,7 @@ Dates use ISO strings. Integers outside the safe JSON number range use strings.
 The SQL execution budget is five seconds. Preparing a snapshot has a separate
 deadline. A busy, timed-out or memory-limited read may need a smaller result
 or a simpler query. On `access_ended` or `data_changed`, reconnect. On
-`approval_required`, wait for the user. Do not interrupt another client.
+`mcp_disabled`, turn on **MCP server** in Connections and retry `connect`.
 
 ## What counts as a decision
 
@@ -181,7 +163,7 @@ from the desktop configuration. The dependency-free SDK uses one persistent
 helper with the argument `api`. For a source build pass a sequence of absolute
 paths to the Python interpreter and `backend/run_server.py` to `Client`.
 Send one UTF-8 JSON object per line, waiting for its response before the
-next call. Pair and retry on the same process.
+next call. Each connection starts in cash mode.
 
 ```json
 {"v":2,"id":1,"method":"connect","params":{}}
@@ -192,5 +174,5 @@ next call. Pair and retry on the same process.
 Each response echoes `v` and `id` and contains `result` or `error` with
 `code` and `message`. MCP clients use standard stdio discovery instead.
 Version 2 replaces all previous study tools, the interactive study command
-and JSONL v1. Restart the client to refresh discovery and grant access again.
+and JSONL v1. Restart the client to refresh discovery and turn on the switch in Mimir.
 Existing poker data and local Practice reports require no migration or rebuild.

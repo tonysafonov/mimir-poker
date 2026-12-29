@@ -63,7 +63,7 @@ experience and the follow-up with players and coaches before release.
 ## Local integrations in the source alpha
 
 [Mimir MCP 2.0](docs/specs/STUDY-API.md) exposes read-only analytics for a
-single approved workspace and game type through MCP, JSON Lines and Python.
+single workspace through MCP, JSON Lines and Python. Each client can select cash or tournaments.
 Check packaging and permissions on each OS before public distribution.
 
 ## Then: HUD

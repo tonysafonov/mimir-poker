@@ -19,7 +19,7 @@ const topics: Record<string, string> = {
   practice: 'practice exercise training repeat тренировка повтор упражнение потренироваться решение',
   charts: 'range chart hand matrix чарт диапазон матрица рук',
   coach: 'coach homework тренер домашнее задание',
-  mcp: 'mcp codex claude desktop code ai connect setup настройка подключить ии мсп кодекс клод клауд снова просит код каждый раз подтверждение',
+  mcp: 'mcp codex claude desktop code cursor курсор ai connect setup server switch переключатель сервер настройка подключить ии мсп кодекс клод клауд снова просит код каждый раз подтверждение',
   approval: 'access revoke disconnect pairing permissions trust cancel отозвать доступ отключить разрешение сопряжение доверие',
   prompts: 'prompts analysis coaching progress population overbet river nl2 промпт тренер анализ поля прогресс овербет ривер блеф',
   backup: 'backup restore updates бэкап бекап резервная копия восстановить базу обновление',

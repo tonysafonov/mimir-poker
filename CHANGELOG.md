@@ -13,8 +13,8 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
 - Search the English and Russian player guides with poker abbreviations or
   questions. Jump to a stat definition, try the big blind example or copy
   a session review prompt. The search runs locally in the browser.
-- Set up Codex, Claude Desktop and Claude Code in Connections. Choose temporary
-  pairing or trust each client separately for one workspace and game type.
+- Register Codex, Claude Desktop, Claude Code or Cursor in one click. For
+  other MCP clients, copy the configuration from Connections.
 
 ### Session review and import checks
 
@@ -43,7 +43,7 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
 ### Study and practice
 
 - A connected study client now receives `app_closed` when the desktop exits.
-  The helper stays available for a new connection and approval.
+  The helper stays available for a new connection.
 - Hide private drafts and reset card visibility in presentation mode.
   Invalid chart imports leave the last valid selection intact. Exercises
   keep their original spot identity and validate the chart at save time.
@@ -75,10 +75,13 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
 
 - Replace the study tools with `connect`, `describe` and `query` for read-only
   DuckDB analytics. The Python SDK and JSON Lines API now use version 2. Restart
-  the client and approve again. Old grants and commands no longer work.
-- Select one database and either cash or tournaments in Settings → Connections.
-  Review the [data disclosure](frontend/landing/public/privacy.html#connections)
-  before approving. Stop a temporary connection or revoke the remembered Codex key.
+  the client to refresh discovery.
+- One **MCP server** switch in Settings → Connections controls read access
+  for all local clients under your account. It starts off, ignores old
+  pairing keys and covers cash and tournaments in one workspace. Turning it
+  off discards pending responses and closes every session. See the
+  [privacy notice](frontend/landing/public/privacy.html#connections).
+
 - Explore [actions and decisions](docs/specs/STUDY-API.md) with pot sizes, effective
   stacks, visible boards and call prices from the existing replay. Stored stats and
   money calculations are unchanged. No database migration or rebuild is required.

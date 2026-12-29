@@ -53,25 +53,20 @@
       Removing a whole profile can erase all your databases and settings.</p>
 
     <h2 id="connections">Access for local clients</h2>
-    <p>In <strong>Settings → Connections</strong>, choose one database and
-      either cash or tournaments. Mimir MCP 2.0 lets the client run read-only SQL on that selection
-      across all rooms, stakes and dates. Results can include player names, identifiers, times,
-      known cards, actions, statistics and winnings. Tournament results can include prizes.
-      The SQL catalog excludes original hand texts, notes, tags, practice records and settings.
-      A client can still reconstruct a hand from individual records.</p>
-    <p>Queries run locally. The client may send results to a provider. Only grant access if you
-      have permission to share these records. Check your room’s rules. Temporary access lasts
-      up to 30 minutes and ends on disconnect, data or workspace change, app exit or
-      <strong>Stop access</strong>. Earlier answers can remain with the client or provider.</p>
-    <p>Quick setup adds a local MCP entry to your Codex, Claude Desktop or Claude Code user settings.
-      <strong>Set up only</strong> grants no new access. With <strong>Connect and trust</strong>,
-      all chats with that client key can read the same selection, including new hands,
-      until you revoke that client in Connections. Mimir stores
-      the key digest, database identity and scope locally outside exported backups.
-      Switching databases leaves the grant tied to the original selection.</p>
-    <p>The app keeps the last 20 operations per connection in memory with method, time and
-      status. A temporary replay cache can stay in memory until replaced or the app closes.
-      A local study template stays in your profile until replaced or removed.</p>
+    <p>The <strong>MCP server</strong> switch in <strong>Settings → Connections</strong> starts off.
+      Turning it on lets all local clients running under your account query one database,
+      including future hands, all rooms, dates, stakes, cash and tournaments. No separate client
+      approval is required. Quick setup only registers the command in the chosen client’s settings.</p>
+    <p>Read-only SQL runs locally. Clients can send names, identifiers, times, stakes, known cards,
+      actions, statistics, winnings and tournament prizes to their providers. Records may identify
+      a player or reconstruct a hand. Raw histories, notes, tags, practice records, settings and
+      other databases are excluded. Check your room’s rules before sharing.</p>
+    <p>Turning MCP off ends every session and discards pending replies. Earlier answers may remain
+      with clients and providers. The switch survives a normal restart and stays tied to the
+      original database and workspace. Mimir stores this choice locally outside exported backups.</p>
+    <p>The app keeps the latest 20 operation names, times and statuses in memory until disabled.
+      Replay data may remain cached until replaced or the app closes. A study template stays in
+      the local profile until replaced or removed.</p>
 
     <h2 id="sharing">The website and shared hands</h2>
     <p>Vercel hosts mimirpoker.com. Requests expose your IP address, requested path, query and browser headers to

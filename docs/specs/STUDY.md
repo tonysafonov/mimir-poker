@@ -218,7 +218,7 @@ them in that mode. Respect reduced motion.
 | Filter or reference mismatch | Which constraint differs | Edit explicitly or keep the observed report alone |
 | Import, rebuild or definition change | “This comparison needs refreshing” | Rerun both sides. Never combine old and new counts |
 | Evidence cannot be reproduced | Exact limitation and original scope | Disable the affected drill-down. Never open a broader set silently |
-| Room excluded from integrations | Local explanation before pairing | Try fictional data. No override in an agent prompt |
+| MCP server off | Explain where to find the switch | Check the selected database and room rules before sharing data |
 
 Use the [Field sample rules](FIELD.md) where applicable. A zero numerator with a positive
 denominator is a measured zero. Small samples still open. Rank later Focus candidates by
@@ -252,9 +252,9 @@ whole task. Preserve old readers by using a separate format for richer assignmen
 ## The assistant experience
 
 **Manage connections** in Practice opens **Settings → Connections**. Access
-applies to a workspace and game type across all periods and stakes. The
+covers cash and tournaments in the selected workspace across all periods and stakes. The
 Practice filters remain local. See [Mimir MCP 2.0](STUDY-API.md) for the
-approval flow, query examples and privacy boundaries.
+server switch, query examples and privacy boundaries.
 
 Use a fictional workspace to compare the two periods, check the opener mix
 and count the eligible seats. For an exercise, ask the assistant to stop at a

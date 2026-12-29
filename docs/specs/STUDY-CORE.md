@@ -74,12 +74,12 @@ Rebuilds leave the column intact. Only the built-in generator sets `study_sample
 A database restore replaces both `study_sample` and `upload` with `restored`
 and changes the data identity. Restored histories remain available for local
 study. A backup cannot establish ownership or grant access to an external client.
-A player may separately approve read-only analytics for a game type in the restored workspace.
+The player can turn on MCP again for the restored workspace.
 
 The local service indexes direct decisions once per data revision and scope.
 It retains at most one index of up to 50,000 direct decisions. Larger
 comparisons keep only the counters and stream evidence on demand.
 
 The desktop uses `study_sources(db, scope)` to recognize the fictional study.
-The [analytics interface](STUDY-API.md) has independent user approval, scope
+The [analytics interface](STUDY-API.md) has its own server switch, workspace
 and revision checks.

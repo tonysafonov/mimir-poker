@@ -41,7 +41,7 @@ export function Overview({ t }: Props): React.ReactElement {
     },
     {
       id: 'mcp', Icon: Plug, label: t('Connect AI', 'Подключить ИИ'),
-      text: t('Review past hands with Codex or Claude using MCP.', 'Разберите сыгранные руки с Codex или Claude через MCP.'),
+      text: t('Review past hands with Codex, Claude or Cursor using MCP.', 'Разберите сыгранные руки с Codex, Claude или Cursor через MCP.'),
     },
   ];
   return <div id="home" tabIndex={-1}>

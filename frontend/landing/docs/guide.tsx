@@ -55,7 +55,7 @@ function chaptersFor(options: Guide) {
     start: t('Demo and sample data', 'Демо и учебная база'), import: t('Import hands', 'Импорт раздач'),
     stats: t('Statistics', 'Статистика'), spots: t('Spots', 'Споты'), results: t('Results and field', 'Результаты и поле'),
     study: t('Big blind defence', 'Защита большого блайнда'), practice: t('First exercise', 'Первая тренировка'),
-    charts: t('Charts', 'Чарты'), mcp: t('Codex and Claude', 'Codex и Claude'),
+    charts: t('Charts', 'Чарты'), mcp: t('MCP setup', 'Настройка MCP'),
     prompts: t('Review prompts', 'Запросы для разбора'), approval: t('Permissions', 'Управление доступом'),
     troubleshooting: t('Troubleshooting', 'Решение проблем'), backup: t('Backups and updates', 'Копии и обновления'),
     privacy: t('Privacy', 'Приватность'), desktop: t('Desktop builds', 'Сборка приложения'),
@@ -81,7 +81,7 @@ function SearchDialog({ t }: Pick<Guide, 't'>) {
       <span className="suggestions">
         <a href="#cbet">{t('C-bet', 'Контбет')}</a>
         <a href="#basics">VPIP / PFR</a>
-        <a href="#mcp">Codex / Claude</a>
+        <a href="#mcp">MCP</a>
       </span></p>
     <div role="listbox" id="hits" aria-label={t('Results', 'Результаты поиска')} />
     <div className="hints">
