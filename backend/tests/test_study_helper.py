@@ -31,7 +31,9 @@ def test_recover_after_oversized_line():
     assert ok == {"jsonrpc": "2.0", "id": 9, "result": {}}
 
 
-def test_mcp_survives_desktop_closing_between_calls(monkeypatch):
+def test_mcp_survives_desktop_closing_between_calls(monkeypatch, tmp_path):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
     # The desktop exits while the client still has a buffered writer to the broker.
     desktop = helper.Desktop()
     sock, peer = socket.socketpair()

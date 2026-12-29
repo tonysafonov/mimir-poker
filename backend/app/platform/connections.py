@@ -1,6 +1,5 @@
 """One persistent, workspace-bound switch for the private desktop broker."""
 from dataclasses import dataclass
-import json
 import os
 from pathlib import Path
 import tempfile

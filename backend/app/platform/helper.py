@@ -85,6 +85,9 @@ class Desktop:
     def call(self, method, params):
         if not isinstance(method, str) or method not in NAMES or not isinstance(params, dict):
             return invalid()
+        # A client can outlive an off/on cycle or a desktop restart. Only an
+        # explicit connect may retry on a new channel, never silently replay SQL.
+        reconnect = method == "connect" and self.stream is not None
         try:
             if self.stream is None:
                 failed = self.connect()
@@ -94,9 +97,13 @@ class Desktop:
             status = answer.get("error", {}).get("code")
             if status in ("access_ended", "data_changed", "mcp_disabled"):
                 self.close()
+                if reconnect and status == "access_ended":
+                    return self.call(method, params)
             return answer
         except (OSError, ValueError, TypeError, KeyError, AttributeError):
             self.close()
+            if reconnect:
+                return self.call(method, params)
             return error("app_closed", "Open Mimir Poker and check Settings → Connections.")
 
 
@@ -117,7 +124,7 @@ def api(desktop, msg):
 
 
 class Mcp:
-    """MCP stdio tools, with one request in flight. Serve discovery even before pairing."""
+    """MCP stdio tools, with one request in flight. Serve discovery even when MCP is off."""
 
     def __init__(self, desktop):
         self.desktop = desktop

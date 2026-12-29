@@ -137,7 +137,10 @@ try {
   assert.equal(errorCode(await query(count)), 'access_ended');
   await original.close();
   mcp = second;
-  assert.equal(errorCode(await tool('connect')), 'access_ended');
+  await setServer(true);
+  // A still-running client can reconnect on its first explicit attempt.
+  assert.equal((await tool('connect')).structuredContent.session_type, 'cash');
+  await setServer(false);
   await mcp.close();
 
   // The Python SDK follows the same switch over JSONL.
