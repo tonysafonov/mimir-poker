@@ -1,22 +1,17 @@
 export const TEMPLATE_KEY = 'mimir.study.template.v1';
 export const CONNECTIONS_PATH = '/configuration#connections';
 
-export type SessionType = 'cash' | 'tournament';
-export type Preview = {
-  preview: string;
-  scope: { workspace_id: number; session_type: SessionType };
-  database: { name: string };
-  expires_at: number;
-};
 type Activity = { method: 'connect' | 'describe' | 'query'; status: string; time: number };
-export const CLIENTS = { codex: 'Codex', 'claude-desktop': 'Claude Desktop', 'claude-code': 'Claude Code' };
+export const CLIENTS = { codex: 'Codex', 'claude-desktop': 'Claude Desktop', 'claude-code': 'Claude Code', cursor: 'Cursor' };
 export type ClientId = keyof typeof CLIENTS;
 export const clientIds = Object.keys(CLIENTS) as ClientId[];
-type Permission = { name: string; workspace_id: number; session_type: SessionType; sessions: number };
-export type Status = Partial<Record<ClientId, Permission>> & (
-  { state: 'closed' } | { state: 'waiting'; code: string; expires_at: number; can_remember?: boolean }
-  | ({ state: 'active'; activity: Activity[]; remembered?: boolean; client?: ClientId } & Preview)
-);
+export type Status = {
+  enabled: boolean;
+  workspace_id: number | null;
+  name: string | null;
+  sessions: number;
+  activity: Activity[];
+};
 export type Template = {
   template: { exercise?: { count: number; opener: 'BTN' | 'SB' } };
   metric: { metric: string };
@@ -40,10 +35,6 @@ export async function request<T>(path: string, body?: unknown): Promise<T> {
   const envelope = await response.json();
   if (!envelope.result) throw new Error(envelope.error?.code ?? 'unavailable');
   return envelope.result;
-}
-
-export async function stopAccess() {
-  return request('stop', {});
 }
 
 export async function installTemplate(file: File): Promise<Template> {

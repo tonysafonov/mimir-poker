@@ -1,7 +1,7 @@
 /** The bridge `electron/preload.js` exposes as `window.electronAPI` (absent in the browser). */
 export interface ElectronAPI {
   platform: string;
-  setupStudyClient?: (client: 'codex' | 'claude-desktop' | 'claude-code', workspace: number, session: 'cash' | 'tournament', locale: string) => Promise<string>;
+  setupStudyClient?: (client: 'codex' | 'claude-desktop' | 'claude-code' | 'cursor') => Promise<string>;
   studyCommand?: () => Promise<string | { reason: 'appimage' } | null>;
   /** process.arch: arm64, x64 (the feedback form's technical info). */
   arch?: string;
