@@ -9,7 +9,7 @@
  * menu has "Export As Json…".
  */
 import { useQuery } from '@tanstack/react-query';
-import { Compass, X } from 'lucide-react';
+import { BookOpen, Compass, X } from 'lucide-react';
 import StatPopup, { StatInfo } from '@/components/general/StatPopup';
 import StatPageGear from '@/components/statistics/StatPageGear';
 import { ReferenceBlock } from '@/components/statistics/ReferenceGauge';
@@ -34,6 +34,7 @@ interface StatDetailPanelProps {
   pick: StatPick | null;
   onPick: (pick: StatPick | null) => void;
   onClose: () => void;
+  onAudit?: () => void;
   /** Put the spot (a stat chain, scope included) into the global filter and open Spots. */
   onExplore: (chain: Step[]) => void;
   /** "Export As Json…" of the header menu: the stat detail with the matrix's player and scope. */
@@ -44,7 +45,7 @@ interface StatDetailPanelProps {
   referenceShown?: string;
 }
 
-export default function StatDetailPanel({ cellId, meta, params, pick, onPick, onClose, onExplore, onExport, reference, referenceShown = '' }: StatDetailPanelProps) {
+export default function StatDetailPanel({ cellId, meta, params, pick, onPick, onClose, onAudit, onExplore, onExport, reference, referenceShown = '' }: StatDetailPanelProps) {
   // Shares the cache entry StatPopup fetches: the stat's Reports chain for "Explore this spot"
   const detail = useQuery({
     queryKey: cellDetailQueryKey(cellId, params),
@@ -103,6 +104,12 @@ export default function StatDetailPanel({ cellId, meta, params, pick, onPick, on
 
       {about.length > 0 && (
         <div className="shrink-0 space-y-1 px-4 pt-3 text-xs text-muted-foreground">
+          {onAudit && (
+            <Button variant="link" size="sm" className="float-right ml-2 px-0 text-xs" onClick={onAudit}
+              title={t('See formulas and the hands behind each stat')}>
+              <BookOpen aria-hidden />{t('Open Stats')}
+            </Button>
+          )}
           {about.map((line, i) => <p key={i} className={i === 0 ? 'text-foreground' : undefined}>{line}</p>)}
         </div>
       )}

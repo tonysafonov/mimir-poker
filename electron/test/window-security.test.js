@@ -69,8 +69,10 @@ test('new windows are denied and only expected links open in the system browser'
   const win = fakeWindow('app://ohm/home');
   const calls = [];
   guardNavigation(win, false, repo, (url) => calls.push(url));
-  const allowed = ['https://mimirpoker.com/docs#mcp', 'https://mimirpoker.com/ru/docs#mcp', `${repo}/releases/tag/v0.2.0`, `${repo}/issues/new?template=bug`, 'https://t.me/project'];
-  for (const url of [...allowed, 'https://mimirpoker.com/docs?data=x#mcp', 'https://mimirpoker.com/docs#other', 'https://example.test/', 'file:///tmp/app', `${repo}/releases/download/v1/setup.exe`]) {
+  const allowed = ['https://mimirpoker.com/stats/3bet-btn', 'https://mimirpoker.com/ru/stats/cbet-flop', 'https://mimirpoker.com/docs#mcp', 'https://mimirpoker.com/ru/docs#mcp', `${repo}/releases/tag/v0.2.0`, `${repo}/issues/new?template=bug`, 'https://t.me/project'];
+  for (const url of [...allowed, 'https://mimirpoker.com/stats/cbet-flop?data=x',
+    'https://mimirpoker.com/ru/stats/abc/123', 'https://mimirpoker.com/stats/bb#x',
+    'https://mimirpoker.com/docs?data=x#mcp', 'https://mimirpoker.com/docs#other', 'https://example.test/', 'file:///tmp/app', `${repo}/releases/download/v1/setup.exe`]) {
     assert.deepEqual(win.webContents.open({ url }), { action: 'deny' });
   }
   win.webContents.mainFrame.url = 'https://example.test';

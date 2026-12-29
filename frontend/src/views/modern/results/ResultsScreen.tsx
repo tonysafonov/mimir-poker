@@ -6,6 +6,7 @@
  * "Where it comes from" adds Rake and Rake bb/100 and a Total line; rakeback and payouts are the Money tab's.
  * Models: lib/results/ (answer, tournament, breakdown, money-columns); blocks: components/results/.
  */
+import { OpenStatsLink } from '@/components/stats/OpenStatsLink';
 import { useCallback, useMemo, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Navigate, useSearchParams } from 'react-router-dom';
@@ -107,7 +108,7 @@ function CashResult({ query, unit: preference }: { query: ReportQuery; unit: Ans
   const moneyBand = band !== null && unit !== 'bb';
   return (
     <div className="flex flex-col gap-2">
-      <ResultsAnswer figures={figures} sample={answer.sample} aside={<GraphGear prefs={prefs} set={set} tournament={false} units={data.currency !== null} />} />
+      <ResultsAnswer figures={figures} sample={answer.sample} aside={<div className="flex items-center gap-2"><OpenStatsLink id="reports.bb100" /><GraphGear prefs={prefs} set={set} tournament={false} units={data.currency !== null} /></div>} />
       {data.currency === null && <Note>{t('These hands use different currencies. Totals are shown in bb.')}</Note>}
       {(note || moneyBand) && (
         <div className="flex flex-wrap items-center gap-2">
@@ -149,7 +150,7 @@ function TournamentMoney({ query }: { query: ReportQuery }) {
   else if (answer.block) {
     money = (
       <div className="flex flex-col gap-2">
-        <ResultsAnswer figures={answer.figures} sample={answer.sample} />
+        <ResultsAnswer figures={answer.figures} sample={answer.sample} aside={<OpenStatsLink id="reports.roi" />} />
         {answer.results && <Note>{answer.results}</Note>}
         {source && <Note>{t('{source}: compared on the hand graph below, not on the tournament money.', { source })}</Note>}
         {answer.curve ? <TournamentCurveChart curve={answer.curve} height={CHART_HEIGHT} hideMoney={false} />

@@ -5,6 +5,7 @@
  * comparison's source line, the bar's comparison not read here, situation steps not applied).
  * Models: lib/opponents/cohort.ts, lib/opponents/compare-fields.ts. Props only.
  */
+import { OpenStatsLink } from '@/components/stats/OpenStatsLink';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { TOURNAMENT_COHORT_LINE, ggLine, type MixedScope } from '@/lib/opponents/cohort';
@@ -50,6 +51,7 @@ export default function FieldHeader({
         )}
         <div className="ml-auto flex items-center gap-3">
           {updating && <span role="status" className="text-xs text-subtle-foreground">{t('Updating…')}</span>}
+          <OpenStatsLink id="field.pooled_rate" />
           {picker}
         </div>
       </div>

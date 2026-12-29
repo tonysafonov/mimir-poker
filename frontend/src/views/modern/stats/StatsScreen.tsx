@@ -12,9 +12,10 @@
  * fewer hands.
  */
 import { idsKey, idsOfKey, targetCaption } from '@/lib/players/target';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { BookOpen, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import EmptyState from '@/components/EmptyState';
 import GeneralGrid from '@/components/general/GeneralGrid';
@@ -27,7 +28,7 @@ import { useStatExport } from '@/components/statistics/useStatExport';
 import { Button } from '@/components/ui/button';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { PLAYER_GONE_MESSAGE, isPlayerNotFound } from '@/lib/api-error';
-import { generalQueryKey, getGeneral } from '@/lib/api-general';
+import { GENERAL_FORCE_MOCK, generalQueryKey, getGeneral } from '@/lib/api-general';
 import type { GeneralCell, GeneralFilterParams, GeneralResponse } from '@/lib/api-general';
 import { GENERAL_CELLS, layoutStatIds, SUMMARY_CELL_IDS } from '@/lib/h2n-layout';
 import { resolveCellDisplay } from '@/lib/format';
@@ -48,6 +49,9 @@ import StudyLink from '../training/StudyLink';
 import StatDetailPanel from './StatDetailPanel';
 import StatHands from './StatHands';
 import { t } from '@/lib/i18n';
+
+// The illustrated catalog is loaded only when opened, including on a direct link.
+const OpenStats = lazy(() => import('./OpenStats'));
 
 /** Stat cells in the matrix's reading order: tables top to bottom, rows, then columns. */
 const MATRIX_ORDER: readonly string[] = layoutStatIds();
@@ -220,10 +224,29 @@ export default function StatsScreen() {
     showFound(next);
   };
 
+  // The recorded website tour has no audit responses. Only the catalog key
+  // belongs in navigation history, never an individual hand lookup.
+  const [search, setSearch] = useSearchParams();
+  const canAudit = !GENERAL_FORCE_MOCK && !data?.mock && !document.documentElement.hasAttribute('data-demo');
+  const audit = canAudit ? search.get('openStat') : null;
+  const origin = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (audit || !origin.current) return;
+    origin.current.focus();
+    origin.current = null;
+  }, [audit]);
+  const showAudit = (id: string | null) => {
+    if (!audit && document.activeElement instanceof HTMLElement) origin.current = document.activeElement;
+    const next = new URLSearchParams(search);
+    if (id) next.set('openStat', id);
+    else next.delete('openStat');
+    setSearch(next, { replace: true });
+  };
+
   const selectCell = (id: string) => {
     const m = GENERAL_CELLS[id];
-    // Expression stats have no hands (no detail) behind them
     if (m?.kind === 'action' && !data?.mock) setCellId(id);
+    if (m?.kind === 'expression' && canAudit) showAudit(id);
   };
 
   const closePanel = () => {
@@ -251,9 +274,9 @@ export default function StatsScreen() {
     navigate({ pathname: '/explore/spots', search: taken ? searchWithPath('', taken.moved, workspaceId) : '' });
   };
 
-  return (
-    // -m-4 + the shell's height: the tab fills the content area edge to edge and scrolls inside
-    <div className="-m-4 flex h-[calc(100%+2rem)] min-h-0 min-w-0">
+  // Keep the grid mounted to retain its scroll, active cell and detail tab.
+  const matrix = (
+    <div className={cn('-m-4 flex h-[calc(100%+2rem)] min-h-0 min-w-0', audit && 'hidden')} inert={!!audit}>
       {pick && cellId && meta && (
         <StatHands
           cellId={cellId}
@@ -266,9 +289,18 @@ export default function StatsScreen() {
       )}
       <div className={cn('flex min-h-0 min-w-0 flex-1 flex-col', pick && 'hidden')}>
         {/* Find a stat, and a refresh noted beside it: above the matrix, which never moves for them */}
-        <div className="flex shrink-0 items-center gap-3 px-4 py-2">
-          {data && !matrixEmpty && (
+        <div className="flex shrink-0 flex-wrap items-center gap-3 px-4 py-2">
+          {!audit && data && !matrixEmpty && (
             <FindStat value={find} onChange={changeFind} count={found.length} current={foundAt} onStep={stepFound} />
+          )}
+          {canAudit && !cellId && (
+            <Button
+              variant="outline" size="sm"
+              onClick={() => showAudit(found[foundAt] ?? SUMMARY_CELL_IDS.vpip)}
+              title={t('See formulas and the hands behind each stat')}
+            >
+              <BookOpen aria-hidden />{t('Open Stats')}
+            </Button>
           )}
           {data && !data.mock && (
             <ReferenceControl
@@ -398,6 +430,7 @@ export default function StatsScreen() {
           pick={pick}
           onPick={setPick}
           onClose={closePanel}
+          onAudit={canAudit ? () => showAudit(cellId) : undefined}
           onExplore={explore}
           onExport={() => exportStat(cellId)}
           reference={references?.[cellId] ?? null}
@@ -405,5 +438,24 @@ export default function StatsScreen() {
         />
       )}
     </div>
+  );
+
+  return (
+    <>
+      {audit && (
+        <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">{t('Loading statistics…')}</p>}>
+          <OpenStats
+            id={audit}
+            params={params}
+            playerName={general.isPlaceholderData ? null : playerName}
+            availability={general.isPending || general.isPlaceholderData ? 'pending' : !data ? 'error' : data.hands ? 'ready' : 'empty'}
+            ignored={ignored.map(pillLabel)}
+            onSelect={showAudit}
+            onClose={() => showAudit(null)}
+          />
+        </Suspense>
+      )}
+      {matrix}
+    </>
   );
 }

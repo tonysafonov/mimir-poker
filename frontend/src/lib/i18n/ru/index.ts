@@ -12,6 +12,7 @@ import hands from './hands';
 import reports_ui from './reports-ui';
 import reports_model from './reports-model';
 import stats from './stats';
+import openStats from './open-stats';
 import statsReading from './stats-reading';
 import players from './players';
 import opponents from './opponents';
@@ -40,6 +41,7 @@ const entries: Dictionary = {
   ...reports_model,
   ...stats,
   ...statsReading,
+  ...openStats,
   ...players,
   ...opponents,
   ...fieldComposition,

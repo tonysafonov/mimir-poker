@@ -20,7 +20,8 @@ export default function WelcomeGate({ children }: { children: ReactNode }) {
   const { activeWorkspace, activeWorkspaceId } = useWorkspace();
   const { phase, progress, importKind, importWorkspaceId, importWasEmpty, openImport, startSampleImport } = useImport();
 
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const stats = pathname === '/explore/stats';
   const busy = phase !== 'idle';
   const busyTitle = busy ? BUSY_TITLE : undefined;
 
@@ -30,7 +31,8 @@ export default function WelcomeGate({ children }: { children: ReactNode }) {
     importingIntoActive: importWasEmpty && importWorkspaceId === activeWorkspaceId,
   });
 
-  if (state === 'content') return <>{children}</>;
+  // The formula and worked examples can be read before the first import.
+  if (state === 'content' || (state === 'welcome' && stats && new URLSearchParams(search).get('openStat'))) return <>{children}</>;
 
   return (
     <div className="mx-auto mt-12 flex flex-col items-center gap-4 text-center">
@@ -66,6 +68,9 @@ export default function WelcomeGate({ children }: { children: ReactNode }) {
             <Button variant="ghost" disabled={busy} title={busyTitle} onClick={() => void startSampleImport()}>
               <FlaskConical /> {t('Use sample data')}
             </Button>
+            {stats && !busy && <Button variant="outline" asChild>
+              <Link to="/explore/stats?openStat=summary.vpip.Total">{t('Open Stats')}</Link>
+            </Button>}
             {(pathname === FOCUS_PATH || pathname === MODERN_HOME) && !busy && <Button variant="outline" asChild>
               <Link to={PRACTICE_PATH} state={{ fromStudyLink: true }}>{t('Study a fictional example · 700 hands')}</Link>
             </Button>}

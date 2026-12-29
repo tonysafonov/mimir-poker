@@ -5,6 +5,7 @@
  * rail's player is. Data: GET /api/money/hero (lib/money/types.ts); model: lib/money/view.ts; blocks:
  * components/money/.
  */
+import { OpenStatsLink } from '@/components/stats/OpenStatsLink';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
@@ -146,6 +147,7 @@ export default function MoneyScreen() {
         </SelectContent>
       </Select>
       <div className="ml-auto flex items-center gap-1">
+        <OpenStatsLink id="money.total" />
         <HideMoneyButton hidden={hideMoney} onToggle={toggleMoney} />
         {data?.hero && (
           <Button variant="ghost" size="sm" className="h-6 gap-1 px-1.5 text-xs" onClick={() => setForm({ at: lastMonth(today), edit: null, draft: newDraft(lastMonth(today), null) })}>

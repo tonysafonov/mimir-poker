@@ -67,7 +67,7 @@ export type GeneralColumn =
 
 /**
  * - `action`: counted from action rows (cases / opportunities). Clicking opens the stat popup.
- * - `expression`: arithmetic over other stats. Clicking only highlights the cell.
+ * - `expression`: arithmetic over other stats. On the Stats tab, opens Open Stats.
  */
 export type GeneralCellKind = 'action' | 'expression';
 
