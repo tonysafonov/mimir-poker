@@ -1,7 +1,7 @@
 name: Tests
 
-# Backend (pytest, parallel) and frontend (unit tests, lint, type check, app and landing builds)
-# on main and pull requests in the release stack. Actions are pinned to commit SHAs like in
+# Run API smoke tests or full pytest alongside frontend checks on main and PRs
+# in the release stack, including dev. Actions are pinned to commit SHAs like in
 # release.yml. Dependency caches are fine here: nothing built by this workflow is shipped.
 
 on:
@@ -29,6 +29,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
 
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
@@ -50,7 +51,21 @@ jobs:
       - name: Install Python dependencies
         run: make setup-backend
 
+      - name: Select backend tests
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          backend/.venv/bin/python scripts/test_backend_scope.py
+          backend/.venv/bin/python scripts/backend_scope.py >> "$GITHUB_OUTPUT"
+
+      - name: Check API reads and versioning
+        if: steps.scope.outputs.smoke == 'true'
+        working-directory: backend
+        run: .venv/bin/python -m pytest -n0 tests/test_data_version.py
+
       - name: Run tests
+        if: steps.scope.outputs.smoke != 'true'
         working-directory: backend
         run: .venv/bin/python -m pytest -n auto --durations=20
 
