@@ -1,5 +1,6 @@
 """Test the complete approved projection with the same fixture as the local Study."""
 import json
+import os
 import re
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -14,7 +15,7 @@ from app.main import app
 from app.platform import projection
 from app.platform.contracts import manifest
 from app.platform.errors import Denied
-from app.platform.grants import Grants
+from app.platform.connections import Connections
 from app.platform.registry import BUILTINS, FIELD, FLOP
 from tests.test_storage_format import _app_db
 
@@ -24,10 +25,10 @@ BROKER = {'X-Mimir-Broker': 'test-only'}
 
 
 @pytest.fixture
-def client(db, monkeypatch):
+def client(db, monkeypatch, tmp_path):
     monkeypatch.setenv('MIMIR_BROKER_TOKEN', 'test-only')
     monkeypatch.setattr(app_db, '_conn', db)
-    monkeypatch.setattr(platform, 'grants', Grants())
+    monkeypatch.setattr(platform, 'grants', Connections(tmp_path / 'access.json'))
     return TestClient(app)
 
 
@@ -144,7 +145,7 @@ def test_personal_study_requires_upload_and_consent(client, db):
 def test_backup_ends_access_and_cannot_be_reapproved(monkeypatch, tmp_path, source):
     _app_db(monkeypatch, tmp_path / 'poker.duckdb')
     monkeypatch.setenv('MIMIR_BROKER_TOKEN', 'test-only')
-    monkeypatch.setattr(platform, 'grants', Grants())
+    monkeypatch.setattr(platform, 'grants', Connections(tmp_path / 'access.json'))
     client = TestClient(app)
     try:
         report = (upload(client, [raw for _, raw in study_sample.sample_hands()]) if source == 'upload'
@@ -300,7 +301,7 @@ def test_expiry_and_drift(client, scope):
     approval = dict(preview=shown['preview'], code=code, workspace_id=1)
     assert client.post(BASE + 'approve', json=approval).json()['error']['code'] == 'study_changed'
     assert preview(client, scope, revision=shown['revision'])['error']['code'] == 'study_changed'
-    platform.grants.deadline = 0
+    platform.grants.temporary.deadline = 0
     assert call(client)['error']['code'] == 'access_ended'
     assert connect(client)['result']['code']
     client.post(BASE + 'disconnect', headers=BROKER, json={'channel': CHANNEL})
@@ -477,3 +478,99 @@ def test_full_gg_cash_can_open_a_study_without_a_pokerstars_upload(client, db):
     fold = call(client, 'compare_stat', dict(study=study, metric='bb_vs_steal.fold', group_by='opener'))
     assert sum(fold['result']['rows'][-1][p]['opps'] for p in ('A', 'B')) > 0
     assert call(client, 'prepare_exercise', dict(study=study, ref=fold['result']['rows'][0]['ref'], count=3))['result']['assignment']['count'] == 3
+
+
+def keyed(client, channel, key='e' * 64):
+    return client.post(BASE + 'connect', json={'channel': channel, 'codex_id': key}, headers=BROKER).json()
+
+
+def remember(client, scope=None):
+    code = keyed(client, CHANNEL)['result']['code']
+    assert client.get(BASE + 'status?workspace_id=1').json()['result']['can_remember']
+    shown = client.post(BASE + 'preview-database', json=dict(workspace_id=1, scope=scope)).json()['result']
+    approval = dict(workspace_id=1, code=code, preview=shown['preview'], remember_codex=True)
+    assert client.post(BASE + 'approve', json=approval).json()['error']['code'] == 'scope_denied'
+    assert client.post(BASE + 'approve', json={**approval, 'full_read_confirmed': True}).json()['result']['remembered']
+
+
+def test_remember_only_keyed_full_grants(client, scope):
+    for key in (False, True):
+        code = (keyed(client, CHANNEL) if key else connect(client))['result']['code']
+        shown = preview(client, scope)['result']
+        args = dict(code=code, workspace_id=1, remember_codex=True, full_read_confirmed=True)
+        assert 'error' in client.post(BASE + 'approve', json={**args, 'preview': shown['preview']}).json()
+        if not key:
+            full = client.post(BASE + 'preview-database', json=dict(workspace_id=1)).json()['result']
+            assert 'error' in client.post(BASE + 'approve', json={**args, 'preview': full['preview']}).json()
+        client.post(BASE + 'stop')
+    assert not platform.grants.path.exists()
+
+
+def test_remembered_sessions_isolated_until_revoked(client, db, scope, monkeypatch):
+    from app.platform import grants as service
+    db.execute("INSERT OR REPLACE INTO settings VALUES ('data_version.db_id','test-id')")
+    remember(client, scope)
+    hub = platform.grants
+    assert hub.path.is_file()
+    assert hub.path.stat().st_mode & 0o077 == 0 or os.name == 'nt'
+    other = 'b' * 32
+    assert keyed(client, other)['result']['remembered']
+    desc = call(client)['result']
+    assert call(client, 'list_studies', channel=other)['result']['studies'] == []
+    assert call(client, 'describe_study', {'study': desc['study']}, other)['error']['code'] == 'reference_expired'
+    # The temporary pairing lane and its timeout remain independent.
+    guest = 'c' * 32
+    assert 'code' in keyed(client, guest, 'd' * 64)['result']
+    assert call(client, channel=guest)['error']['code'] == 'approval_required'
+    client.post(BASE + 'stop')
+    assert 'code' in connect(client, guest)['result']
+    client.post(BASE + 'stop')
+    status = client.get(BASE + 'status?workspace_id=2').json()['result']
+    assert status['codex']['workspace_id'] == 1 and status['codex']['sessions'] == 2
+    assert 'studies' not in status and 'e' * 64 not in json.dumps(status)
+    with monkeypatch.context() as patch:
+        patch.setattr(service.time, 'time', lambda: 9999999999)
+        assert call(client)['result']['study'] == desc['study']
+    client.patch('/api/app-settings', json={'day_start_hour': 4})
+    assert call(client, 'list_studies')['result']['studies'] == []
+    assert call(client, 'describe_workspace', channel=other)['result']['columns']
+    original = service.operation
+
+    def revoke_during_read(*args):
+        result = original(*args)
+        assert 'result' in client.post(BASE + 'revoke-codex').json()
+        return result
+
+    monkeypatch.setattr(service, 'operation', revoke_during_read)
+    assert call(client, 'describe_workspace')['error']['code'] == 'access_ended'
+    assert call(client, 'describe_workspace', channel=other)['error']['code'] == 'access_ended'
+    assert not hub.path.exists()
+    assert 'code' in keyed(client, 'd' * 32)['result']
+
+
+def test_codex_survives_disconnect_and_desktop_restart(monkeypatch, tmp_path):
+    db_path = tmp_path / 'poker.duckdb'
+    _app_db(monkeypatch, db_path)
+    monkeypatch.setenv('MIMIR_BROKER_TOKEN', 'test-only')
+    monkeypatch.setattr(platform, 'grants', Connections())
+    client = TestClient(app)
+    try:
+        scope = client.post('/api/study/v1/sample?workspace_id=1').json()['scope']
+        remember(client, scope)
+        client.post(BASE + 'disconnect', headers=BROKER, json={'channel': CHANNEL})
+        assert client.get(BASE + 'status?workspace_id=1').json()['result']['codex']['sessions'] == 0
+        app_db.close_db()
+        app_db.get_db()
+        monkeypatch.setattr(platform, 'grants', Connections())
+        assert keyed(client, CHANNEL)['result']['remembered']
+        assert call(client, 'read_workspace', dict(dataset='hands', limit=1))['result']['rows']
+        # A replaced database with the same workspace number must not inherit the grant.
+        from app import data_version
+        data_version.new_identity(app_db.get_db())
+        assert call(client, 'describe_workspace')['error']['code'] == 'access_ended'
+        assert keyed(client, 'b' * 32)['error']['code'] == 'access_ended'
+        client.post(BASE + 'revoke-codex')
+        monkeypatch.setattr(platform, 'grants', Connections())
+        assert 'code' in keyed(client, CHANNEL)['result']
+    finally:
+        app_db.close_db()

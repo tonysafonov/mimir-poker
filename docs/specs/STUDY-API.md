@@ -10,8 +10,8 @@ Version 1 · [Player workflow](STUDY.md) · [Counts and evidence](STUDY-CORE.md)
    personal report in Practice and click **Allow assistant access**.
 2. Open **Settings → Connections → Set up an MCP client** and copy the generated
    entry to a local client that can launch an MCP stdio subprocess. It uses the
-   installed backend executable with one argument, `mcp`. No credential goes into
-   the configuration. A remote client without a local adapter cannot launch it.
+   installed backend executable with one argument, `mcp`. The default temporary
+   connection needs no credential. A remote client without a local adapter cannot launch it.
 3. Ask the client to list studies. Discovery works offline. The first data request
    opens a channel and reports `approval_required` with a six-digit code. Match that
    code in the desktop app. Reject an unexpected connection.
@@ -56,6 +56,37 @@ comparison can be included. To select a different study use `open_study` with a
 responses), `flop.cbet` or `field.bb_vs_steal.fold`. This replaces the current study
 handles for the connection. Studies still use the matching hero, cash six-max, a
 single stake and closed periods. Full access includes small samples and session counts.
+
+### Remember Codex on this computer
+
+To use one approval across Codex chats, configure a dedicated random key in the
+user's private Codex configuration for the Mimir stdio server. Add
+`MIMIR_CODEX_KEY` to the server's `env` table. Generate a fresh 32-byte random
+value encoded as 64 lowercase hexadecimal characters. Keep this key out of
+project files, command arguments, screenshots and shared configuration. Only
+the MCP helper uses the key. The desktop stores its digest and the approved
+database and workspace identity beside the database in `poker.codex-access.json`.
+Anyone with the key and local account access can use this permission. The
+client's self-reported name never grants access.
+
+1. Open Mimir, select the database and start a new Codex session with that
+   configuration. Ask Codex to call `list_studies`. Match the code in Connections.
+2. Choose **Full database access → Review full database access**. Check the name.
+   Select **Remember this Codex key until I revoke access**, confirm the disclosure
+   and choose **Trust Codex**. This also covers hands added later.
+3. Subsequent Codex sessions with the same key can read this workspace concurrently
+   while Mimir is running. Each starts with independent study handles. An empty
+   `list_studies` is normal. Use `describe_workspace` and `open_study`.
+   The value `expires_at: 0` means no time limit for remembered connections.
+   Changes to hands or notes invalidate old reports. Reopen the study to refresh.
+4. Use **Revoke Codex access** in Connections or the status bar. This works even
+   with no client running. All sessions lose access and the next request needs a
+   fresh approval. Deleting a Codex server entry alone does not revoke a saved key.
+
+Switching workspaces does not retarget the permission. Restoring or replacing the
+database or losing its identity after an unclean shutdown prevents reuse. Revoke
+the previous permission and pair again if the database identity changes.
+Temporary clients can still use a separate one-time approval.
 
 ### Linux installation
 
@@ -160,8 +191,9 @@ with Client(helper_path) as client:
 
 ## Access and data boundaries
 
-- One pending or active connection for up to 30 minutes. Both modes stop on workspace
-  or data changes. The following disclosure limits apply to **limited reports**.
+- One temporary connection can be pending or active for up to 30 minutes.
+  Temporary grants stop on workspace or data changes. [Remembered Codex access](#remember-codex-on-this-computer)
+  is a separate full-read permission. The following disclosure limits apply to **limited reports**.
   A limited grant binds the
   connection to the approved workspace, hero, cash six-max scope, stake,
   closed windows, revision and reports. It cannot select new filters or players.
@@ -188,7 +220,7 @@ with Client(helper_path) as client:
   connect, call and disconnect. The renderer cannot supply those credentials.
   A connection cannot navigate the desktop, edit goals, run SQL or execute plugins.
   A draft can only be opened and saved by the player. Closing the process, stopping
-  access, changing workspace or invalidating the data revision ends access.
+  access, changing workspace or invalidating the data revision ends temporary access.
 - Keep input under 16 KiB, including framing and metadata. Approved tool results
   are limited to 64 KiB before transport encoding. Older study handles remain
   invalid after reconnection. Extensions use [validated templates](PLATFORM-TEMPLATES.md).

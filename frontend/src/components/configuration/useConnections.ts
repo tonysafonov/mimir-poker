@@ -20,8 +20,13 @@ export function useConnections(open = false) {
   async function stop() {
     await stopAccess();
     await client.cancelQueries({ queryKey: key });
-    client.setQueryData(key, { state: 'closed' });
+    await query.refetch();
     if (query.data?.state === 'active') toast.success(t('Assistant access stopped.'));
   }
-  return { ...query, stop };
+  async function revokeCodex() {
+    await request('revoke-codex', {});
+    await client.invalidateQueries({ queryKey: ['platform-status'] });
+    toast.success(t('Codex access revoked.'));
+  }
+  return { ...query, stop, revokeCodex };
 }

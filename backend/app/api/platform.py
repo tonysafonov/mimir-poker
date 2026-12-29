@@ -13,12 +13,13 @@ from app.study import StudyScope, revision
 from app.db import get_read_cursor
 from app.platform.contracts import Handle, Model
 from app.platform.errors import Denied
-from app.platform.grants import Grants, Preview
+from app.platform.connections import Connections
+from app.platform.grants import Preview
 from app.platform.projection import build, handle
 from app.platform.registry import BUILTINS, DEFAULT, Template
 
 router = APIRouter(prefix='/platform/v1')
-grants = Grants()
+grants = Connections()
 
 
 def _broker(x_mimir_broker: Annotated[str | None, Header()] = None):
@@ -32,6 +33,10 @@ class Channel(Model):
     channel: str = Field(pattern=r'^[a-f0-9]{32}$')
 
 
+class Connect(Channel):
+    codex_id: str | None = Field(default=None, pattern=r'^[a-f0-9]{64}$')
+
+
 class Call(Channel):
     method: str = Field(max_length=64)
     params: dict
@@ -43,6 +48,7 @@ class Approval(Model):
     workspace_id: int
     personal_rights_confirmed: bool = False
     full_read_confirmed: bool = False
+    remember_codex: bool = False
 
 
 class Request(Model):
@@ -73,13 +79,13 @@ def _reply(fn, *args):
 
 
 @router.post('/connect', dependencies=[Depends(_broker)])
-def connect(body: Channel):
-    return _reply(grants.connect, body.channel)
+def connect(body: Connect):
+    return _reply(grants.connect, body.channel, body.codex_id)
 
 
 @router.post('/disconnect', dependencies=[Depends(_broker)])
 def disconnect(body: Channel):
-    return _reply(grants.stop, body.channel)
+    return _reply(grants.disconnect, body.channel)
 
 
 @router.post('/call', dependencies=[Depends(_broker)])
@@ -91,7 +97,7 @@ def call(body: Call):
 
 def _prepare(body):
     scope = body.scope
-    channel, expires = grants.pending()
+    channel, expires = grants.temporary.pending()
     if any(name not in BUILTINS for name in body.metrics):
         raise Denied('unsupported_filter')
     specs = {name: BUILTINS[name] for name in body.metrics}
@@ -114,7 +120,7 @@ def _prepare(body):
             db.execute('ROLLBACK')
         if _revision(db) != revision:
             raise Denied('study_changed')
-    return grants.offer(channel, Preview(handle(), revision, scope.model_dump(mode='json'), studies, expires))
+    return grants.temporary.offer(channel, Preview(handle(), revision, scope.model_dump(mode='json'), studies, expires))
 
 
 @router.post('/preview')
@@ -130,7 +136,7 @@ class DatabaseRequest(Model):
 @router.post('/preview-database')
 def preview_database(body: DatabaseRequest):
     def prepare():
-        channel, expires = grants.pending()
+        channel, expires = grants.temporary.pending()
         db = get_read_cursor()
         version = _revision(db)
         row = db.execute('SELECT name FROM workspaces WHERE id=?', [body.workspace_id]).fetchone()
@@ -148,24 +154,28 @@ def preview_database(body: DatabaseRequest):
                 studies = build(db, body.scope, [BUILTINS[k] for k in DEFAULT], expires, full_read=True)
             if version != _revision(db):
                 raise Denied('study_changed')
-        return grants.offer(channel, Preview(handle(), version, scope, studies, expires, database={'name': row[0]}))
+        return grants.temporary.offer(channel, Preview(handle(), version, scope, studies, expires, database={'name': row[0]}))
     return _reply(prepare)
 
 
 @router.post('/approve')
 def approve(body: Approval):
-    return _reply(lambda: grants.approve(body.preview, body.code, body.workspace_id, _revision(get_read_cursor()),
-                                         body.personal_rights_confirmed, body.full_read_confirmed))
+    return _reply(lambda: grants.approve(body, _revision(get_read_cursor())))
 
 
 @router.post('/stop')
 def stop():
-    return _reply(grants.stop)
+    return _reply(grants.stop_temporary)
+
+
+@router.post('/revoke-codex')
+def revoke_codex():
+    return _reply(grants.revoke)
 
 
 @router.get('/status')
 def status(workspace_id: int):
-    return _reply(lambda: grants.status(workspace_id, _revision(get_read_cursor()) if grants.active else None))
+    return _reply(grants.status, workspace_id, lambda: _revision(get_read_cursor()))
 
 
 @router.post('/validate-template')

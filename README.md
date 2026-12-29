@@ -127,7 +127,9 @@ only that connection. Limited personal reports require eligible PokerStars uploa
 including restored and older databases. A client can request original hands, cards,
 names, notes and results from any supported room and send them to its provider.
 Check the room's rules before enabling it.
-Use **Stop access** to end the session.
+Use **Stop access** to end the temporary session.
+[Remember Codex](docs/specs/STUDY-API.md#remember-codex-on-this-computer) to allow
+all sessions with the same local key to read one database until you revoke access.
 
 ## Hand histories
 
@@ -156,7 +158,7 @@ Imports and analysis use a local DuckDB database. The browser or Electron profil
 
 | Action | What leaves your computer |
 |---|---|
-| Approve a study client | The local client can forward the selected aggregates or, with full read access, private database records to its provider. The grant expires within 30 minutes. Stopping access cannot recall delivered answers. |
+| Approve a study client | The local client can forward the selected aggregates or, with full read access, private database records to its provider. Temporary access lasts up to 30 minutes. Remembered Codex access continues until revoked for that database. Stopping access cannot recall delivered answers. |
 | Use **Share hand** | Copying is local. All names, including yours, are replaced unless you opt in. Anyone with the URL can decode the hand, cards, bets and results. Links never expire and cannot be revoked. The new viewer reads `#d=…` in the browser. The fragment stays out of the initial HTTP request but the page can read it. Older `?d=…` links send the hand to the website and preview services. |
 | Send **Feedback** | The service receives your message, optional email, source, language and form duration. It limits requests by IP and can forward messages to the developer via Telegram. Technical details are off by default. If enabled, review the preview for app and OS information, language, counts, screen and up to ten error codes. |
 | Open a prefilled GitHub report | GitHub can receive the app version, stat name, displayed value and counts in the URL before you submit the issue. |

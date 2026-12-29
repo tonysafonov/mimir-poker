@@ -87,7 +87,8 @@ try {
     const approval = await desktop('platform/v1/approve', { workspace_id: 1, code: waiting.code, preview: result.preview });
     assert.ok(approval.result);
   }
-  const mcp = guest(executable, [...prefix, 'mcp']);
+  clientEnv.MIMIR_CODEX_KEY = randomBytes(32).toString('hex');
+  let mcp = guest(executable, [...prefix, 'mcp']);
   let id = 0;
   async function rpc(method, params) {
     mcp.write({ id: ++id, jsonrpc: '2.0', method, params });
@@ -97,8 +98,11 @@ try {
     return response.result;
   }
   const tool = (name, args = {}) => rpc('tools/call', { name, arguments: args });
-  await rpc('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'smoke', version: '1' } });
-  mcp.write({ jsonrpc: '2.0', method: 'notifications/initialized' });
+  async function initialize() {
+    await rpc('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'smoke', version: '1' } });
+    mcp.write({ jsonrpc: '2.0', method: 'notifications/initialized' });
+  }
+  await initialize();
   const tools = (await rpc('tools/list', {})).tools.map(t => t.name);
   assert.equal(tools.length, 11);
   assert.ok(tools.includes('read_workspace'));
@@ -119,9 +123,10 @@ try {
   const pending = await tool('describe_workspace');
   const { result: waiting } = await desktop('platform/v1/status?workspace_id=1');
   assert(pending.isError && pending.content[0].text.includes(waiting.code));
+  assert.equal(waiting.can_remember, true);
   const full = await desktop('platform/v1/preview-database', { workspace_id: 1 });
   const grant = await desktop('platform/v1/approve', {
-    workspace_id: 1, code: waiting.code, preview: full.result.preview, full_read_confirmed: true,
+    workspace_id: 1, code: waiting.code, preview: full.result.preview, full_read_confirmed: true, remember_codex: true,
   });
   assert.ok(grant.result);
   assert((await tool('describe_workspace')).structuredContent.columns.hands.includes('raw_text'));
@@ -132,8 +137,19 @@ try {
     a_from: scope.A.date_from, a_to: scope.A.date_to, b_from: scope.B.date_from, b_to: scope.B.date_to,
   });
   assert.equal(opened.structuredContent.studies[0].demo, false);
-  await desktop('platform/v1/stop', {});
+  const original = mcp;
+  mcp = guest(executable, [...prefix, 'mcp']);
+  await initialize();
+  assert.deepEqual((await tool('list_studies')).structuredContent.studies, []);
+  assert((await tool('describe_workspace')).structuredContent.columns.hands.includes('raw_text'));
+  const second = mcp;
+  mcp = original;
+  assert.equal((await tool('describe_study')).structuredContent.study, opened.structuredContent.studies[0].study);
+  await desktop('platform/v1/revoke-codex', {});
   assert.equal(JSON.parse((await tool('describe_workspace')).content[0].text).code, 'access_ended');
+  await original.close();
+  mcp = second;
+  assert.equal(JSON.parse((await tool('list_studies')).content[0].text).code, 'access_ended');
   await mcp.close();
 
   // A fresh connection requires a separate grant. Run the actual Python SDK over JSONL.

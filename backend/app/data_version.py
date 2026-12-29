@@ -77,7 +77,7 @@ READ_ONLY_POSTS = frozenset({
     "/api/study/draw",
     "/api/money/months",
     "/api/shutdown",
-    # Local connection state lives only in memory. No study operation writes to DuckDB.
+    # Local permissions use a separate file. No study operation writes to DuckDB.
     "/api/platform/v1/connect",
     "/api/platform/v1/disconnect",
     "/api/platform/v1/call",
@@ -85,6 +85,7 @@ READ_ONLY_POSTS = frozenset({
     "/api/platform/v1/preview-database",
     "/api/platform/v1/approve",
     "/api/platform/v1/stop",
+    "/api/platform/v1/revoke-codex",
     "/api/platform/v1/validate-template",
 })
 

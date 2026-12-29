@@ -1,6 +1,16 @@
 import type { Dictionary } from '..';
 
 const entries: Dictionary = {
+  'Codex access revoked.': 'Доступ Codex отозван.',
+  'Remember this Codex key until I revoke access': 'Запомнить этот ключ Codex до отзыва доступа',
+  'All sessions using this key can read this database, including new hands, after restart and without another code. Revoke access here at any time.': 'Все сессии с этим ключом смогут читать эту базу и новые раздачи даже после перезапуска, без повторного кода. Здесь можно отозвать доступ в любой момент.',
+  'Revoke Codex access': 'Отозвать доступ Codex',
+  'Codex · full read access': 'Codex · полное чтение',
+  'Codex can read {name} until revoked. Connected sessions: {count}.': 'Codex может читать базу «{name}» до отзыва доступа. Подключено сессий: {count}.',
+  'Could not update the saved Codex permission. Check the data folder.': 'Не удалось обновить разрешение Codex. Проверьте папку с данными.',
+  'Trust Codex · {code}': 'Доверять Codex · {code}',
+  'Check the code when you first connect a client. You can remember a Codex key for full read access.': 'При первом подключении клиента сверьте код. Для полного чтения можно запомнить ключ Codex.',
+  'No client waiting for approval.': 'Нет клиентов, ожидающих подтверждения.',
   'Full database access': 'Полный доступ к базе',
   'Full read access · {name}': 'Полный доступ на чтение · {name}',
   'This client can read all cash and tournament hands in this database, across all rooms and dates, including original histories, names, cards, results, notes and exercises. It can send them to its provider. It cannot change the database.': 'Клиент сможет читать все кеш- и турнирные раздачи в этой базе за любые даты из всех румов, включая оригинальные истории, имена, карты, результаты, заметки и упражнения. Он может передать их провайдеру. Изменять базу нельзя.',

@@ -3,6 +3,7 @@
 MESSAGES = {
     'approval_required': 'Match the pairing code in Settings → Connections.',
     'access_ended': 'Connect again and request a new approval.',
+    'storage_error': 'Could not update the saved Codex permission.',
     'busy': 'Another request is running. Try later.',
     'select_columns': 'Row too large. Request one column at a time with the same offset.',
     'invalid_request': 'Check the v1 tool schema.',

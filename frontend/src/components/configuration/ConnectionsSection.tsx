@@ -42,13 +42,25 @@ function errorMessage(error: unknown) {
     case 'study_changed': return t('The study changed. Refresh the comparison and preview it again.');
     case 'scope_denied': return t('Check the import source and both periods. Each nonempty group needs at least 20 opportunities.');
     case 'access_ended': return t('Access ended. Reconnect the client and match the new code.');
+    case 'storage_error': return t('Could not update the saved Codex permission. Check the data folder.');
     case 'busy': return t('A request is running. Try again shortly.');
     default: return t('Check that Mimir Poker is running, then try again.');
   }
 }
 
 export function ConnectionIndicator() {
-  const { data, stop } = useConnections();
+  const { data, stop, revokeCodex } = useConnections();
+  if (data?.codex && (data.state !== 'active' || data.remembered)) {
+    return (
+      <div className="flex shrink-0 items-center gap-2 border-b bg-selection px-4 py-1.5 text-sm">
+        <Plug aria-hidden className="size-4 text-highlight" />
+        <Link className="font-medium hover:underline" to={CONNECTIONS_PATH}>{t('Codex · full read access')}</Link>
+        <Button className="ml-auto" size="sm" variant="outline" onClick={() => revokeCodex().catch(e => toast.error(errorMessage(e)))}>
+          <Unplug aria-hidden />{t('Revoke Codex access')}
+        </Button>
+      </div>
+    );
+  }
   if (data?.state !== 'active') return null;
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-3 border-b bg-selection px-4 py-1.5 text-sm">
@@ -223,7 +235,7 @@ function TemplatePicker({ onChange }: { onChange: (value: Template | null) => vo
   );
 }
 
-function Prepare({ initial, code, refresh }: { initial?: LocalStudy; code?: string; refresh: () => void }) {
+function Prepare({ initial, code, canRemember, refresh }: { initial?: LocalStudy; code?: string; canRemember: boolean; refresh: () => void }) {
   const client = useQueryClient();
   const { activeWorkspaceId, activeWorkspace } = useWorkspace();
   const [template, setTemplate] = useState<Template | null>(null);
@@ -231,6 +243,7 @@ function Prepare({ initial, code, refresh }: { initial?: LocalStudy; code?: stri
   const [display, setDisplay] = useState<Preview | null>(null);
   const [saved, setSaved] = useState(false);
   const [full, setFull] = useState(false);
+  const [remember, setRemember] = useState(false);
   const [confirmPersonal, setConfirmPersonal] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -261,7 +274,7 @@ function Prepare({ initial, code, refresh }: { initial?: LocalStudy; code?: stri
       <fieldset disabled={busy} className="grid min-w-0 grid-cols-1 gap-3">
         <label className="flex items-center gap-2 font-medium">
           <Checkbox checked={full} onCheckedChange={v => {
-            setFull(v === true); setConfirmPersonal(false); setDisplay(null); setError('');
+            setFull(v === true); setRemember(false); setConfirmPersonal(false); setDisplay(null); setError('');
           }} />
           {t('Full database access')}
         </label>
@@ -314,7 +327,15 @@ function Prepare({ initial, code, refresh }: { initial?: LocalStudy; code?: stri
           <Disclosure preview={display} />
           {code && <div className="grid min-w-0 grid-cols-1 gap-2 rounded-md border p-3">
             <p>{t('The client may send these results to a remote service. Stopping access cannot recall earlier answers.')}</p>
-            <p>{t('Access ends at {time} or when the connection, data or workspace changes.', { time: clock(display.expires_at) })}</p>
+            {display.database && canRemember && (
+              <label className="flex items-start gap-2 font-medium">
+                <Checkbox checked={remember} onCheckedChange={v => { setRemember(v === true); setConfirmPersonal(false); }} />
+                {t('Remember this Codex key until I revoke access')}
+              </label>
+            )}
+            {remember && canRemember
+              ? <p>{t('All sessions using this key can read this database, including new hands, after restart and without another code. Revoke access here at any time.')}</p>
+              : <p>{t('Access ends at {time} or when the connection, data or workspace changes.', { time: clock(display.expires_at) })}</p>}
             {display.database ? <label className="flex items-start gap-2">
               <Checkbox checked={confirmPersonal} onCheckedChange={value => setConfirmPersonal(value === true)} />
               {t('I understand that this client can read all poker data in this database and may send it to a remote service.')}
@@ -326,9 +347,14 @@ function Prepare({ initial, code, refresh }: { initial?: LocalStudy; code?: stri
               </label>
             </>}
             <Button className="justify-self-start" disabled={(!!display.database || !display.studies[0].description.demo) && !confirmPersonal} onClick={() => perform(async () => {
-              await request('approve', { preview: display.preview, workspace_id: activeWorkspaceId, code, personal_rights_confirmed: !display.database && confirmPersonal, full_read_confirmed: !!display.database && confirmPersonal });
+              await request('approve', {
+                preview: display.preview, workspace_id: activeWorkspaceId, code,
+                personal_rights_confirmed: !display.database && confirmPersonal,
+                full_read_confirmed: !!display.database && confirmPersonal,
+                remember_codex: !!display.database && canRemember && remember,
+              });
               refresh();
-            })}>{display.database ? t('Grant full read access · {code}', { code }) : t('Allow client {code}', { code })}</Button>
+            })}>{remember && canRemember ? t('Trust Codex · {code}', { code }) : display.database ? t('Grant full read access · {code}', { code }) : t('Allow client {code}', { code })}</Button>
           </div>}
         </>}
       </fieldset>
@@ -343,14 +369,14 @@ export default function ConnectionsSection() {
   const navigate = useNavigate();
   const { activeWorkspaceId } = useWorkspace();
   const open = location.hash === '#connections';
-  const { data, stop, refetch, isError } = useConnections(open);
+  const { data, stop, revokeCodex, refetch, isError } = useConnections(open);
   const state = location.state?.study as LocalStudy | undefined;
   const code = data?.state === 'waiting' ? data.code : undefined;
   return (
     <div id="settings-connections">
       <OptionRow label={t('Connections')} help={t('Use an MCP client or local script with your database.')}>
         <Button asChild size="sm" variant="outline"><Link to={CONNECTIONS_PATH}>
-          {data?.state === 'active' ? t('Assistant access is on') : t('Manage connections')}
+          {data?.codex ? t('Codex · full read access') : data?.state === 'active' ? t('Assistant access is on') : t('Manage connections')}
         </Link></Button>
       </OptionRow>
       <Dialog open={open} onOpenChange={value => { if (!value) navigate('/configuration', { replace: true }); }}>
@@ -358,21 +384,32 @@ export default function ConnectionsSection() {
           className="max-h-[calc(var(--app-h)*0.9)] grid-cols-1 overflow-y-auto text-sm sm:max-w-3xl">
           <DialogHeader>
             <DialogTitle>{t('Connections')}</DialogTitle>
-            <DialogDescription>{t('Each client requires approval. Choose a limited report or full read access to this database.')}</DialogDescription>
+            <DialogDescription>{t('Check the code when you first connect a client. You can remember a Codex key for full read access.')}</DialogDescription>
           </DialogHeader>
           {isError && <p role="alert">{t('Study data unavailable.')}</p>}
+          {data?.codex && (
+            <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 bg-background py-2">
+              <p role="status" className="min-w-0 wrap-anywhere">
+                {t('Codex can read {name} until revoked. Connected sessions: {count}.', { name: data.codex.name, count: data.codex.sessions })}
+              </p>
+              <Button onClick={() => revokeCodex().catch(e => toast.error(errorMessage(e)))}>
+                {t('Revoke Codex access')}
+              </Button>
+            </div>
+          )}
           {data?.state === 'active' ? <>
-            <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 bg-background py-1">
+            {!data.remembered && <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 bg-background py-1">
               <p role="status">{t('Access until {time}', { time: clock(data.expires_at) })}</p>
               <Button onClick={() => stop().catch(e => toast.error(errorMessage(e)))}>{t('Stop access')}</Button>
-            </div>
+            </div>}
             <Activity data={data} />
             <Disclosure preview={data} />
           </> : <>
             {code && <Button className="justify-self-start" variant="outline" size="sm"
               onClick={() => stop().catch(e => toast.error(errorMessage(e)))}>{t('Reject connection')}</Button>}
-            <Prepare key={`${activeWorkspaceId}-${code ?? ''}`} code={code} refresh={() => void refetch()}
-              initial={state?.scope?.workspace_id === activeWorkspaceId ? state : undefined} />
+            {data?.codex && !code ? <p>{t('No client waiting for approval.')}</p> :
+            <Prepare canRemember={data?.state === 'waiting' && !!data.can_remember} key={`${activeWorkspaceId}-${code ?? ''}`} code={code} refresh={() => void refetch()}
+              initial={state?.scope?.workspace_id === activeWorkspaceId ? state : undefined} />}
           </>}
         </DialogContent>
       </Dialog>

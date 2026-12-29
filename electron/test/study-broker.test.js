@@ -55,3 +55,25 @@ test('a socket must authenticate and cannot choose the backend channel or operat
     ['disconnect', { channel }],
   ]);
 });
+
+test('Codex key is bound only during handshake and never reaches the desktop API in clear text', async t => {
+  const dir = await fs.mkdtemp(path.join(process.platform === 'darwin' ? '/tmp' : os.tmpdir(), 'mp-'));
+  const calls = [];
+  const close = await startBroker(async (op, body) => {
+    calls.push({ op, body });
+    return { result: {} };
+  }, dir);
+  t.after(async () => { close(); await fs.rm(dir, { recursive: true, force: true }); });
+  const { endpoint, secret } = JSON.parse(await fs.readFile(path.join(dir, '.mimir-poker', 'study.json')));
+  const socket = net.connect(endpoint);
+  const lines = createInterface({ input: socket })[Symbol.asyncIterator]();
+  const codexKey = require('node:crypto').randomBytes(32).toString('hex');
+  socket.write(JSON.stringify({ secret, codexKey, codex_id: 'forged' }) + '\n');
+  await lines.next();
+  socket.write(JSON.stringify({ method: 'list_studies', params: {}, codexKey: 'spoof' }) + '\n');
+  await lines.next();
+  socket.end();
+  assert.equal(calls[0].body.codex_id, require('node:crypto').createHash('sha256').update(codexKey).digest('hex'));
+  assert.equal(calls[1].body.codex_id, undefined);
+  assert.ok(!JSON.stringify(calls).includes(codexKey));
+});

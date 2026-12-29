@@ -70,7 +70,7 @@ function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   const setActiveWorkspaceId = useCallback((id: number) => {
     const state = queryClient.getQueryData<Status>(['platform-status', activeWorkspaceId]);
-    if (id !== activeWorkspaceId && state && state.state !== 'closed') {
+    if (id !== activeWorkspaceId && state && state.state !== 'closed' && !(state.state === 'active' && state.remembered)) {
       void stopAccess().catch(() => queryClient.invalidateQueries({ queryKey: ['platform-status'] }));
     }
     try {

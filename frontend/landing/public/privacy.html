@@ -68,7 +68,11 @@
       and <a href="https://www.pokerstars.com/poker/room/prohibited/">current tool rules</a>.
       Import support does not imply operator approval. Only grant access if you have permission
       to disclose these aggregates to the selected service.</p>
-    <p>A third-party client can forward answers to an external provider. Access lasts up to 30 minutes
+    <p>If you choose to remember Codex, all chats with the same local key can read this database,
+      including future hands, until you choose <strong>Revoke Codex access</strong>. Mimir stores
+      the key digest and database identity locally, separately from exported backups.
+      Switching databases leaves this permission tied to the original database.</p>
+    <p>A third-party client can forward answers to an external provider. Temporary access lasts up to 30 minutes
       and ends on disconnect, data or workspace change, app exit or <strong>Stop access</strong>.
       The client or provider may retain earlier answers. Until disconnection the app keeps the grant
       and the last 20 operations in memory, including time, status and reference. An installed study

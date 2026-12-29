@@ -19,8 +19,11 @@ type Study = {
 };
 export type Preview = { preview: string; revision: string; scope: Scope | Pick<Scope, 'workspace_id'>; database?: { name: string } | null; studies: Study[]; expires_at: number };
 type Activity = { method: string; ref: string | null; status: string; time: number; count: number | null };
-export type Status = { state: 'closed' } | { state: 'waiting'; code: string; expires_at: number }
-  | ({ state: 'active'; activity: Activity[] } & Preview);
+type CodexPermission = { name: string; workspace_id: number; sessions: number };
+export type Status = { codex?: CodexPermission } & (
+  { state: 'closed' } | { state: 'waiting'; code: string; expires_at: number; can_remember?: boolean }
+  | ({ state: 'active'; activity: Activity[]; remembered?: boolean } & Preview)
+);
 export type Template = {
   template: { exercise?: { count: number; opener: 'BTN' | 'SB' } };
   metric: { metric: string };

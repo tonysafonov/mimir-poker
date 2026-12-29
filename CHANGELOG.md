@@ -65,11 +65,15 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
 
 ### Local study integrations
 
+- Remember a Codex key for full read access to one database. Concurrent chats have
+  independent study handles. Revoke once to disconnect them all. Other clients
+  still require temporary approval.
+
 - Settings → Connections offers two independent permissions. The default shares a
   previewed report. Full database access lets a client read cash and tournament
   hands, cards, actions, names, results, notes and exercises in the selected
   workspace, including older and restored histories from any supported room.
-  Full access requires separate confirmation and is read-only. Both permissions
+  Full access requires separate confirmation and is read-only. Temporary permissions
   expire within 30 minutes. See the [privacy notice](frontend/landing/public/privacy.html#connections).
 - Install [declarative study templates](docs/specs/PLATFORM-TEMPLATES.md), compare
   breakdowns and preview exercise drafts before saving locally.

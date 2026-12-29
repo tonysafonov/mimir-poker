@@ -103,7 +103,7 @@ def operation(preview, method, params):
 
 
 class Grants:
-    """One channel per desktop. Never hold the lock during a read or a tool call."""
+    """One channel. Never hold the lock during a read or a tool call."""
     def __init__(self):
         self.lock = Lock()
         self._clear()
@@ -119,7 +119,7 @@ class Grants:
         self.activity = []
 
     def _expire(self):
-        if self.channel and (time.monotonic() >= self.deadline or time.time() >= self.expires):
+        if self.channel and self.expires and (time.monotonic() >= self.deadline or time.time() >= self.expires):
             self._clear()
 
     def connect(self, channel):
@@ -133,6 +133,14 @@ class Grants:
             self.deadline = time.monotonic() + TTL
             self.code = f'{randbelow(1_000_000):06d}'
             return dict(code=self.code)
+
+    def resume(self, channel, preview):
+        """Give one authenticated client its own report handles and activity."""
+        with self.lock:
+            self.channel = channel
+            self.preview = replace(preview, expires_at=0)
+            self.expires = self.deadline = 0
+            self.active = True
 
     def stop(self, channel=None):
         with self.lock:
@@ -207,8 +215,13 @@ class Grants:
         status = 'access_ended'
         ref = None
         try:
-            if fingerprint() != preview.revision:
-                raise Denied('study_changed')
+            current = fingerprint()
+            if current != preview.revision:
+                if preview.expires_at or current is None:
+                    raise Denied('study_changed')
+                # An import or note invalidates the old comparison, not the grant.
+                preview = replace(preview, revision=current, studies=[],
+                                  scope={'workspace_id': preview.scope['workspace_id']})
             result = operation(preview, method, params)
             if fingerprint() != preview.revision:
                 raise Denied('study_changed')
@@ -226,11 +239,14 @@ class Grants:
                 if self.busy != task or self.preview is not original:
                     raise Denied('access_ended')
                 self.busy = None
-                if method == 'open_study' and status == 'ok':
-                    self.preview = preview
                 if status == 'study_changed':
-                    self._clear()
-                elif method in TOOLS:
+                    if original.expires_at:
+                        self._clear()
+                    else:
+                        self.preview = replace(original, studies=[])
+                elif status == 'ok' and preview is not original:
+                    self.preview = preview
+                if status != 'study_changed' and method in TOOLS:
                     self.activity = [dict(method=method, time=int(time.time()), status=status, ref=ref,
                                           count=params['count'] if ref and method == 'prepare_exercise' else None),
                                      *self.activity[:19]]

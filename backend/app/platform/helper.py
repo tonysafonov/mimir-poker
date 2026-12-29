@@ -42,7 +42,8 @@ def _read(stream, limit):
 
 
 class Desktop:
-    def __init__(self):
+    def __init__(self, codex_key=None):
+        self.codex_key = codex_key
         self.resources = ExitStack()
         self.stream = None
         self.code = None
@@ -71,10 +72,15 @@ class Desktop:
             sock.settimeout(7)
             sock.connect(endpoint)
             self.stream = self.resources.enter_context(sock.makefile("rwb"))
-        reply = self.exchange({"secret": cfg["secret"]})
+        hello = {"secret": cfg["secret"]}
+        if self.codex_key:
+            hello["codexKey"] = self.codex_key
+        reply = self.exchange(hello)
         if "error" in reply:
             self.close()
             return reply
+        if self.codex_key and reply["result"].get("remembered") is True:
+            return None
         self.code = reply["result"]["code"]
         if not re.fullmatch("[0-9]{6}", self.code):
             raise ValueError()
@@ -88,6 +94,9 @@ class Desktop:
     def call(self, method, params):
         if not isinstance(method, str) or method not in NAMES or not isinstance(params, dict):
             return invalid()
+        # An existing MCP process may outlive the desktop. Retry the read once
+        # on a fresh socket only for a configured persistent client.
+        retry = bool(self.codex_key and self.stream is not None)
         try:
             if self.stream is None:
                 failed = self.connect()
@@ -102,6 +111,8 @@ class Desktop:
             return answer
         except (OSError, ValueError, TypeError, KeyError, AttributeError):
             self.close()
+            if retry:
+                return self.call(method, params)
             return error("app_closed", "Open Mimir Poker and check Settings → Connections.")
 
 
@@ -153,8 +164,9 @@ class Mcp:
             result = {
                 "protocolVersion": self.revision, "capabilities": {"tools": {}},
                 "serverInfo": {"name": "mimir-poker", "version": "1.0.0"},
-                "instructions": "Use list_studies to pair. Check the sample before drawing conclusions. "
-                                "Only local post-session reports are available. Cite row references.",
+                "instructions": "Use list_studies to connect. Request a code match only on approval_required. "
+                                "An empty list is valid. With full read access use describe_workspace and open_study. "
+                                "Check the sample and cite row references.",
             }
         elif not self.ready:
             return {**head, **error(-32002, "Initialize the connection first")}
@@ -176,7 +188,8 @@ class Mcp:
 
 
 def serve(mode, reader, writer):
-    desktop = Desktop()
+    key = os.environ.get("MIMIR_CODEX_KEY", "") if mode == "mcp" else ""
+    desktop = Desktop(key if re.fullmatch("[a-f0-9]{64}", key) else None)
     mcp = Mcp(desktop)
     try:
         while line := reader.readline(MAX_INPUT + 1):
