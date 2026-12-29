@@ -449,11 +449,13 @@ handle('open-data-folder', async () => {
 handle('get-backend-state', () => backendState);
 
 const studyBroker = isDev ? Promise.resolve(null) : backendReady.then(async port => {
-  const { startBroker, backendRequest } = require('./study-broker');
+  const { studyCommand, startBroker, backendRequest } = require('./study-broker');
+  const command = studyCommand(process.resourcesPath);
+  if (typeof command !== 'string') return command;
   const close = await startBroker(backendRequest(port, apiToken, brokerToken));
   if (appQuitting) { close(); return null; }
   stopBroker = close;
-  return getResourcePath('backend', process.platform === 'win32' ? 'ohm-backend.exe' : 'ohm-backend');
+  return command;
 }).catch(() => { console.warn('Study connections unavailable'); return null; });
 handle('study-command', () => studyBroker);
 

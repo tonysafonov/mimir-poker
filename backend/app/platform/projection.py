@@ -4,19 +4,19 @@ from fractions import Fraction
 from secrets import token_urlsafe
 
 from app.api import saved_spots
-from app.app_settings import get_app_settings
+from app.app_settings import max_break_seconds
 from app.db import STAT_VERSION
 from app import study_sample
-from app.study import compare_study, scope_sql, study_sources
+from app.study import scope_sql, study_counts, study_sources
 from app.parsers import pokerstars
 from app.h2n.rows import sql_case, sql_opp
 from app.reports.spot_tree import frequency
-from app.session_scope import hp_cash
+from app.session_scope import H_CASH, HP_CASH, hp_cash
 from app.sessions_h2n import is_live, split_sessions
 
 from .contracts import Description, Report, Sessions, Spots
 from .errors import Denied
-from .registry import DEFAULT, FIELD, FLOP, P26, MetricSpec
+from .registry import DEFAULT, FIELD, FLOP, MetricSpec
 
 FLOOR = 20
 PERIODS = ('A', 'B')
@@ -89,15 +89,12 @@ def _rows(counts, groups):
     return result
 
 
-def _p26(reports, metric):
+def _p26(replies, metric):
     counts = {p: {} for p in PERIODS}
     for period in PERIODS:
         for key in ('BTN', 'SB'):
-            samples = [next(r[period] for r in reports[P26 + move]['rows'] if r['key'] == key)
-                       for move in metric.actions]
-            if len({s['opps'] for s in samples}) != 1:
-                raise Denied('study_changed')
-            counts[period][key] = sum(s['hits'] for s in samples), samples[0]['opps']
+            hits = sum(replies[period, key, move] for move in metric.actions)
+            counts[period][key] = hits, replies[period, key, 'opps']
     return _rows(counts, ('BTN', 'SB'))
 
 
@@ -117,16 +114,47 @@ def _warnings(rows, group):
     return warnings
 
 
+def _require_closed_session(db, scope, gap):
+    """Follow the last included hand to the first real break, across dates and stakes.
+
+    Both reporting windows end before now. If any included hand is still in a
+    live session, the latest included hand must belong to that session too.
+    Only timestamps outside the selection are needed, never their outcomes.
+    """
+    where, params = scope_sql(db, scope)
+    last = db.execute(f'SELECT MAX(h.played_at) {_HANDS} WHERE {where}', params).fetchone()[0]
+    if last is None:
+        raise Denied()
+    rows = db.execute(f"""
+        SELECT 1, h.played_at {_HANDS}
+        WHERE h.workspace_id = ? AND hp.player_id = ? AND {H_CASH} AND {HP_CASH}
+          AND h.played_at > ?
+        ORDER BY h.played_at
+    """, [scope.workspace_id, scope.player_id, last])
+    # All hands have the same duration. Keep only the last start across batches.
+    while True:
+        batch = rows.fetchmany(512)
+        sessions = split_sessions([(0, last), *batch], gap)
+        if not batch or len(sessions) > 1:
+            break
+        last = sessions[0].last_start
+    if is_live(sessions[0].end, datetime.now(), gap):
+        raise Denied()
+
+
 def _supplement(db, scope, metrics, demo):
     sessions, flop, field = [], {}, {}
-    gap = get_app_settings(db)['session_max_break_minutes'] * 60
+    gap = max_break_seconds(db)
+    _require_closed_session(db, scope, gap)
+    if not demo and FLOP not in metrics:
+        return sessions, {}
     for period in PERIODS:
         where, params = scope_sql(db, scope, period)
-        hands = db.execute(f'SELECT h.id, h.played_at {_HANDS} WHERE {where}', params).fetchall()
-        for i, session in enumerate(split_sessions(hands, gap), 1):
-            if is_live(session.end, datetime.now(), gap) or (demo and len(session.members) < FLOOR):
-                raise Denied()
-            if demo:
+        if demo:
+            hands = db.execute(f'SELECT h.id, h.played_at {_HANDS} WHERE {where}', params).fetchall()
+            for i, session in enumerate(split_sessions(hands, gap), 1):
+                if len(session.members) < FLOOR:
+                    raise Denied()
                 sessions.append(dict(period=period, number=i, hands=len(session.members)))
         if FLOP in metrics:
             data = db.execute(f"""
@@ -173,8 +201,7 @@ def build(db, scope, specs: list[MetricSpec], expires_at: int, include_saved: bo
     if not demo and FIELD in metrics:
         raise Denied()
     sessions, supplementary = _supplement(db, scope, metrics, demo)
-    reports = {P26 + action: compare_study(db, scope, P26 + action)
-               for action in sorted({a for spec in specs for a in spec.actions})}
+    replies = study_counts(db, scope) if any(spec.actions for spec in specs) else None
     matches = _saved(db, scope.workspace_id) if include_saved else None
     studies = []
     revision = handle()
@@ -190,7 +217,7 @@ def build(db, scope, specs: list[MetricSpec], expires_at: int, include_saved: bo
                                   expires_at=expires_at, demo=demo)
         results = []
         for spec in selected:
-            rows = (_p26(reports, spec) if spec.actions else
+            rows = (_p26(replies, spec) if spec.actions else
                     _rows(supplementary[spec.name], ('IP', 'OOP') if group == 'formation' else ()))
             results.append(Report(**shared, metric=spec.name, definition=spec.definition,
                                   group_by=group, rows=rows, warnings=_warnings(rows, group),

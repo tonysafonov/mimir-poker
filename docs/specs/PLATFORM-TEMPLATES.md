@@ -53,7 +53,15 @@ is closed. These checks cannot certify ownership or approval by a poker operator
 Check the [hand history instructions](https://www.pokerstars.com/help/articles/save-hand-histories/)
 and [current tool rules](https://www.pokerstars.com/poker/room/prohibited/) before
 connecting. Other rooms, watched folders, tracker imports, mixed or unknown sources
-and live play are unavailable. Field and per-session hand counts are demo only.
+and live play are unavailable. Restored backups cannot supply a personal or
+fictional report. Field and per-session hand counts are demo only.
+
+Session completion follows the player's cash hands in the same workspace through
+the first full break, even across the configured day boundary, table sizes and
+stakes. Only hands inside the chosen scope contribute to the counts. For example,
+with a 10-minute break and three minutes per hand, a 23:59 start and a 00:05 start
+are part of the same session. A 00:12 start with no intervening hand begins a new
+one. This check can use only hands already imported into the local database.
 
 Each approved measure exposes its entire fixed partition, including totals. If a
 nonempty leaf has fewer than 20 opportunities, the entire preview fails. This keeps a

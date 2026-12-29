@@ -67,6 +67,11 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
 - Install [declarative study templates](docs/specs/PLATFORM-TEMPLATES.md), compare
   breakdowns and preview exercise drafts before saving locally.
 
+- Personal studies now reject restored uploads and check the complete session
+  across date and stake boundaries. Access controls stay visible in presentation
+  mode. Client drafts reopen the approved periods. On Linux a saved helper
+  command requires an unpacked installation.
+
 ### Building and contributing
 
 - See the [project map](docs/ARCHITECTURE.md) and [asset notes](docs/specs/ASSETS.md).

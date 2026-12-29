@@ -1,18 +1,22 @@
 """Test the complete approved projection with the same fixture as the local Study."""
 import json
+import re
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app import db as app_db
+from app import db as app_db, study, study_sample
 from app.study import StudyScope
 from app.api import platform
 from app.main import app
+from app.platform import projection
 from app.platform.contracts import manifest
 from app.platform.errors import Denied
 from app.platform.grants import Grants
 from app.platform.registry import BUILTINS, FIELD, FLOP
+from tests.test_storage_format import _app_db
 
 BASE = '/api/platform/v1/'
 CHANNEL = 'a' * 32
@@ -88,16 +92,20 @@ def test_demo_end_to_end(client, db, scope):
     assert client.get('/api/data-version').json()['version'] == version
 
 
-def test_personal_study_requires_upload_and_consent(client, db):
+def upload(client, texts):
     # Reuse the fictional decisions through the real file path, including the parser.
-    from app import study_sample
     hands = '\n\n'.join(raw.replace('MIMIR', '80753').replace('SampleHero', 'FictionalHero')
-                       for _, raw in study_sample.sample_hands())
+                       for raw in texts)
     result = client.post('/api/import/files', files={'files': ('sample.txt', hands, 'text/plain')})
-    assert result.json()['imported'] == 700
-    player = client.get('/api/study/v1/options?workspace_id=1').json()['options'][0]
-    report = dict(workspace_id=1, player_id=player['player_id'], site_id=2,
-                  stakes=player['stakes'], **study_sample.PERIODS)
+    assert result.json()['imported'] == len(texts)
+    players = client.get('/api/study/v1/options?workspace_id=1').json()['options']
+    player = next(p for p in players if p['stakes'] == study_sample.STAKES)
+    return dict(workspace_id=1, player_id=player['player_id'], site_id=2,
+                stakes=player['stakes'], **study_sample.PERIODS)
+
+
+def test_personal_study_requires_upload_and_consent(client, db):
+    report = upload(client, [raw for _, raw in study_sample.sample_hands()])
     code = connect(client)['result']['code']
     assert preview(client, report, metrics=[FIELD])['error']['code'] == 'scope_denied'
     shown = preview(client, report, metrics=['bb_vs_steal.fold', FLOP])['result']
@@ -120,7 +128,7 @@ def test_personal_study_requires_upload_and_consent(client, db):
         "UPDATE hands SET import_source='auto'",
         "UPDATE hands SET raw_text=replace(raw_text, 'Dealt to FictionalHero', 'Dealt to Other')",
         "UPDATE hero_accounts SET source='manual' WHERE site_id=2",
-        "UPDATE hand_players SET card2=NULL WHERE player_id=" + str(player['player_id']),
+        "UPDATE hand_players SET card2=NULL WHERE player_id=" + str(report['player_id']),
     ):
         db.execute('BEGIN')
         try:
@@ -130,6 +138,94 @@ def test_personal_study_requires_upload_and_consent(client, db):
                 guard_scope(db, StudyScope.model_validate(report))
         finally:
             db.execute('ROLLBACK')
+
+
+@pytest.mark.parametrize('source', ['upload', 'study_sample'])
+def test_backup_ends_access_and_cannot_be_reapproved(monkeypatch, tmp_path, source):
+    _app_db(monkeypatch, tmp_path / 'poker.duckdb')
+    monkeypatch.setenv('MIMIR_BROKER_TOKEN', 'test-only')
+    monkeypatch.setattr(platform, 'grants', Grants())
+    client = TestClient(app)
+    try:
+        report = (upload(client, [raw for _, raw in study_sample.sample_hands()]) if source == 'upload'
+                  else client.post('/api/study/v1/sample?workspace_id=1').json()['scope'])
+        code = connect(client)['result']['code']
+        before = preview(client, report)['result']
+        approval = dict(preview=before['preview'], code=code, workspace_id=1, personal_rights_confirmed=True)
+        assert client.post(BASE + 'approve', json=approval).json()['result']
+        assert call(client)['result']['demo'] is (source == 'study_sample')
+        backup = client.get('/api/import/export')
+        assert backup.status_code == 200
+        app_db.close_db()
+        restored = client.post('/api/import/database', files={'file': ('backup.duckdb', backup.content)})
+        assert restored.status_code == 200
+        app_db.close_db()
+        assert call(client)['error']['code'] == 'study_changed'
+        assert call(client)['error']['code'] == 'access_ended'
+        new_code = connect(client)['result']['code']
+        assert preview(client, report)['error']['code'] == 'scope_denied'
+        assert 'error' in client.post(BASE + 'approve', json={**approval, 'code': new_code}).json()
+        assert call(client)['error']['code'] == 'approval_required'
+        local = client.post('/api/study/v1/compare', json=dict(scope=report, metric='bb_vs_steal.fold'))
+        assert local.json()['rows'][-1]['B']['hits'] == 110
+    finally:
+        app_db.close_db()
+
+
+@pytest.mark.parametrize(('hour', 'other_stake', 'first_minute', 'closed'), [
+    (0, False, 5, False),     # Calendar midnight.
+    (5, True, 5, False),      # Later hands at a different stake after a shifted day boundary.
+    (0, True, 12, True),      # Exactly 3 minutes of play + 10 minutes of break starts a new session.
+    (5, False, 13, True),     # Beyond the break.
+])
+def test_latest_session_follows_extra_hands_across_report_boundaries(
+        client, monkeypatch, hour, other_stake, first_minute, closed):
+    boundary = datetime(2025, 3, 1, hour)
+    now = boundary + timedelta(minutes=16)
+    class Clock(datetime):
+        @classmethod
+        def now(cls):
+            return now
+
+    monkeypatch.setattr(projection, 'datetime', Clock)
+    monkeypatch.setattr(study, 'datetime', Clock)
+    settings = client.patch('/api/app-settings', json={'day_start_hour': hour, 'session_max_break_minutes': 10})
+    assert settings.status_code == 200
+    hands = [raw for _, raw in study_sample.sample_hands()[:42]]
+    times = [boundary - timedelta(minutes=1, seconds=30 * n) for n in range(20)]
+    times += [boundary + timedelta(minutes=m) for m in (first_minute, 15)]
+    for index, played in enumerate(times, 20):
+        raw = re.sub(r'2025/01/10 \d\d:\d\d:\d\d', played.strftime('%Y/%m/%d %H:%M:%S'), hands[index])
+        if index >= 40 and other_stake:
+            raw = raw.replace('$', '€').replace('USD', 'EUR')
+        hands[index] = raw
+    report = upload(client, hands)
+    if not closed:
+        assert preview(client, report)['error']['code'] == 'scope_denied'
+        # After a full break, disclosure still uses only the two original windows.
+        now = boundary + timedelta(minutes=29)
+    shown = preview(client, report)['result']
+    totals = shown['studies'][0]['reports'][0]['rows'][-1]
+    assert [(totals[p]['hits'], totals[p]['opps']) for p in ('A', 'B')] == [(12, 20), (12, 20)]
+
+
+def test_preview_decodes_once_for_all_three_replies(client, scope, monkeypatch):
+    original = study.decode_sequence
+    decoded = 0
+
+    def counted(blob):
+        nonlocal decoded
+        decoded += 1
+        return original(blob)
+
+    monkeypatch.setattr(study, 'decode_sequence', counted)
+    reports = preview(client, scope)['result']['studies'][0]['reports']
+    assert len(reports) == 3
+    assert decoded == 400
+    for period in ('A', 'B'):
+        values = [report['rows'][-1][period] for report in reports]
+        assert {value['opps'] for value in values} == {200}
+        assert sum(value['hits'] for value in values) == 200
 
 
 def test_connection_guards_and_activity(client, scope):

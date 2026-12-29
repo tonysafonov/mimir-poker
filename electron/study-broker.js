@@ -11,6 +11,13 @@ const INPUT_LIMIT = 16 * 1024;
 const OUTPUT_LIMIT = 64 * 1024;
 const failure = (code = 'access_ended') => ({ error: { code, message: 'Reconnect in Mimir Poker.' } });
 
+// A Linux AppImage mounts a temporary copy on each launch. A saved command
+// must never point at that directory after the desktop process exits.
+function studyCommand(resources, platform = process.platform, env = process.env) {
+  if (platform === 'linux' && env.APPIMAGE) return { reason: 'appimage' };
+  return path.join(resources, 'backend', platform === 'win32' ? 'ohm-backend.exe' : 'ohm-backend');
+}
+
 function backendRequest(port, session, broker) {
   return (operation, body, signal) => new Promise(resolve => {
     const req = http.request({
@@ -123,4 +130,4 @@ function startBroker(request, home = os.homedir()) {
   });
 }
 
-module.exports = { startBroker, backendRequest };
+module.exports = { studyCommand, startBroker, backendRequest };

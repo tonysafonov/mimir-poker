@@ -6,7 +6,18 @@ const os = require('node:os');
 const net = require('node:net');
 const { once } = require('node:events');
 const { createInterface } = require('node:readline');
-const { startBroker } = require('../study-broker');
+const { studyCommand, startBroker } = require('../study-broker');
+
+test('Linux offers only a persistent helper path across desktop launches', () => {
+  for (const mount of ['.mount_MimirA', '.mount_MimirB']) {
+    const env = { APPIMAGE: '/opt/Mimir-Poker.AppImage', APPDIR: '/tmp/' + mount };
+    assert.deepEqual(studyCommand(env.APPDIR + '/resources', 'linux', env), { reason: 'appimage' });
+  }
+  const resources = '/opt/Mimir Poker/squashfs-root/resources';
+  assert.equal(studyCommand(resources, 'linux', {}), path.join(resources, 'backend', 'ohm-backend'));
+  assert.equal(studyCommand(resources, 'win32', {}), path.join(resources, 'backend', 'ohm-backend.exe'));
+  assert.equal(studyCommand(resources, 'darwin', {}), path.join(resources, 'backend', 'ohm-backend'));
+});
 
 test('a socket must authenticate and cannot choose the backend channel or operation', async t => {
   const dir = await fs.mkdtemp(path.join(process.platform === 'darwin' ? '/tmp' : os.tmpdir(), 'mp-'));

@@ -17,7 +17,10 @@ export async function connectionsSmoke(page, base, evidence, brokerToken) {
   const call = (method, params = {}) => broker('call', { method, params });
   const dialog = page.getByRole('dialog', { name: 'Connections' });
   const button = name => dialog.getByRole('button', { name, exact: true });
-  await page.evaluate(() => localStorage.setItem('ohm.locale', 'en'));
+  await page.evaluate(() => {
+    localStorage.setItem('ohm.locale', 'en');
+    localStorage.setItem('ohm.rail.open', '1');
+  });
   await page.goto(base + '/configuration#connections');
   await button('Preview shared data').waitFor();
   const { code } = (await broker('connect')).result;
@@ -44,8 +47,35 @@ export async function connectionsSmoke(page, base, evidence, brokerToken) {
     assert.equal(assignment.count, 3);
     await button('Review draft').waitFor();
     if (evidence) await page.screenshot({ path: join(evidence, 'platform-active.png'), animations: 'disabled' });
-    await button('Stop access').click();
-    await dialog.getByText('No client connected.', { exact: false }).waitFor();
+    await button('Review draft').click();
+    await dialog.waitFor({ state: 'hidden' });
+    await page.getByRole('button', { name: 'Use report periods', exact: true }).waitFor();
+    assert.deepEqual(await page.locator('main input[type=date]').evaluateAll(inputs => inputs.map(input => input.value)),
+      ['2025-01-01', '2025-01-31', '2025-02-01', '2025-02-28']);
+    await page.getByRole('button', { name: 'Use report periods', exact: true }).click();
+    await page.getByText('Eligible decisions · 150 / 150').waitFor();
+    await page.getByRole('button', { name: 'Save and practise · 3' }).waitFor();
+    await page.setViewportSize({ width: 900, height: 600 });
+    await page.getByRole('checkbox', { name: 'Presentation mode' }).click();
+    const access = page.getByRole('link', { name: 'Assistant access is on' });
+    const stop = page.getByRole('button', { name: 'Stop access' });
+    for (const folded of [false, true]) {
+      if (folded) await page.locator('[data-sidebar="trigger"]').click();
+      await page.locator('[data-state="' + (folded ? 'collapsed' : 'expanded') + '"][data-variant="inset"]').waitFor();
+      for (const item of [access, stop]) {
+        await item.waitFor();
+        assert.ok(await item.evaluate(el => {
+          const rect = el.getBoundingClientRect();
+          return rect.top >= 0 && rect.bottom <= innerHeight && rect.left >= 0 && rect.right <= innerWidth
+            && el.scrollWidth <= el.clientWidth;
+        }));
+      }
+    }
+    assert.equal((await call('describe_study')).result.study, study);
+    if (evidence) await page.screenshot({ path: join(evidence, 'platform-presentation.png'), animations: 'disabled' });
+    await stop.click();
+    await page.getByText('Assistant access stopped.', { exact: true }).waitFor();
+    await access.waitFor({ state: 'detached' });
     assert.equal((await call('describe_study')).error.code, 'access_ended');
   } finally {
     await broker('disconnect');

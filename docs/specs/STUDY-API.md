@@ -4,7 +4,8 @@ Version 1 · [Player workflow](STUDY.md) · [Counts and evidence](STUDY-CORE.md)
 
 ## Connect a local client
 
-1. Start the packaged desktop app. In a new, empty workspace open Focus and complete
+1. Start the [packaged desktop app](../../README.md#build-the-desktop-app). On Linux,
+   [use a persistent installation](#linux-installation). In a new, empty workspace open Focus and complete
    the [fictional study](STUDY.md#try-a-local-study). Alternatively choose an eligible
    personal report in Practice and click **Allow assistant access**.
 2. Open **Settings → Connections → Set up an MCP client** and copy the generated
@@ -20,12 +21,32 @@ Version 1 · [Player workflow](STUDY.md) · [Counts and evidence](STUDY-CORE.md)
 5. Ask the client to list studies again on the **same process**. Try “Explain the
    change in BB folds between A and B. Check the opener mix, show the counts and cite
    each row.” Use the activity list to open the evidence in the app.
-6. Click **Stop access**. Another read must fail. Reconnect and approve anew to
+6. Click **Stop access** in Connections or in the status bar above the study.
+   It stays visible during presentations and with the sidebar collapsed.
+   Another read must fail. Reconnect and approve anew to
    change the report. Remove the client entry to uninstall the integration.
 
 This is optional. The tracker and local training work without a client, key or network.
 Browser previews can demonstrate the disclosure but cannot issue an executable path.
 After updating the desktop app, recopy the entry if the installation path changes.
+
+### Linux installation
+
+The mounted AppImage uses a temporary path. Local studies, practice and the
+sharing preview remain available, but client connections are disabled. To connect
+a client, use the unpacked desktop build in `release/linux-unpacked/`
+or [extract the AppImage](https://docs.appimage.org/user-guide/troubleshooting/fuse.html#extract-and-run-type-2-appimages)
+once in a permanent, user-owned directory. Close any running copy first.
+
+```sh
+./Mimir-Poker.AppImage --appimage-extract
+./squashfs-root/AppRun
+```
+
+Start the desktop with `./squashfs-root/AppRun` on subsequent launches. Keep the
+whole directory in place, including `resources/backend/`. Copy the configuration
+from this installation. After restarting both the app and client, check the new
+pairing code and approve the report again.
 
 ## Supported interface
 
@@ -114,8 +135,9 @@ with Client(helper_path) as client:
   closed windows, revision and reports. It cannot select new filters or players.
 - The synthetic example uses exactly the built-in dataset. Personal reports require
   direct PokerStars uploads, an automatically identified hero and matching dealt
-  cards. Unknown or mixed origins, GGPoker, live play and shared databases are
-  outside this scope. Check the [room's rules](https://www.pokerstars.com/poker/room/prohibited/)
+  cards. Restored backups remain available for local review only. Unknown or
+  mixed origins, GGPoker, live play and shared databases are outside this scope.
+  Check the [room's rules](https://www.pokerstars.com/poker/room/prohibited/)
   and [history guidance](https://www.pokerstars.com/help/articles/save-hand-histories/).
   Mimir Poker does not check running poker clients or claim room endorsement.
 - Only previewed aggregates leave the desktop for the client. Names, raw hands,
@@ -147,6 +169,7 @@ Run `node scripts/review-smoke.mjs` for the browser flow. Then run
 `node scripts/study-broker-smoke.mjs` for a real subprocess, native broker and
 isolated database. After building the backend, pass the path of the packaged
 executable to the second command to test its bundled resources. Neither test
-uses the user's database or existing connections. To regenerate the manifest
+uses the user's database or existing connections. The packaged check runs the
+SDK with `python` on PATH when `backend/.venv` is absent. To regenerate the manifest
 run `.venv/bin/python -m app.platform.contracts` in backend. The corresponding
 test compares the generated schemas with the committed file.

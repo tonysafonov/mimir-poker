@@ -103,6 +103,20 @@ Choose **Practice** to answer before revealing your recorded play. A local goal,
 your answers and the repeat queue stay in this workspace. A coach can exchange a
 [reusable assignment](docs/specs/STUDY.md) without a database.
 
+### Build the desktop app
+
+Finish **Run from source** above first. In the repository root on the target OS
+run `npm run dist:mac`, `npm run dist:win` or `npm run dist:linux`. On Windows
+use `npm.cmd` in PowerShell. These commands check the bundled backend and
+create local artifacts under `release/`. They do not publish a release.
+
+Open the packaged app from a persistent location. It uses its own application
+data directory, independently of the development profile. Back up an existing
+database before opening it in an alpha build. The development server and
+`make electron-dev` cannot provide the client command. For Linux MCP use
+[the unpacked app](docs/specs/STUDY-API.md#linux-installation). The mounted
+AppImage supports local review without client connections.
+
 ### Local integrations
 
 Open **Settings → Connections** in the desktop build for the [MCP configuration,

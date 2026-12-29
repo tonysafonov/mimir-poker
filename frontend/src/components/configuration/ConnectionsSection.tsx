@@ -16,7 +16,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { SidebarMenuButton } from '@/components/ui/sidebar';
 import OptionRow from './OptionRow';
 import { useConnections } from './useConnections';
 
@@ -52,13 +51,15 @@ export function ConnectionIndicator() {
   const { data, stop } = useConnections();
   if (data?.state !== 'active') return null;
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-1">
-      <SidebarMenuButton asChild tooltip={t('Assistant access is on')}>
-        <Link to={CONNECTIONS_PATH}><Plug /><span>{t('Assistant access is on')}</span></Link>
-      </SidebarMenuButton>
-      <SidebarMenuButton tooltip={t('Stop access')} onClick={() => stop().catch(e => toast.error(errorMessage(e)))}>
-        <Unplug /><span>{t('Stop access')}</span>
-      </SidebarMenuButton>
+    <div className="flex shrink-0 flex-wrap items-center gap-3 border-b bg-selection px-4 py-1.5 text-sm">
+      <p role="status" className="flex items-center gap-2">
+        <Plug aria-hidden className="size-4 text-highlight" />
+        <Link className="font-medium hover:underline" to={CONNECTIONS_PATH}>{t('Assistant access is on')}</Link>
+        <span className="text-xs text-muted-foreground">{t('Access until {time}', { time: clock(data.expires_at) })}</span>
+      </p>
+      <Button className="ml-auto" size="sm" variant="outline" onClick={() => stop().catch(e => toast.error(errorMessage(e)))}>
+        <Unplug aria-hidden />{t('Stop access')}
+      </Button>
     </div>
   );
 }
@@ -70,6 +71,9 @@ function Configuration() {
     retry: false,
   });
   if (!command) return <p className="text-xs text-muted-foreground">{t('The client configuration is available in the installed desktop app.')}</p>;
+  if (typeof command !== 'string') return <p className="text-xs text-muted-foreground">
+    {t('The AppImage uses a temporary path. To connect a client, extract the AppImage once and start Mimir Poker from squashfs-root/AppRun.')}
+  </p>;
   const json = config(command);
   return (
     <details>
@@ -159,7 +163,7 @@ function Activity({ data }: { data: Extract<Status, { state: 'active' }> }) {
           {item.ref && <Button size="xs" variant="link" onClick={() => study
             ? navigate('/training/practice', { state: { study, fromStudyLink: true } })
             : document.getElementById(`study-ref-${item.ref}`)?.scrollIntoView({ block: 'center' })}>{item.ref}</Button>}
-          {task && <Button size="xs" variant="outline" onClick={() => navigate('/training/practice', { state: { assignment: task, fromStudyLink: true } })}>
+          {task && <Button size="xs" variant="outline" onClick={() => navigate('/training/practice', { state: { assignment: task, study, fromStudyLink: true } })}>
             {t('Review draft')}
           </Button>}
         </div>;

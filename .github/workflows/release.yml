@@ -143,6 +143,13 @@ jobs:
         shell: bash
         run: python scripts/third_party_licenses.py
 
+      - name: Check the bundled study helper against the native broker
+        shell: bash
+        run: |
+          helper="backend/dist/ohm-backend/ohm-backend"
+          if [[ "$RUNNER_OS" == "Windows" ]]; then helper="$helper.exe"; fi
+          node scripts/study-broker-smoke.mjs "$helper"
+
       - name: Build Electron app
         shell: bash # PowerShell on Windows would read $PLATFORM as its own (unset) variable
         run: npx electron-builder "--$PLATFORM" "--$ARCH" --publish never

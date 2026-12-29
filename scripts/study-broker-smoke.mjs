@@ -3,17 +3,20 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { existsSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createInterface } from 'node:readline';
 import { startBroker, backendRequest } from '../electron/study-broker.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const python = join(root, 'backend/.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
+const venv = join(root, 'backend/.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
+// The release build uses setup-python on PATH. Only the SDK needs Python with a frozen backend.
+const python = process.argv[2] && !existsSync(venv) ? 'python' : venv;
 // macOS TMPDIR often exceeds the Unix socket path limit before the socket name.
 const home = await mkdtemp(join(process.platform === 'darwin' ? '/tmp' : tmpdir(), 'mp-'));
 const session = randomBytes(32).toString('hex');
@@ -22,7 +25,7 @@ const probe = createServer().listen(0, '127.0.0.1');
 await once(probe, 'listening');
 const port = probe.address().port;
 await new Promise(resolve => probe.close(resolve));
-const executable = process.argv[2] || python;
+const executable = process.argv[2] ? resolve(process.argv[2]) : python;
 const prefix = process.argv[2] ? [] : [join(root, 'backend/run_server.py')];
 const backend = spawn(executable, [...prefix, '--port', String(port)], {
   env: { ...process.env, OHM_DATA_DIR: join(home, 'db'), OHM_SESSION_TOKEN: session,
