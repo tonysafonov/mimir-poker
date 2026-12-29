@@ -31,6 +31,8 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
 
 ### Study and practice
 
+- A connected study client now receives `app_closed` when the desktop exits.
+  The helper stays available for a new connection and approval.
 - Hide private drafts and reset card visibility in presentation mode.
   Invalid chart imports leave the last valid selection intact. Exercises
   keep their original spot identity and validate the chart at save time.

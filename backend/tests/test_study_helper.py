@@ -1,6 +1,7 @@
 """Exercise the same stdio entry point that ships in the backend bundle."""
 import io
 import json
+import socket
 
 from app.platform import helper
 
@@ -28,6 +29,29 @@ def test_recover_after_oversized_line():
     bad, ok = exchange("mcp", b"x" * 40000 + b"\n", dict(jsonrpc="2.0", id=9, method="ping"))
     assert bad["error"]["code"] == -32700
     assert ok == {"jsonrpc": "2.0", "id": 9, "result": {}}
+
+
+def test_mcp_survives_desktop_closing_between_calls(monkeypatch):
+    # The desktop exits while the client still has a buffered writer to the broker.
+    desktop = helper.Desktop()
+    sock, peer = socket.socketpair()
+    desktop.resources.enter_context(sock)
+    desktop.stream = desktop.resources.enter_context(sock.makefile("rwb"))
+    desktop.code = "123456"
+    peer.close()
+    client = helper.Mcp(desktop)
+    client.dispatch(dict(jsonrpc="2.0", id=1, method="initialize", params={"protocolVersion": "2025-11-25"}))
+    client.dispatch(dict(jsonrpc="2.0", method="notifications/initialized"))
+    request = dict(jsonrpc="2.0", id=2, method="tools/call", params={"name": "list_studies"})
+    result = client.dispatch(request)["result"]
+    assert result["isError"]
+    assert json.loads(result["content"][0]["text"])["code"] == "app_closed"
+    assert desktop.stream is None and desktop.code is None and sock.fileno() == -1
+    assert client.dispatch(dict(jsonrpc="2.0", id=3, method="ping"))["result"] == {}
+    # A later read must start a new connection, never reuse the old approval.
+    monkeypatch.setattr(desktop, "connect", lambda: helper.error("busy", "Another client is waiting."))
+    retry = client.dispatch({**request, "id": 4})["result"]
+    assert json.loads(retry["content"][0]["text"])["code"] == "busy"
 
 
 def test_mcp_handshake_discovery_and_closed_methods(monkeypatch):

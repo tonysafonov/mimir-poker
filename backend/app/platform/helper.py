@@ -9,7 +9,7 @@ import os
 import re
 import socket
 import sys
-from contextlib import ExitStack
+from contextlib import ExitStack, suppress
 from pathlib import Path
 
 TOOLS = json.loads(Path(__file__).with_name("tools.json").read_text(encoding="utf-8"))
@@ -48,8 +48,11 @@ class Desktop:
         self.code = None
 
     def close(self):
-        self.resources.close()
         self.stream = self.code = None
+        # Closing a buffered socket retries a failed flush if the desktop quit.
+        # The transport error is already reported by call() as app_closed.
+        with suppress(OSError):
+            self.resources.close()
 
     def connect(self):
         root = Path.home() / ".mimir-poker"
