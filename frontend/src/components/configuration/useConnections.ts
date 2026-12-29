@@ -12,8 +12,11 @@ export function useConnections(open = false) {
   const query = useQuery({
     queryKey: key,
     queryFn: () => request<Status>(`status?workspace_id=${activeWorkspaceId}`),
-    enabled: query => open || !!getElectronAPI()?.studyCommand || query.state.data?.state === 'active',
-    refetchInterval: open ? 1500 : 5000,
+    // Check once after a reload, including browser previews with a live grant.
+    refetchInterval: query => {
+      if (open) return 1500;
+      return getElectronAPI()?.studyCommand || query.state.data?.state === 'active' ? 5000 : false;
+    },
     retry: false,
     gcTime: 0,
   });

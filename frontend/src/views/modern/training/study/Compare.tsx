@@ -79,8 +79,8 @@ export default function Compare({ report, initial, presentation, onMetric, onPra
           onClick={() => { setSelected(undefined); onMetric(m); }}>{label}</Button>)}
         {!presentation && (
           <Button size="sm" variant="outline" className="ml-auto"
-            onClick={() => navigate('/configuration#connections', { state: { study: { scope, revision, metric } } })}>
-            {t('Allow assistant access')}
+            onClick={() => navigate('/configuration#connections')}>
+            {t('Manage connections')}
           </Button>
         )}
       </div>

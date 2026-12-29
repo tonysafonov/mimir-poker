@@ -22,39 +22,35 @@ export async function connectionsSmoke(page, base, evidence, brokerToken) {
     localStorage.setItem('ohm.rail.open', '1');
   });
   await page.goto(base + '/configuration#connections');
-  await button('Preview shared data').waitFor();
+  await dialog.getByText('No client waiting for approval.').waitFor();
   const { code } = (await broker('connect')).result;
   try {
-    assert.equal((await call('describe_study')).error.code, 'approval_required');
+    assert.equal((await call('connect')).error.code, 'approval_required');
     await dialog.getByText('Client waiting', { exact: false }).waitFor();
-    await button('Preview shared data').click();
-    await button('Allow client ' + code).waitFor();
-    // Changing permissions must discard the previous approval button.
-    const flop = dialog.getByRole('checkbox', { name: 'Flop continuation bet' });
-    await flop.click();
-    await button('Allow client ' + code).waitFor({ state: 'detached' });
-    await button('Preview shared data').click();
-    await button('Allow client ' + code).click();
+    const allow = button('Allow client ' + code);
+    await allow.waitFor();
+    assert(await allow.isDisabled());
+    const consent = dialog.getByRole('checkbox', { name: /I verified the code/ });
+    await consent.click();
+    assert(await allow.isEnabled());
+    await dialog.getByText('Tournaments', { exact: true }).click();
+    await allow.waitFor();
+    assert(await allow.isDisabled());
+    await dialog.getByText('Cash', { exact: true }).click();
+    await allow.waitFor();
+    assert(await allow.isDisabled());
+    if (evidence) await page.screenshot({ path: join(evidence, 'platform-consent.png'), animations: 'disabled' });
+    await consent.click();
+    await allow.click();
     await button('Stop access').waitFor();
-    assert.equal(await dialog.getByRole('checkbox').count(), 0);
-    const { study, demo } = (await call('describe_study')).result;
-    assert.equal(demo, true);
-    const { rows } = (await call('compare_stat', {
-      study, metric: 'bb_vs_steal.fold', group_by: 'opener',
-    })).result;
-    assert.equal(rows.at(-1).delta_pp, 10);
-    const { assignment } = (await call('prepare_exercise', { study, ref: rows[0].ref, count: 3 })).result;
-    assert.equal(assignment.count, 3);
-    await button('Review draft').waitFor();
+    assert.equal((await call('connect')).result.session_type, 'cash');
+    const result = await call('query', { sql: 'SELECT count(*) FROM hands' });
+    assert.deepEqual(result.result.rows, [[700]]);
+    await dialog.getByText(/query · ok/).waitFor();
     if (evidence) await page.screenshot({ path: join(evidence, 'platform-active.png'), animations: 'disabled' });
-    await button('Review draft').click();
+    await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
-    await page.getByRole('button', { name: 'Use report periods', exact: true }).waitFor();
-    assert.deepEqual(await page.locator('main input[type=date]').evaluateAll(inputs => inputs.map(input => input.value)),
-      ['2025-01-01', '2025-01-31', '2025-02-01', '2025-02-28']);
-    await page.getByRole('button', { name: 'Use report periods', exact: true }).click();
-    await page.getByText('Eligible decisions · 150 / 150').waitFor();
-    await page.getByRole('button', { name: 'Save and practise · 3' }).waitFor();
+    await page.goto(base + '/training/practice');
     await page.setViewportSize({ width: 900, height: 600 });
     await page.getByRole('checkbox', { name: 'Presentation mode' }).click();
     const access = page.getByRole('link', { name: 'Assistant access is on' });
@@ -71,39 +67,12 @@ export async function connectionsSmoke(page, base, evidence, brokerToken) {
         }));
       }
     }
-    assert.equal((await call('describe_study')).result.study, study);
+    assert.equal((await call('describe')).result.session_type, 'cash');
     if (evidence) await page.screenshot({ path: join(evidence, 'platform-presentation.png'), animations: 'disabled' });
     await stop.click();
     await page.getByText('Assistant access stopped.', { exact: true }).waitFor();
     await access.waitFor({ state: 'detached' });
-    assert.equal((await call('describe_study')).error.code, 'access_ended');
-
-    await page.goto(base + '/configuration#connections');
-    const next = (await broker('connect')).result;
-    await dialog.getByText('Client waiting', { exact: false }).waitFor();
-    const full = dialog.getByRole('checkbox', { name: 'Full database access' });
-    assert.equal(await full.isChecked(), false);
-    await full.click();
-    await button('Review full database access').click();
-    const allow = button('Grant full read access · ' + next.code);
-    await allow.waitFor();
-    assert.ok(await allow.isDisabled());
-    await dialog.getByRole('checkbox', { name: /I understand that this client/ }).click();
-    await full.click();
-    await allow.waitFor({ state: 'detached' });
-    await full.click();
-    await button('Review full database access').click();
-    await allow.waitFor();
-    assert.ok(await allow.isDisabled());
-    await dialog.getByRole('checkbox', { name: /I understand that this client/ }).click();
-    await allow.click();
-    await button('Stop access').waitFor();
-    assert((await call('describe_workspace')).result.columns.hands.includes('raw_text'));
-    await page.keyboard.press('Escape');
-    await page.getByRole('link', { name: 'Full access is on' }).waitFor();
-    await stop.click();
-    await page.getByRole('link', { name: 'Full access is on' }).waitFor({ state: 'detached' });
-    assert.equal((await call('describe_workspace')).error.code, 'access_ended');
+    assert.equal((await call('describe')).error.code, 'access_ended');
   } finally {
     await broker('disconnect');
   }

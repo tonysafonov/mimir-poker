@@ -1,25 +1,15 @@
-/** Public summaries and the desktop-only envelope that links them back to a study. */
-export const P26 = ['bb_vs_steal.fold', 'bb_vs_steal.call', 'bb_vs_steal.reraise'];
-export const ADDITIONAL = ['flop.cbet', 'field.bb_vs_steal.fold'];
 export const TEMPLATE_KEY = 'mimir.study.template.v1';
 export const CONNECTIONS_PATH = '/configuration#connections';
 
-export type AsyncAction = () => Promise<void>;
-type Window = { date_from: string; date_to: string };
-export type Scope = { workspace_id: number; player_id: number; site_id: number; stakes: string; A: Window; B: Window };
-export type LocalStudy = { scope: Scope; metric: string; revision: string };
-type Rate = { hits: number; opps: number; pct: number | null; ci: number[] | null; share_pct: number | null };
-type Cell = { ref: string; key: string; A: Rate; B: Rate; delta_pp: number | null };
-type Report = { metric: string; rows: Cell[]; warnings: string[] };
-type Study = {
-  description: { demo: boolean; study: string; stat_version: number };
-  reports: Report[];
-  spots: { ref: string; saved: boolean | null }[];
-  sessions: { period: string; number: number; hands: number }[];
+export type SessionType = 'cash' | 'tournament';
+export type Preview = {
+  preview: string;
+  scope: { workspace_id: number; session_type: SessionType };
+  database: { name: string };
+  expires_at: number;
 };
-export type Preview = { preview: string; revision: string; scope: Scope | Pick<Scope, 'workspace_id'>; database?: { name: string } | null; studies: Study[]; expires_at: number };
-type Activity = { method: string; ref: string | null; status: string; time: number; count: number | null };
-type CodexPermission = { name: string; workspace_id: number; sessions: number };
+type Activity = { method: 'connect' | 'describe' | 'query'; status: string; time: number };
+type CodexPermission = { name: string; workspace_id: number; session_type: SessionType; sessions: number };
 export type Status = { codex?: CodexPermission } & (
   { state: 'closed' } | { state: 'waiting'; code: string; expires_at: number; can_remember?: boolean }
   | ({ state: 'active'; activity: Activity[]; remembered?: boolean } & Preview)
@@ -31,19 +21,6 @@ export type Template = {
 
 export function config(command: string) {
   return JSON.stringify({ mcpServers: { mimir: { command, args: ['mcp'] } } }, null, 2);
-}
-
-export function review(preview: Preview, ref: string) {
-  if (!('A' in preview.scope)) return null;
-  for (const { reports } of preview.studies) {
-    for (const { metric, rows } of reports) {
-      const cell = rows.find(row => row.ref === ref);
-      if (cell && P26.includes(metric)) {
-        return { scope: preview.scope, revision: preview.revision, metric, key: cell.key, period: 'B', sample: 'opps' };
-      }
-    }
-  }
-  return null;
 }
 
 export function assignment(opener: string, count: number) {
