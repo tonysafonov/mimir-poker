@@ -53,30 +53,23 @@
       Removing a whole profile can erase all your databases and settings.</p>
 
     <h2 id="connections">Access for local clients</h2>
-    <p>In <strong>Settings → Connections</strong> you can allow a local script or MCP client to read
-      selected aggregates. Match the pairing code and check the preview. Clients receive definitions,
-      frequencies, counts, intervals and temporary row references. Names, hand dates, stakes, cards,
-      hand histories, notes and winnings stay in the app under this limited permission. Field and session breakdowns are available
-      for the fictional study and full database access.</p>
-    <p><strong>Full database access</strong> requires a separate confirmation. It gives the client
-      read access to the selected database across rooms, dates and stakes, including old and
-      restored data. The client can request original cash and tournament histories, names, cards,
-      actions, notes, exercises and results and send them to an external provider.
-      It cannot modify your database. Check your room’s rules before sharing.</p>
-    <p>Limited personal reports require your own directly uploaded PokerStars histories after play.
-      Close the poker client. Check the <a href="https://www.pokerstars.com/help/articles/save-hand-histories/">hand history instructions</a>
-      and <a href="https://www.pokerstars.com/poker/room/prohibited/">current tool rules</a>.
-      Import support does not imply operator approval. Only grant access if you have permission
-      to disclose these aggregates to the selected service.</p>
-    <p>If you choose to remember Codex, all chats with the same local key can read this database,
-      including future hands, until you choose <strong>Revoke Codex access</strong>. Mimir stores
-      the key digest and database identity locally, separately from exported backups.
-      Switching databases leaves this permission tied to the original database.</p>
-    <p>A third-party client can forward answers to an external provider. Temporary access lasts up to 30 minutes
-      and ends on disconnect, data or workspace change, app exit or <strong>Stop access</strong>.
-      The client or provider may retain earlier answers. Until disconnection the app keeps the grant
-      and the last 20 operations in memory, including time, status and reference. An installed study
-      template stays in your device profile until you replace it or choose <strong>Remove template</strong>.</p>
+    <p>In <strong>Settings → Connections</strong>, match the code and choose one database and
+      either cash or tournaments. Mimir MCP 2.0 lets the client run read-only SQL on that selection
+      across all rooms, stakes and dates. Results can include player names, identifiers, times,
+      known cards, actions, statistics and winnings. Tournament results can include prizes.
+      The SQL catalog excludes original hand texts, notes, tags, practice records and settings.
+      A client can still reconstruct a hand from individual records.</p>
+    <p>Queries run locally. The client may send results to a provider. Only grant access if you
+      have permission to share these records. Check your room’s rules. Temporary access lasts
+      up to 30 minutes and ends on disconnect, data or workspace change, app exit or
+      <strong>Stop access</strong>. Earlier answers can remain with the client or provider.</p>
+    <p>If you remember a Codex key, all chats with that key can read the same selection,
+      including new hands, until you choose <strong>Revoke Codex access</strong>. Mimir stores
+      the key digest, database identity and scope locally outside exported backups.
+      Switching databases leaves the grant tied to the original selection.</p>
+    <p>The app keeps the last 20 operations per connection in memory with method, time and
+      status. A temporary replay cache can stay in memory until replaced or the app closes.
+      A local study template stays in your profile until replaced or removed.</p>
 
     <h2 id="sharing">The website and shared hands</h2>
     <p>Vercel hosts mimirpoker.com. Requests expose your IP address, requested path, query and browser headers to

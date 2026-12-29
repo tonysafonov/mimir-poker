@@ -74,15 +74,12 @@ Rebuilds leave the column intact. Only the built-in generator sets `study_sample
 A database restore replaces both `study_sample` and `upload` with `restored`
 and changes the data identity. Restored histories remain available for local
 study. A backup cannot establish ownership or grant access to an external client.
-A player may separately approve full read access to the restored workspace.
+A player may separately approve read-only analytics for a game type in the restored workspace.
 
 The local service indexes direct decisions once per data revision and scope.
 It retains at most one index of up to 50,000 direct decisions. Larger
 comparisons keep only the counters and stream evidence on demand.
 
-For integrations check `study_sources(db, scope)` before computing any report,
-including non-BB and rejected hands within the selected windows. Only a set
-containing exactly `study_sample` may qualify for demo access. The function
-checks the hero, site, stake, IDs and stored text against the generator.
-A source label on its own grants no permission. Check the live revision and the
-user's grant before and after the computation. See [the integration design](STUDY-API.md).
+The desktop uses `study_sources(db, scope)` to recognize the fictional study.
+The [analytics interface](STUDY-API.md) has independent user approval, scope
+and revision checks.

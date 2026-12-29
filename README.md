@@ -117,19 +117,20 @@ database before opening it in an alpha build. The development server and
 [the unpacked app](docs/specs/STUDY-API.md#linux-installation). The mounted
 AppImage supports local review without client connections.
 
-### Local integrations
+### Mimir MCP 2.0
 
-Open **Settings → Connections** in the desktop build for the [MCP configuration,
-CLI, JSON Lines API and Python client](docs/specs/STUDY-API.md). Start with the
-fictional study. Match the code in the client, check the exact preview and approve
-only that connection. Limited personal reports require eligible PokerStars uploads.
-**Full database access** is a separate read-only grant for the selected workspace,
-including restored and older databases. A client can request original hands, cards,
-names, notes and results from any supported room and send them to its provider.
-Check the room's rules before enabling it.
-Use **Stop access** to end the temporary session.
-[Remember Codex](docs/specs/STUDY-API.md#remember-codex-on-this-computer) to allow
-all sessions with the same local key to read one database until you revoke access.
+**Your poker database. Any question. Any AI.**
+
+Ask your assistant how often opponents bet at least the pot on the river,
+or compare your results by position. In the installed app, go to **Settings →
+Connections**, copy the configuration, ask your client to call `connect`,
+match the code and select cash or tournaments. Try the fictional sample first.
+
+[Three tools](docs/specs/STUDY-API.md) cover pairing, schema discovery and
+read-only SQL. The same interface works with Python and JSON Lines. Results
+can include player names, identifiers, known cards, actions and winnings.
+Check your room's rules before granting access. Keep the client and app open
+for the session. Use **Stop access** to disconnect.
 
 ## Hand histories
 
@@ -158,7 +159,7 @@ Imports and analysis use a local DuckDB database. The browser or Electron profil
 
 | Action | What leaves your computer |
 |---|---|
-| Approve a study client | The local client can forward the selected aggregates or, with full read access, private database records to its provider. Temporary access lasts up to 30 minutes. Remembered Codex access continues until revoked for that database. Stopping access cannot recall delivered answers. |
+| Approve a local client | The client may send query results from the selected workspace and game type to its provider. Temporary access lasts up to 30 minutes. A remembered Codex key works until revoked. Earlier answers cannot be recalled. |
 | Use **Share hand** | Copying is local. All names, including yours, are replaced unless you opt in. Anyone with the URL can decode the hand, cards, bets and results. Links never expire and cannot be revoked. The new viewer reads `#d=…` in the browser. The fragment stays out of the initial HTTP request but the page can read it. Older `?d=…` links send the hand to the website and preview services. |
 | Send **Feedback** | The service receives your message, optional email, source, language and form duration. It limits requests by IP and can forward messages to the developer via Telegram. Technical details are off by default. If enabled, review the preview for app and OS information, language, counts, screen and up to ten error codes. |
 | Open a prefilled GitHub report | GitHub can receive the app version, stat name, displayed value and counts in the URL before you submit the issue. |

@@ -62,12 +62,9 @@ experience and the follow-up with players and coaches before release.
 
 ## Local integrations in the source alpha
 
-The [v1 study API and MCP](docs/specs/STUDY-API.md) share the local comparison
-with a CLI, Python client and approved assistants. Limited access covers the
-fictional study and eligible personal PokerStars uploads. Full read access
-covers one workspace, including original hands and notes, and allows clients
-to select studies with field and session breakdowns. Test packaging and permissions
-on each OS before public distribution. Review new sources individually.
+[Mimir MCP 2.0](docs/specs/STUDY-API.md) exposes read-only analytics for a
+single approved workspace and game type through MCP, JSON Lines and Python.
+Check packaging and permissions on each OS before public distribution.
 
 ## Then: HUD
 
@@ -111,8 +108,8 @@ notes and layout editing would follow only where allowed. The figures below are 
 | Code signing on macOS and Windows | S |
 | Import speed up to 10k hands/s; faster slow lines | M |
 | Performance on 1M+ hand databases | L |
-| Expand the developer reference at `/docs` beyond the supported study API | S |
-| **Export**: hands and stats as JSON / CSV. Evaluate read-only SQL separately from MCP | S |
+| Expand the developer reference at `/docs` beyond the analytics API | S |
+| **Export**: hands and stats as JSON / CSV | S |
 | Deliver `hand_imported`, `import_completed` and `session_ended` over a WebSocket and webhooks | M |
 | Publish a parser plugin interface, template repository and guide | L |
 

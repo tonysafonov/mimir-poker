@@ -251,29 +251,15 @@ whole task. Preserve old readers by using a separate format for richer assignmen
 
 ## The assistant experience
 
-**Settings → Connections** starts with a fictional study. Show the install command and
-a copyable client configuration generated for the local executable. Never include a
-credential. The connection test checks discovery, reads the example and opens the
-matching local comparison. “App closed”, “Client waiting”, “Version unsupported” and
-“Access ended” each have a specific next step.
+**Manage connections** in Practice opens **Settings → Connections**. Access
+applies to a workspace and game type across all periods and stakes. The
+Practice filters remain local. See [Mimir MCP 2.0](STUDY-API.md) for the
+approval flow, query examples and privacy boundaries.
 
-From the report, choose **Allow assistant access**. Preview exactly the aggregate cells
-available and the expiry. State that the connected client may send answers to a remote
-provider. Keep access off until the player approves this study. Show a persistent indicator,
-recent operations and **Stop access**. No user needs to create an API key for a model in
-Mimir Poker. See [the access contract](STUDY-API.md#access-and-data-boundaries).
-
-Offer three starting questions in context.
-
-- **Explain the change** — compare both periods and check opener mix.
-- **Check the sample** — show how often each decision arose and where evidence is thin.
-- **Prepare a review** — select an evidence reference and suggest a question. The player
-  opens the decisions inside Mimir Poker and approves any saved work.
-
-Each result includes a short reference. Selecting it in the local activity list reproduces
-the exact row. A client that cannot display links can quote the reference. No agent output
-executes code or changes filters, notes or saved work. Show the computed report separately
-from assistant prose. The external client controls what its model says.
+Use a fictional workspace to compare the two periods, check the opener mix
+and count the eligible seats. For an exercise, ask the assistant to stop at a
+decision before revealing later cards or actions. Save any work locally in
+Practice. Clients cannot edit filters, exercises, notes or hands through MCP.
 
 ## Next studies and extension boundaries
 
