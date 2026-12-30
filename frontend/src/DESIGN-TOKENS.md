@@ -61,6 +61,13 @@ Legacy names (`text-text`, `text-text-muted`, `bg-surface`, `bg-surface-hover`, 
 | `text-sm` | 14 / 20 | body text, controls, main grids |
 | `text-base` / `text-lg` / `text-xl` | 16 / 18 / 20 | headings |
 
+Home and Review use 12/16 for metric labels and group headers, 13/18 for session rows,
+14/20 for actions, 16/24 semibold for panel titles and 18/28 for the open session.
+Session totals use 20/28 semibold tabular figures on both screens. The Home career
+total stays at 30 px. Card ranks, charts and the player card keep their own scales.
+
+[Review with the fictional sample](../../docs/brand/review.png) shows the session figures, section labels and active rail item together.
+
 ## Shape, density, layers
 
 - Radii: `rounded-cell` 2px (grid cells, bars), `rounded-control` 4px (buttons, inputs, tabs, menus),
@@ -110,6 +117,7 @@ a tab (Databases, Settings, Extras) take only the tokens.
 | Class / token | Use |
 |---|---|
 | `.brand-night` (`--night-sky`) | The night backdrop: on the Modern shell's `main`, landing sections |
+| `main.brand-night` | App sky and panel underglow at 40% intensity. Adjacent rims share the pointer position. Touch and reduced motion keep static outlines. |
 | `.brand-panel` (+ `.brand-quiet`) | Lit glass panel; use `Panel` / `PanelHeader` from `components/ui/panel.tsx` |
 | `.brand-icon[data-tone]` | Icon chip before a panel title; `IconChip` (eye, blue, win, loss, gold) |
 | `.brand-display` / `.brand-title` / `.brand-lede` / `.brand-figure` | Landing and brandbook type; never inside app screens |

@@ -23,7 +23,7 @@ export default function RailFeedback() {
               type="button"
               onClick={() => openFeedback()}
               aria-label={`${t('Feedback')}: ${hint}`}
-              className="brand-icon outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="brand-icon brand-feedback-chip focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <MessageSquare className="size-4" aria-hidden />
             </button>
@@ -43,18 +43,15 @@ export default function RailFeedback() {
     <button
       type="button"
       onClick={() => openFeedback()}
-      className="brand-panel brand-quiet brand-feedback flex flex-col gap-1 px-3 pt-2.5 pb-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="brand-panel brand-quiet brand-feedback flex flex-col gap-1 px-3 py-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
-      {/* The chip sits on the label's line, so the title has the panel's full width (Russian is longer) */}
-      <span className="flex w-full items-center justify-between gap-2">
-        <span className="min-w-0 truncate text-label tracking-wide text-subtle-foreground uppercase">{t('Feedback')}</span>
-        <span className="brand-icon" aria-hidden>
-          <MessageSquare className="size-4" />
-        </span>
+      <span className="sr-only">{t('Feedback')}</span>
+      <span className="flex min-h-control-sm w-full items-center justify-between gap-1">
+        <span className="brand-feedback-title text-sm font-medium text-foreground">{title}</span>
+        <MessageSquare className="size-4 shrink-0 text-highlight" aria-hidden />
       </span>
-      <span className="brand-feedback-title -mt-1 text-xl leading-tight font-semibold">{title}</span>
       <span className="text-xs text-muted-foreground">{hint}</span>
-      <span className="text-2xs text-subtle-foreground">{t('Straight to the developer')}</span>
+      <span className="text-label text-subtle-foreground">{t('Straight to the developer')}</span>
     </button>
   );
 }

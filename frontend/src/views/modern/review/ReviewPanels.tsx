@@ -45,7 +45,7 @@ function Section({ title, meta, children, className }: { title: string; meta?: R
   return (
     <section aria-label={title} className={cn('flex flex-col gap-2', className)}>
       <div className="flex flex-wrap items-baseline gap-x-3 pl-1">
-        <h3 className="text-label font-medium text-muted-foreground uppercase">{title}</h3>
+        <h3 className="text-xs font-medium text-muted-foreground uppercase">{title}</h3>
         {meta && <span className="text-xs text-subtle-foreground">{meta}</span>}
       </div>
       <div className="brand-panel">{children}</div>
@@ -334,7 +334,7 @@ function ScopeStats({ query, onNarrow, omit, hideMoney }: { query: ReportQuery; 
 function ScopeStat({ stat, onNarrow }: { stat: SpotStat; onNarrow: (step: Step) => void }) {
   const body = (
     <>
-      <span className="text-label text-muted-foreground">{stat.caption}</span>
+      <span className="text-xs text-muted-foreground">{stat.caption}</span>
       <span className="truncate text-lg text-foreground"><StatNumber stat={stat} /></span>
     </>
   );
@@ -360,7 +360,7 @@ function Kpi({ label, value, className, hint }: { label: string; value: ReactNod
   return (
     <div className="flex min-w-0 flex-col" title={hint}>
       <span className={cn('truncate text-xl font-semibold tabular-nums', className ?? 'text-foreground')}>{value}</span>
-      <span className="truncate text-label text-muted-foreground">{label}</span>
+      <span className="truncate text-xs text-muted-foreground">{label}</span>
     </div>
   );
 }

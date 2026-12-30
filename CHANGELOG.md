@@ -118,6 +118,9 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
 
 ### Running the source alpha
 
+- Home and Review use consistent session totals and labels. App panels have a softer blue glow and respond to the pointer unless reduced motion is enabled.
+- The active sidebar tab has a clearer outline. The feedback button takes less space and keeps its shortcut when the sidebar is folded.
+
 - Use Node.js 24.15 or later in the 24.x series. Setup installs the locked npm dependencies.
   The launcher checks the development ports and leaves other processes running. Stop the
   instance you started with Ctrl+C. On Windows, restart after changing backend code.

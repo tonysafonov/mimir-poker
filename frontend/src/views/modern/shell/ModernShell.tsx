@@ -24,6 +24,7 @@ import { ModernCompareProvider } from './CompareControl';
 import ContextHeader from './FilterBar';
 import ModernRail, { RAIL_OPEN_KEY } from './ModernRail';
 import { ModernSavedSpotsProvider } from './SavedSpotsMenu';
+import { usePanelLight } from './usePanelLight';
 import { usePaneScroll } from './usePaneScroll';
 
 /** The rail's open state, kept across launches. */
@@ -59,6 +60,7 @@ function Pane({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   const { filter } = useModernFilter();
   usePaneScroll(ref, filter);
+  usePanelLight(ref);
   return <main ref={ref} className="brand-night relative min-h-0 flex-1 overflow-y-auto p-4">{children}</main>;
 }
 

@@ -80,7 +80,7 @@ export function LastSessionPanel({ row, loading, type, query, hideMoney, onRevie
           : (
             <div className="grid items-end gap-x-6 gap-y-2 @lg:grid-cols-[auto_minmax(0,1fr)]">
               <div className="flex flex-col gap-0.5">
-                <span className={cn('text-2xl leading-tight font-semibold', toneClass(winningsTone(money ? row.won : row.won_bb)))}>
+                <span className={cn('flex h-row items-center text-xl font-semibold tabular-nums', toneClass(winningsTone(money ? row.won : row.won_bb)))}>
                   {money && row.won !== null ? signedMoneyGrouped(row.won, row.currency ?? undefined) : `${signedGrouped(row.won_bb, 1)} bb`}
                 </span>
                 <span className="text-xs text-muted-foreground">
@@ -113,9 +113,9 @@ function CashRecent({ query, recent, careerHands }: { query: ReportQuery; recent
   return (
     <dl className="grid grid-cols-[auto_1fr_1fr_1fr] items-baseline gap-x-6 gap-y-1.5">
       <span />
-      <dt className="text-label text-muted-foreground">{'bb/100'}</dt>
-      <dt className="text-label text-muted-foreground">EV bb/100</dt>
-      <dt className="text-label text-muted-foreground">{t('Hands')}</dt>
+      <dt className="text-xs text-muted-foreground">{'bb/100'}</dt>
+      <dt className="text-xs text-muted-foreground">EV bb/100</dt>
+      <dt className="text-xs text-muted-foreground">{t('Hands')}</dt>
       {rows.map((r) => {
         const rate = statOf(r.spot, 'bb100');
         const ev = statOf(r.spot, 'ev_bb100');
@@ -153,9 +153,9 @@ function TournamentRecent({ query, recent }: { query: ReportQuery; recent: Repor
   return (
     <dl className="grid grid-cols-[auto_1fr_1fr_1fr] items-baseline gap-x-6 gap-y-1.5">
       <span />
-      <dt className="text-label text-muted-foreground">ROI</dt>
-      <dt className="text-label text-muted-foreground">ITM</dt>
-      <dt className="text-label text-muted-foreground">{t('Tournaments')}</dt>
+      <dt className="text-xs text-muted-foreground">ROI</dt>
+      <dt className="text-xs text-muted-foreground">ITM</dt>
+      <dt className="text-xs text-muted-foreground">{t('Tournaments')}</dt>
       {rows.map((r) => {
         const block = mainBlock(r.data);
         const known = block?.totals.known;

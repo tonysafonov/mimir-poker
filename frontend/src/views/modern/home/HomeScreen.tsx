@@ -21,7 +21,6 @@ import HideMoneyButton from '@/components/HideMoneyButton';
 import BadgeCabinet from '@/components/home/BadgeCabinet';
 import CareerPanel from '@/components/home/CareerPanel';
 import HighlightPanel from '@/components/home/HighlightPanel';
-import '@/components/home/home.css';
 import PlayerCard from '@/components/home/PlayerCard';
 import { LastSessionPanel, RecentPanel } from '@/components/home/RecentPanels';
 import RecordHands from '@/components/home/RecordHands';
@@ -197,7 +196,7 @@ export default function HomeScreen() {
 
   if (profile) {
     return (
-      <div className="home-stage mx-auto flex w-full max-w-[1600px] flex-col gap-block">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-block">
         {controls}
         {data ? <ProfileHome data={data} type={view} query={query} hideMoney={hideMoney} height={height} onOpen={followType} />
           : <><Skeleton className="h-48 w-full rounded-card" /><Skeleton className="w-full rounded-card" style={{ height }} /></>}
@@ -218,7 +217,7 @@ export default function HomeScreen() {
   const records = (data?.records ?? []).filter((r) => r.session_type === view);
 
   return (
-    <div className="home-stage mx-auto grid w-full max-w-[1920px] items-start gap-block lg:grid-cols-[300px_minmax(0,1fr)]">
+    <div className="mx-auto grid w-full max-w-[1920px] items-start gap-block lg:grid-cols-[300px_minmax(0,1fr)]">
       {controls}
       <aside aria-label={t('Profile')} className="grid gap-block md:grid-cols-[300px_minmax(0,1fr)] lg:grid-cols-1">
         <div className="mx-auto w-full max-w-[300px]">

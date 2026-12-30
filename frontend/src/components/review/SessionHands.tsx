@@ -84,7 +84,7 @@ export default function SessionHands({ hands, readingKey, onRead, money }: {
         return (
           <section key={g.id} aria-label={words.title} className="flex flex-col">
             <div className="flex flex-wrap items-baseline gap-x-3 px-3 pt-2 pb-1">
-              <h4 className="text-label font-medium text-muted-foreground uppercase">{words.title}</h4>
+              <h4 className="text-xs font-medium text-muted-foreground uppercase">{words.title}</h4>
               {words.note && <span className="text-xs text-subtle-foreground">{words.note}</span>}
             </div>
             <ul className="flex flex-col">

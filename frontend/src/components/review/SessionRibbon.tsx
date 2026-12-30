@@ -142,7 +142,7 @@ export default function SessionRibbon(p: SessionRibbonProps) {
     <aside aria-labelledby="review-sessions-title" className={cn('min-h-0 w-72 shrink-0 flex-col gap-2', p.className)}>
       <div className="flex items-center justify-between gap-2 pl-1">
         <div className="flex min-w-0 items-baseline gap-2">
-          <h2 id="review-sessions-title" className="text-base font-medium">{t('Sessions')}</h2>
+          <h2 id="review-sessions-title" className="text-base font-semibold">{t('Sessions')}</h2>
           {!p.loading && !p.error && <span className="text-sm text-muted-foreground tabular-nums">{grouped(p.rows.length)}</span>}
         </div>
         <Tooltip>
@@ -185,7 +185,7 @@ export default function SessionRibbon(p: SessionRibbonProps) {
           ) : (
             days.map((day) => (
               <div key={day.key} role="listitem" className="flex flex-col">
-                <h3 className="sticky top-0 z-(--z-sticky) bg-card px-2 pt-2 pb-0.5 text-label font-medium text-muted-foreground uppercase">
+                <h3 className="sticky top-0 z-(--z-sticky) bg-card px-2 pt-2 pb-0.5 text-xs font-medium text-muted-foreground uppercase">
                   {dayCaption(day.key, { today, numeric: p.numericDate })}
                 </h3>
                 {day.rows.map((row) => (
