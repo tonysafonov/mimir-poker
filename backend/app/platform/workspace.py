@@ -71,7 +71,9 @@ def _sources(workspace_id, session_type, direct=None):
 
 def _encode(batch):
     sink = pa.BufferOutputStream()
-    with pa.ipc.new_stream(sink, batch.schema) as writer:
+    # Keep a complete replay in the bounded cache and send fewer bytes per query.
+    options = pa.ipc.IpcWriteOptions(compression='zstd')
+    with pa.ipc.new_stream(sink, batch.schema, options=options) as writer:
         writer.write_batch(batch)
     return sink.getvalue()
 

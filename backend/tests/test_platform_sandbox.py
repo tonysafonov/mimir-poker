@@ -2,11 +2,63 @@
 import json
 
 import duckdb
+import pyarrow as pa
 import pytest
 
-from app.platform import sandbox
+from app.platform import sandbox, workspace
+from app.platform.connections import Snapshot
 from app.platform.contracts import MAX_BYTES, MAX_ROWS
 from app.platform.errors import Denied
+
+
+def test_stream_load_preserves_rows_nulls_and_empty_schema():
+    class Pipe:
+        def __init__(self, batches):
+            self.messages = iter([*map(workspace._encode, batches), b''])
+
+        def recv_bytes(self):
+            return next(self.messages)
+
+    schema = pa.schema([('idx', pa.int64()), ('label', pa.string())])
+    batches = [pa.record_batch([[i, None], [None, 'пример']], schema=schema) for i in range(50)]
+    empty = pa.record_batch([[], []], schema=schema)
+    with sandbox.isolated_db() as db:
+        sandbox._load(db, Pipe([*batches, empty]), 'events')
+        sandbox._load(db, Pipe([empty]), 'no_events')
+        assert db.execute("SELECT count(*), sum(idx), countif(label='пример') FROM events").fetchall() == [(100, 1225, 50)]
+        assert db.execute('SELECT idx, label FROM no_events').fetchall() == []
+
+
+def test_replay_cache_budgets_compressed_bytes_and_only_reuses_complete_exports(monkeypatch):
+    batch = pa.record_batch([['check'] * 10_000], names=['action'])
+    encoded = workspace._encode(batch)
+    chunks = [encoded] * 3
+    budget = sum(map(len, chunks))
+    assert budget < batch.nbytes
+    builds = []
+
+    def generate(db, workspace_id, session_type, deadline):
+        builds.append((workspace_id, session_type))
+        yield from chunks
+
+    def read(revision, workspace_id=1, game='cash'):
+        snapshot = Snapshot(revision, dict(workspace_id=workspace_id, session_type=game))
+        assert list(workspace._actions(None, snapshot, 0)) == chunks
+
+    monkeypatch.setattr(workspace, '_action_batches', generate)
+    monkeypatch.setattr(workspace, '_cache', None)
+    monkeypatch.setattr(workspace, '_CACHE_BYTES', budget)
+    read('a')
+    read('a')
+    assert builds == [(1, 'cash')]
+    read('b')
+    read('b', 2)
+    read('b', 2, 'tournament')
+    assert builds[1:] == [(1, 'cash'), (2, 'cash'), (2, 'tournament')]
+    monkeypatch.setattr(workspace, '_CACHE_BYTES', budget - 1)
+    read('c')
+    read('c')
+    assert len(builds) == 6
 
 
 def test_sql_is_checked_before_binding_even_inside_ctes_or_subqueries():

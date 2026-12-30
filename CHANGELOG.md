@@ -81,6 +81,9 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
 
 ### Mimir MCP 2.0
 
+- Compress the data sent to each isolated query and load each table as a
+  single stream. More hand replays fit in the existing memory cache, so
+  follow-up questions can reuse them without rebuilding the action history.
 - Replace the study tools with `connect`, `describe` and `query` for read-only
   DuckDB analytics. The Python SDK and JSON Lines API now use version 2. Restart
   the client to refresh discovery.

@@ -6,6 +6,7 @@ batches. No user-controlled identifier or SQL fragment is sent to the live DB.
 """
 from datetime import date, time as clock_time
 from decimal import Decimal
+from itertools import chain
 import json
 import math
 import os
@@ -186,14 +187,21 @@ def execute(db, sql):
 def _load(db, pipe, name):
     import pyarrow as pa
 
-    first = True
-    while data := pipe.recv_bytes():
-        with pa.ipc.open_stream(data) as reader:
-            db.register('_batch', reader)
-            statement = f'CREATE TABLE {name} AS' if first else f'INSERT INTO {name}'
-            db.execute(f'{statement} SELECT * FROM _batch')
+    def batches():
+        while data := pipe.recv_bytes():
+            with pa.ipc.open_stream(data) as reader:
+                yield from reader
+
+    # Export always sends a batch, even for an empty table. Register once and
+    # let DuckDB pull the rest as needed instead of binding an INSERT per batch.
+    chunks = batches()
+    first = next(chunks)
+    with pa.RecordBatchReader.from_batches(first.schema, chain([first], chunks)) as stream:
+        db.register('_batch', stream)
+        try:
+            db.execute(f'CREATE TABLE {name} AS SELECT * FROM _batch')
+        finally:
             db.unregister('_batch')
-        first = False
 
 
 def dependencies(tables):
