@@ -12,6 +12,8 @@ from contextlib import ExitStack, suppress
 from pathlib import Path
 
 TOOLS = json.loads(Path(__file__).with_name("tools.json").read_text(encoding="utf-8"))
+VIEW = next(tool for tool in TOOLS if tool["name"] == "show")["_meta"]["ui"]["resourceUri"]
+RESOURCE = {"uri": VIEW, "name": "Mimir Poker decision", "mimeType": "text/html;profile=mcp-app"}
 NAMES = frozenset(t["name"] for t in TOOLS)
 REVISIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 MAX_INPUT = 16384
@@ -153,7 +155,7 @@ class Mcp:
                 return {**head, **error(-32602, "Invalid initialization")}
             self.revision = requested if requested in REVISIONS else REVISIONS[0]
             result = {
-                "protocolVersion": self.revision, "capabilities": {"tools": {}},
+                "protocolVersion": self.revision, "capabilities": {"tools": {}, "resources": {}},
                 "serverInfo": {"name": "mimir-poker", "version": "2.0.0"},
                 "instructions": "Call connect first. If mcp_disabled, ask the user to enable MCP in Connections. "
                                 "Use describe to discover the approved poker schema and query for analysis. "
@@ -161,6 +163,15 @@ class Mcp:
             }
         elif not self.ready:
             return {**head, **error(-32002, "Initialize the connection first")}
+        elif method == "resources/list":
+            result = {"resources": [RESOURCE]}
+        elif method == "resources/templates/list":
+            result = {"resourceTemplates": []}
+        elif method == "resources/read":
+            if params.get("uri") != VIEW:
+                return {**head, **error(-32002, "Unknown resource")}
+            html = Path(__file__).with_name("decision.html").read_text(encoding="utf-8")
+            result = {"contents": [{**RESOURCE, "text": html}]}
         elif method == "tools/list":
             result = {"tools": TOOLS}
         elif method == "tools/call":

@@ -1,6 +1,14 @@
 import type { Dictionary } from '..';
 
 const entries: Dictionary = {
+  'How would you play?': 'Как бы вы сыграли?',
+  'Hand replay': 'Повтор раздачи',
+  'This replay expired. Ask your assistant to open it again.': 'Повтор недоступен. Попросите помощника открыть его заново.',
+  'Decision for {position} · {stack} effective · {price} to call': 'Ход {position} · эффективный стек {stack} · до колла {price}',
+  'Your reasoning': 'Ваши рассуждения',
+  'Your action and reasoning are private to this window.': 'Как сыграете и почему? Ответ останется только в этом окне.',
+  'Reveal played action': 'Показать сыгранный ход',
+  'Switch to the database shared with MCP and request this replay again.': 'Выберите базу, открытую для MCP, и снова попросите показать раздачу.',
   'MCP server': 'Сервер MCP',
   'MCP is off': 'MCP выключен',
   'MCP is on · {count} connected': 'MCP включён · подключений: {count}',

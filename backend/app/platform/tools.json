@@ -1,5 +1,183 @@
 [
   {
+    "name": "show",
+    "description": "Open the hand in Mimir Poker, paused BEFORE decisions.action_index (one-based, including posts). Omit before_action to start at the first decision. For blind training use mode=quiz with a hero decision. Select only hand_id and action_index, never future actions or results. Use surface=inline for just the MCP Apps decision card without opening a desktop window.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "hand_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Hand Id",
+          "type": "string"
+        },
+        "before_action": {
+          "anyOf": [
+            {
+              "maximum": 65535,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Before Action"
+        },
+        "mode": {
+          "default": "replay",
+          "enum": [
+            "replay",
+            "quiz"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "surface": {
+          "default": "desktop",
+          "enum": [
+            "desktop",
+            "inline"
+          ],
+          "title": "Surface",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hand_id"
+      ],
+      "title": "Show",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Move": {
+          "additionalProperties": false,
+          "properties": {
+            "street": {
+              "title": "Street",
+              "type": "string"
+            },
+            "position": {
+              "title": "Position",
+              "type": "string"
+            },
+            "action": {
+              "title": "Action",
+              "type": "string"
+            },
+            "amount_bb": {
+              "title": "Amount Bb",
+              "type": "number"
+            },
+            "all_in": {
+              "title": "All In",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "street",
+            "position",
+            "action",
+            "amount_bb",
+            "all_in"
+          ],
+          "title": "Move",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "title": "Mode",
+          "type": "string"
+        },
+        "surface": {
+          "title": "Surface",
+          "type": "string"
+        },
+        "street": {
+          "title": "Street",
+          "type": "string"
+        },
+        "position": {
+          "title": "Position",
+          "type": "string"
+        },
+        "hero_position": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Hero Position"
+        },
+        "pot_bb": {
+          "title": "Pot Bb",
+          "type": "number"
+        },
+        "to_call_bb": {
+          "title": "To Call Bb",
+          "type": "number"
+        },
+        "effective_stack_bb": {
+          "title": "Effective Stack Bb",
+          "type": "number"
+        },
+        "cards": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Cards",
+          "type": "array"
+        },
+        "board": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Board",
+          "type": "array"
+        },
+        "history": {
+          "items": {
+            "$ref": "#/$defs/Move"
+          },
+          "title": "History",
+          "type": "array"
+        }
+      },
+      "required": [
+        "mode",
+        "surface",
+        "street",
+        "position",
+        "hero_position",
+        "pot_bb",
+        "to_call_bb",
+        "effective_stack_bb",
+        "cards",
+        "board",
+        "history"
+      ],
+      "title": "Frame",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "openWorldHint": false,
+      "destructiveHint": false
+    },
+    "_meta": {
+      "ui": {
+        "resourceUri": "ui://mimir/decision-v1.html"
+      }
+    }
+  },
+  {
     "name": "connect",
     "description": "Connect to local Mimir Poker. Choose cash (default) or tournament for this connection. Call again to change format. If mcp_disabled, ask the user to turn on MCP in Settings \u2192 Connections. Access is read-only. expires_at is 0 while enabled.",
     "inputSchema": {
@@ -54,7 +232,8 @@
     },
     "annotations": {
       "readOnlyHint": true,
-      "openWorldHint": false
+      "openWorldHint": false,
+      "destructiveHint": false
     }
   },
   {
@@ -178,7 +357,8 @@
     },
     "annotations": {
       "readOnlyHint": true,
-      "openWorldHint": false
+      "openWorldHint": false,
+      "destructiveHint": false
     }
   },
   {
@@ -238,7 +418,8 @@
     },
     "annotations": {
       "readOnlyHint": true,
-      "openWorldHint": false
+      "openWorldHint": false,
+      "destructiveHint": false
     }
   }
 ]

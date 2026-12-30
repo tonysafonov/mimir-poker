@@ -70,6 +70,22 @@ def test_mcp_handshake_discovery_and_closed_methods(monkeypatch):
     assert hello["result"]["protocolVersion"] == "2025-11-25"
     assert listing["result"]["tools"] == helper.TOOLS
     assert hello["result"]["serverInfo"]["version"] == "2.0.0"
-    assert [tool["name"] for tool in helper.TOOLS] == ["connect", "describe", "query"]
+    assert [tool["name"] for tool in helper.TOOLS] == ["show", "connect", "describe", "query"]
     assert denied["error"]["code"] == -32602
     assert answer["result"]["structuredContent"] == json.loads(answer["result"]["content"][0]["text"]) == stub
+
+
+def test_app_resource_is_static_and_allowlisted():
+    base = dict(jsonrpc="2.0", id=1)
+    init, listing, resource, invalid = exchange("mcp",
+        dict(**base, method="initialize", params={"protocolVersion": "2025-11-25"}),
+        dict(jsonrpc="2.0", method="notifications/initialized"),
+        dict(**base, method="resources/list"),
+        dict(**base, method="resources/read", params={"uri": helper.VIEW}),
+        dict(**base, method="resources/read", params={"uri": "ui://mimir/other"}))
+    assert 'resources' in init['result']['capabilities']
+    assert listing['result']['resources'] == [helper.RESOURCE]
+    page = resource['result']['contents'][0]
+    assert page['mimeType'] == 'text/html;profile=mcp-app'
+    assert 'ui/notifications/tool-result' in page['text']
+    assert 'error' in invalid

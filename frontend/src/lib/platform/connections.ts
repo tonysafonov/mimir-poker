@@ -1,7 +1,7 @@
 export const TEMPLATE_KEY = 'mimir.study.template.v1';
 export const CONNECTIONS_PATH = '/configuration#connections';
 
-type Activity = { method: 'connect' | 'describe' | 'query'; status: string; time: number };
+type Activity = { method: 'connect' | 'describe' | 'query' | 'show'; status: string; time: number };
 export const CLIENTS = { codex: 'Codex', 'claude-desktop': 'Claude Desktop', 'claude-code': 'Claude Code', cursor: 'Cursor' };
 export type ClientId = keyof typeof CLIENTS;
 export const clientIds = Object.keys(CLIENTS) as ClientId[];

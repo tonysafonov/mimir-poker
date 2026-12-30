@@ -69,6 +69,17 @@ def call(body: Call):
     return _reply(grants.call, body.channel, body.method, body.params)
 
 
+class Replay(Model):
+    token: str = Field(pattern=r'^[a-zA-Z0-9_-]{32}$')
+    workspace_id: int
+    reveal: bool = False
+
+
+@router.post('/replay')
+def replay(body: Replay):
+    return _reply(grants.replay, body.token, body.workspace_id, body.reveal)
+
+
 @router.post('/switch')
 def switch(body: Switch):
     return _reply(grants.toggle, body.enabled, body.workspace_id)

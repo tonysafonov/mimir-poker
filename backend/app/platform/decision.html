@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimir Poker</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui;color:#f4f8fe}
+main{background:#101b29;border-radius:16px;padding:16px;display:grid;gap:14px}
+header,section{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{color:#98d9fd;font-weight:600}article{background:#114541;border-radius:24px;text-align:center;padding:16px 4px}
+strong{font-variant-numeric:tabular-nums}#board,#cards{display:flex;justify-content:center;gap:4px}
+#board:not(:empty){margin:10px 0 0}b{font-size:clamp(15px,5vw,21px);background:#f8fafc;color:#132533;padding:7px 3px;border-radius:5px;min-width:1.95em;text-align:center}
+.red{color:#b71d36}small{color:#bbccdf;font-size:12px}ol{padding-left:25px;color:#d5e2ef;margin:8px 0 0}summary{cursor:pointer}#question{font-weight:600}
+</style>
+<main>
+<header><span>Mimir Poker</span><span id="street"></span></header>
+<article><strong id="pot">…</strong><div id="board"></div></article>
+<section><div id="cards"></div><small id="stack"></small></section>
+<div id="question" role="status"></div>
+<details><summary id="moves">Actions</summary><ol id="history"></ol></details>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const suits = {s:'♠',h:'♥',c:'♣',d:'♦'};
+let ru = navigator.language.startsWith('ru');
+let frame;
+let ready = false;
+const t = (en, local) => ru ? local : en;
+const bb = value => Number(value.toFixed(2)) + ' bb';
+const label = key => ru ? ({preflop:'Префлоп',flop:'Флоп',turn:'Тёрн',river:'Ривер',bet:'ставка',raise:'рейз до',fold:'фолд',check:'чек',call:'колл',post_sb:'малый блайнд',post_bb:'большой блайнд',post_ante:'анте',post_straddle:'страддл'})[key] || key : key;
+function cards(id, values) {
+  get(id).replaceChildren(...values.map(card => {
+    const item = document.createElement('b');
+    item.textContent = card[0] + suits[card[1]];
+    if ('hd'.includes(card[1])) item.className = 'red';
+    return item;
+  }));
+}
+function render() {
+  if (!frame) return;
+  document.documentElement.lang = ru ? 'ru' : 'en';
+  get('street').textContent = label(frame.street);
+  get('pot').textContent = t('Pot ', 'Банк ') + bb(frame.pot_bb);
+  cards('board', frame.board);
+  cards('cards', frame.cards);
+  get('stack').textContent = (frame.hero_position || '') + ' · ' + t('Effective ', 'Эфф. стек ') + bb(frame.effective_stack_bb);
+  get('question').textContent = frame.position + ' · ' + (frame.to_call_bb ? t('To call ', 'Для колла ') + bb(frame.to_call_bb) : t('Can check', 'Можно чекнуть')) +
+    (frame.mode === 'quiz' ? t(' · What would you do?', ' · Как сыграешь?') : '');
+  get('moves').textContent = t('Prior actions', 'Предыдущие действия') + ' · ' + frame.history.length;
+  get('history').replaceChildren(...frame.history.map(move => {
+    const item = document.createElement('li');
+    item.textContent = [label(move.street),move.position,label(move.action),move.amount_bb ? bb(move.amount_bb) : '',move.all_in ? 'all-in' : ''].join(' ');
+    return item;
+  }));
+}
+const send = msg => parent.postMessage({jsonrpc:'2.0',...msg}, '*');
+window.addEventListener('message', event => {
+  if (event.source !== parent || event.data?.jsonrpc !== '2.0') return;
+  const m = event.data;
+  if (m.id === 1 && m.result && !ready) {
+    ready = true;
+    const locale = m.result.hostContext?.locale;
+    if (typeof locale === 'string') ru = locale.startsWith('ru');
+    send({method:'ui/notifications/initialized',params:{}});
+    render();
+  } else if (m.method === 'ui/notifications/tool-result') {
+    if (m.params?.isError || !m.params?.structuredContent) {
+      frame = null;
+      get('board').replaceChildren();
+      get('cards').replaceChildren();
+      get('history').replaceChildren();
+      for (const id of ['street','pot','stack','moves']) get(id).textContent = '';
+      get('question').textContent = t('Replay unavailable', 'Раздача недоступна');
+      return;
+    }
+    frame = m.params.structuredContent;
+    render();
+  } else if (m.method === 'ui/resource-teardown') send({id:m.id,result:{}});
+});
+send({id:1,method:'ui/initialize',params:{protocolVersion:'2026-01-26',appInfo:{name:'Mimir Poker',version:'1.0.0'},appCapabilities:{}}});
+new ResizeObserver(() => {
+  if (ready) send({method:'ui/notifications/size-changed',params:{height:document.body.scrollHeight}});
+}).observe(document.body);
+</script>
+</html>

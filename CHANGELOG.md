@@ -84,6 +84,10 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
 - Reuse compressed action history after a clean restart and extend it on
   the next query after an import. Turning off MCP clears the local cache.
   No data migration or statistics rebuild is required.
+- Ask a connected client to open a hand at a specific decision with `show`.
+  Quiz mode keeps later cards, actions and outcomes out of the replay until
+  you choose to reveal. Compatible MCP Apps hosts can show a decision card.
+  Existing SQL access is unchanged.
 
 - Compress the data sent to each isolated query and load each table as a
   single stream. More hand replays fit in the existing memory cache, so

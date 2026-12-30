@@ -64,3 +64,8 @@ class Client:
     def query(self, sql: str) -> dict:
         """Return columns, rows, truncated and execution_ms for one analytical SELECT."""
         return self.call("query", sql=sql)
+
+    def show(self, hand_id: str, before_action: int | None = None, *, mode: str = "replay",
+             surface: str = "desktop") -> dict:
+        """Open a replay or request only a spoiler-free decision frame."""
+        return self.call("show", hand_id=hand_id, before_action=before_action, mode=mode, surface=surface)

@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Session = Literal['cash', 'tournament']
 MAX_SQL = 12_000
@@ -61,7 +61,50 @@ class Result(Model):
     execution_ms: int
 
 
+UI_URI = 'ui://mimir/decision-v1.html'
+
+
+class Show(Model):
+    hand_id: str = Field(min_length=1, max_length=256)
+    before_action: int | None = Field(default=None, ge=1, le=65535)
+    mode: Literal['replay', 'quiz'] = 'replay'
+    surface: Literal['desktop', 'inline'] = 'desktop'
+
+    @model_validator(mode='after')
+    def require_target(self):
+        if self.mode == 'quiz' and self.before_action is None:
+            raise ValueError('Choose a hero decision')
+        return self
+
+
+class Move(Model):
+    street: str
+    position: str
+    action: str
+    amount_bb: float
+    all_in: bool
+
+
+class Frame(Model):
+    mode: str
+    surface: str
+    street: str
+    position: str
+    hero_position: str | None
+    pot_bb: float
+    to_call_bb: float
+    effective_stack_bb: float
+    cards: list[str]
+    board: list[str]
+    history: list[Move]
+
+
 TOOLS = {
+    'show': (Show, Frame,
+             'Open the hand in Mimir Poker, paused BEFORE decisions.action_index (one-based, including posts). '
+             'Omit before_action to start at the first decision. For blind training use mode=quiz with a hero '
+             'decision. Select only hand_id and action_index, never future actions or results. '
+             'Use surface=inline for just the MCP Apps decision card without opening a desktop window.'),
     'connect': (Connect, Connected,
                 'Connect to local Mimir Poker. Choose cash (default) or tournament for this connection. '
                 'Call again to change format. If mcp_disabled, ask the user to turn on MCP in Settings → Connections. '
@@ -80,7 +123,9 @@ TOOLS = {
 def manifest():
     return [
         dict(name=name, description=description, inputSchema=params.model_json_schema(),
-             outputSchema=result.model_json_schema(), annotations={'readOnlyHint': True, 'openWorldHint': False})
+             outputSchema=result.model_json_schema(),
+             annotations={'readOnlyHint': name != 'show', 'openWorldHint': False, 'destructiveHint': False},
+             **({'_meta': {'ui': {'resourceUri': UI_URI}}} if name == 'show' else {}))
         for name, (params, result, description) in TOOLS.items()
     ]
 

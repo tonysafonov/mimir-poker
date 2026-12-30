@@ -115,7 +115,7 @@ function buildBoard(board: HandDetail['board'], street: string): string[] {
 
 const ACTION_VERBS = new Set<string>(['fold', 'check', 'call', 'bet', 'raise']);
 
-export function buildSnapshots(hand: HandDetail): Snapshot[] {
+export function buildSnapshots(hand: HandDetail, partial = false): Snapshot[] {
   const snapshots: Snapshot[] = [];
 
   // Order players by seat number, then rotate so hero is at index 0 (bottom center).
@@ -322,6 +322,8 @@ export function buildSnapshots(hand: HandDetail): Snapshot[] {
     }
   }
 
+  // A truncated training hand has no result. Never synthesize a showdown.
+  if (partial) return snapshots;
   settleReturns();
   const finalBoard = buildBoard(hand.board, 'river');
   const resultBoard = finalBoard.length > 0 ? finalBoard : buildBoard(hand.board, 'flop');
@@ -446,6 +448,8 @@ export function streetStartsOf(snapshots: readonly Snapshot[]): { step: number; 
 // ── Hook ─────────────────────────────────────────────────────────────
 
 export interface ReplayerOptions {
+  initialStep?: number;
+  partial?: boolean;
   /** Start playing as soon as the hand is shown (quick replay). */
   autoPlay?: boolean;
   /** Fixed delay between steps in ms at 1x (divided by the speed), without street pauses. */
@@ -454,8 +458,10 @@ export interface ReplayerOptions {
 
 export function useReplayerState(hand: HandDetail, options: ReplayerOptions = {}): ReplayerState {
   const { autoPlay = false, stepMs } = options;
-  const snapshots = useMemo(() => buildSnapshots(hand), [hand]);
-  const [currentStep, setCurrentStep] = useState(0);
+  const { partial, initialStep = 0 } = options;
+  const snapshots = useMemo(() => buildSnapshots(hand, partial), [hand, partial]);
+  const firstStep = Math.min(Math.max(initialStep, 0), snapshots.length - 1);
+  const [currentStep, setCurrentStep] = useState(firstStep);
   const [isPlaying, setIsPlaying] = useState(autoPlay);
   const [speed, setSpeed] = useState(1);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -545,10 +551,10 @@ export function useReplayerState(hand: HandDetail, options: ReplayerOptions = {}
   // Reset when hand changes
   const handId = hand.id;
   useEffect(() => {
-    setCurrentStep(0); // eslint-disable-line react-hooks/set-state-in-effect -- legitimate reset on prop change
+    setCurrentStep(firstStep); // eslint-disable-line react-hooks/set-state-in-effect -- legitimate reset on prop change
     setIsPlaying(autoPlay);
     clearTimer();
-  }, [handId, autoPlay, clearTimer]);
+  }, [handId, autoPlay, clearTimer, firstStep]);
 
   return {
     snapshots,
