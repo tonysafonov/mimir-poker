@@ -30,7 +30,7 @@ export type Guide = {
 const icons: Record<string, LucideIcon> = {
   start: Play, import: Upload, review: ListFilter, stats: ChartColumnBig, hands: Layers,
   spots: Target, results: ChartNoAxesCombined, study: SlidersHorizontal, practice: GraduationCap,
-  charts: Rows3, coach: BookMarked, mcp: Plug, prompts: MessageSquareText, approval: LockKeyhole,
+  charts: Rows3, coach: BookMarked, mcp: Plug, prompts: MessageSquareText, barrels: Layers, approval: LockKeyhole,
   troubleshooting: CircleHelp, backup: DatabaseZap, privacy: LockKeyhole, install: Terminal,
   desktop: Monitor, developers: FileText,
 };
@@ -56,6 +56,7 @@ function chaptersFor(options: Guide) {
     stats: t('Statistics', 'Статистика'), spots: t('Spots', 'Споты'), results: t('Results and field', 'Результаты и поле'),
     study: t('Big blind defence', 'Защита большого блайнда'), practice: t('First exercise', 'Первая тренировка'),
     charts: t('Charts', 'Чарты'), mcp: t('MCP setup', 'Настройка MCP'),
+    barrels: t('Third barrel case study', 'Разбор третьего барреля'),
     prompts: t('Review prompts', 'Запросы для разбора'), approval: t('Permissions', 'Управление доступом'),
     troubleshooting: t('Troubleshooting', 'Решение проблем'), backup: t('Backups and updates', 'Копии и обновления'),
     privacy: t('Privacy', 'Приватность'), desktop: t('Desktop builds', 'Сборка приложения'),

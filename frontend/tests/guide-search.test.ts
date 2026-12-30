@@ -50,6 +50,7 @@ const expectations: Record<string, string[]> = {
   hands: ['реплеер', 'как посмотреть раздачу'],
   mcp: ['каждый раз просит код', 'как подключить кодекс', 'Claude Desktop', 'Cursor', 'сервер MCP'],
   backup: ['как восстановить базу'],
+  barrels: ['третий баррель', 'third barrel'],
   prompts: ['овербет ривер', 'NL2'],
   troubleshooting: ['access_ended'],
 };

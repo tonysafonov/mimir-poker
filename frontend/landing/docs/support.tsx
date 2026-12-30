@@ -1,21 +1,11 @@
 /** @jsxRuntime classic */
 import * as React from 'react';
-import { ArrowRight, Check, Copy } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
+import { Prompt } from './Prompt';
+import { BarrelCase } from './BarrelCase';
 import type { Chapter, Guide } from './guide';
 
 const clients = ['Codex', 'Claude Desktop', 'Claude Code', 'Cursor'];
-
-function Prompt({ t, children }: { t: Guide['t']; children: string }) {
-  return <div className="mcp-prompt" data-prompt="">
-    <div className="mcp-toolbar">
-      <button type="button" className="mcp-copy" hidden data-copy-prompt="">
-        <Copy size={15} aria-hidden />{t('Copy prompt', 'Скопировать запрос')}
-      </button>
-      <span role="status" />
-    </div>
-    <div data-prompt-text="">{children}</div>
-  </div>;
-}
 
 export function connections({ t }: Guide): Chapter {
   const client = <span data-client-name="">{t('the client', 'клиент')}</span>;
@@ -70,6 +60,7 @@ export function connections({ t }: Guide): Chapter {
         body: <>
           <p className="lead">{t('After connecting, choose a question. Ask for the SQL, the exact sample and any exclusions. Compare the answer against Mimir before drawing conclusions.',
             'После подключения выберите вопрос. Попросите показать SQL, точную выборку и исключения. Прежде чем делать выводы, сверьте ответ с Mimir.')}</p>
+          <p><a href="#barrels">{t('Follow a five-step review from flop to river', 'Пройти разбор от флопа до ривера за пять шагов')}</a></p>
           <h3>{t('Player · review one session', 'Игрок · разбор сессии')}</h3>
           <Prompt t={t}>{t('Ask me for the start and end of a completed cash session in Mimir local time and the hero account. Check the schema with describe. Use query to group my hands by room, stake and position. For each group show the hand count, net bb and bb/100. Count each hero seat once before joining any actions. Pick one frequent decision to review and explain how you counted opportunities.',
             'Уточни у меня начало и конец завершённой кэш-сессии по местному времени Mimir и аккаунт героя. Проверь схему через describe. Через query сгруппируй мои раздачи по руму, лимиту и позиции. Покажи число раздач, результат в bb и bb/100. Учти героя один раз за раздачу до соединения с действиями. Выбери одно частое решение для разбора и объясни, как посчитал возможности.')}</Prompt>
@@ -96,6 +87,10 @@ export function connections({ t }: Guide): Chapter {
             {' '}{t('Expect 90/200 and 110/200. To repeat on your own hands, specify one hero, room, stake and two complete periods. Stored seat flags may differ from Stats rules. The practice journal is private.',
               'Ожидаются 90/200 и 110/200. Для повтора на своих раздачах укажите одного героя, рум, лимит и два полных периода. Готовые признаки по игрокам могут отличаться от правил «Статистики». Журнал тренировок помощнику недоступен.')}</p>
         </>,
+      },
+      {
+        id: 'barrels', title: t('From a small c-bet to a third barrel', 'От маленького контбета до третьего барреля'),
+        body: <BarrelCase t={t} />,
       },
       {
         id: 'approval', title: t('What clients can read', 'Что видят клиенты'),
