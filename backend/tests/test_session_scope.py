@@ -69,6 +69,7 @@ READS = {
     "config_sections.py": 3,  # also check file emptiness before adopting a profile
     "data_version.py": 2,
     "db.py": 21,
+    "demo.py": 1,  # Reject a web snapshot containing any tournament hand.
     "heroes.py": 5,
     "main.py": 1,
     "marked_hands.py": 2,

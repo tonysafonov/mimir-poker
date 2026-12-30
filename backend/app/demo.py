@@ -60,7 +60,12 @@ def open_sample(archive: Path):
             conn = duckdb.connect(str(path), read_only=True, config={
                 "threads": 1, "memory_limit": "1GB", "enable_external_access": False,
             })
-            if conn.execute("SELECT count(*) FROM hands").fetchone() != (20000,):
+            sample = conn.execute("""
+                SELECT count(*), count(*) FILTER (WHERE session_type = 'tournament' OR workspace_id <> 1)
+                FROM hands
+            """).fetchone()
+            if sample != (20000, 0):
+                conn.close()
                 raise RuntimeError("Invalid public sample")
             db._conn = conn
             # On Unix the descriptor remains live after unlink. No state survives instance disposal.

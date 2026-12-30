@@ -7,7 +7,7 @@
       "includeFiles": "node_modules/{harfbuzzjs/*.wasm,harfbuzzjs/LICENSE,satori/yoga.wasm,@resvg/resvg-wasm/index_bg.wasm,@fontsource/inter/files/inter-*-600-normal.woff,@fontsource/inter/LICENSE}"
     },
     "api/demo.py": {
-      "includeFiles": "{api/demo.py,demo-runtime/app/**/*.py,demo-data/sample.gz,requirements.txt}",
+      "includeFiles": "{api/demo.py,demo-runtime/app/**/*.py,demo-data/sample.gz,pyproject.toml,uv.lock}",
       "excludeFiles": "**",
       "maxDuration": 30
     }
