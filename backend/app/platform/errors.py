@@ -1,6 +1,9 @@
 """Closed error vocabulary. Never include SQL, local paths or database text."""
 
 MESSAGES = {
+    'invalid_decision': 'Choose a decisions.action_index. Quiz requires a hero decision with known cards.',
+    'replay_unavailable': 'No replay in the connected database and game type.',
+    'desktop_unavailable': 'Open Mimir Poker or use surface=inline.',
     'mcp_disabled': 'Turn on the MCP server in Mimir Poker Settings → Connections.',
     'access_ended': 'Call connect again to request access.',
     'config_conflict': 'Check the existing client configuration.',

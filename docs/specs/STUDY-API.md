@@ -67,13 +67,14 @@ Keep the full directory including `resources/backend/`. Copy the configuration
 again if the path changes. Browser previews and Electron development sessions
 cannot supply a persistent command.
 
-## Three tools
+## MCP tools
 
 | Call | Result |
 | --- | --- |
 | `connect(session_type="cash")` | Returns `connected`, `workspace_id`, `session_type`, `expires_at` (0). Pass `"tournament"` to select tournaments for this connection. Call again to switch formats. |
 | `describe()` | Approved tables, purpose, joins, format and limits. Use `describe(table="decisions")` for columns, types, units and definitions. |
 | `query(sql)` | `columns`, `rows` as ordered arrays, `truncated`, `execution_ms` for the SQL step |
+| `show(hand_id, before_action?, mode?, surface?)` | A decision frame and, by default, a request to open the local replayer. |
 
 The [manifest](../../backend/app/platform/tools.json) defines the schemas.
 One read-only DuckDB SELECT per request. CTEs, joins, filtered aggregates and
@@ -92,6 +93,57 @@ The SQL execution budget is five seconds. Preparing a snapshot has a separate
 deadline. A busy, timed-out or memory-limited read may need a smaller result
 or a simpler query. On `access_ended` or `data_changed`, reconnect. On
 `mcp_disabled`, turn on **MCP server** in Connections and retry `connect`.
+
+## Show a hand or practise a decision
+
+With MCP enabled, keep the shared database selected in the running desktop app.
+A client can bring Mimir to the foreground and open a replay. Ask for a
+single decision at a time. To avoid spoilers, choose only the two keys:
+
+```sql
+SELECT hand_id, action_index
+FROM decisions
+WHERE is_hero AND cards_known AND street = 'flop' AND facing_action = 'bet'
+ORDER BY played_at DESC, hand_id, action_index
+LIMIT 1
+```
+
+Pass both returned values to `show`. The following values are placeholders.
+
+```json
+{"hand_id":"EXAMPLE","before_action":11,"mode":"quiz"}
+```
+
+- `before_action` is the one-based `decisions.action_index` including posts.
+  Mimir pauses immediately before that move. A post, refund or missing index
+  is rejected. In ordinary `replay` mode omit the index to start at the first decision.
+- `quiz` requires an explicit hero decision with known cards. The timeline
+  stops there, even with keyboard shortcuts or autoplay. Write a private
+  answer or discuss it in chat. **Reveal played action** fetches the rest
+  locally and steps to the recorded move. The answer stays in the dialog.
+  No score, mark or journal entry is saved. The underlying SQL tools still
+  have their usual read access. Ask the assistant to avoid outcome queries.
+- The frame returned to the client has positions, hero cards when available,
+  board so far, previous actions, pot, call price and effective stack in bb.
+  It omits names, private notes, results and future actions. The desktop
+  receives an opaque local reference instead of trusting client navigation.
+  Only the latest desktop request can be revealed. A different database,
+  a changed data revision or turning off MCP invalidates pending reveals.
+- Compatible [MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview)
+  hosts can render `ui://mimir/decision-v1.html`. The prototype presents the
+  same frame with expandable prior actions. Set `surface` to `inline` to skip
+  desktop navigation. Without widget support the structured frame still works.
+  An ordinary `desktop` request requires the packaged app and a ready window.
+
+![Quiz paused on the flop in the fictional study](../examples/platform/mcp-quiz.png)
+
+To test in a fresh Codex Desktop chat use an installed build of this branch,
+a separate database with the fictional study sample and an enabled MCP server.
+Restart the client to refresh discovery. Ask for the query above followed by
+`show` with `surface="inline"`. Check for a card with expandable action history.
+Then repeat with `surface="desktop"` and compare the last visible action,
+board and call price. Tool discovery and resource reads alone do not verify
+in-chat rendering.
 
 ## What counts as a decision
 

@@ -45,7 +45,8 @@ test('both JSON Lines examples use the current read-only MCP tools and request f
     assert.deepEqual(requests, [
       { v: 2, id: 1, method: 'connect', params: {} },
       { v: 2, id: 2, method: 'describe', params: { table: 'hands' } },
-      { v: 2, id: 3, method: 'query', params: { sql: 'SELECT count(*) FROM hands' } },
+      { v: 2, id: 3, method: 'query', params: { sql: 'SELECT hand_id, action_index FROM decisions WHERE is_hero LIMIT 1' } },
+      { v: 2, id: 4, method: 'show', params: { hand_id: 'EXAMPLE', before_action: 8, mode: 'quiz' } },
     ]);
   }
 });

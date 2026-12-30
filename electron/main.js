@@ -454,7 +454,14 @@ const studyBroker = isDev ? Promise.resolve(null) : backendReady.then(async port
   const { studyCommand, startBroker, backendRequest } = require('./study-broker');
   const command = studyCommand(process.resourcesPath);
   if (typeof command !== 'string') return command;
-  const close = await startBroker(backendRequest(port, apiToken, brokerToken));
+  const close = await startBroker(backendRequest(port, apiToken, brokerToken), undefined, ref => {
+    const contents = trustedContents(mainWindow, isDev);
+    if (!contents || contents.isLoadingMainFrame() || appQuitting) return false;
+    contents.send('mimir-replay', ref);
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.show();
+    return true;
+  });
   if (appQuitting) { close(); return null; }
   stopBroker = close;
   return command;

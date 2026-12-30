@@ -81,6 +81,7 @@ READ_ONLY_POSTS = frozenset({
     "/api/platform/v1/connect",
     "/api/platform/v1/disconnect",
     "/api/platform/v1/call",
+    "/api/platform/v1/replay",
     "/api/platform/v1/switch",
     "/api/platform/v1/setup-client",
     "/api/platform/v1/validate-template",

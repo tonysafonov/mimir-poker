@@ -77,7 +77,11 @@ try {
   }
   const { imported } = await desktop('study/v1/sample?workspace_id=1', {});
   assert.equal(imported, 700);
-  stop = await startBroker(backendRequest(port, session, key), home);
+  let received;
+  stop = await startBroker(backendRequest(port, session, key), home, ref => {
+    received = ref;
+    return true;
+  });
   async function setServer(enabled) {
     const { result } = await desktop('platform/v1/switch', { workspace_id: 1, enabled });
     assert.equal(result.enabled, enabled);
@@ -99,7 +103,11 @@ try {
   }
   await initialize();
   const tools = (await rpc('tools/list', {})).tools.map(t => t.name);
-  assert.deepEqual(tools.sort(), ['connect', 'describe', 'query']);
+  assert.deepEqual(tools.sort(), ['connect', 'describe', 'query', 'show']);
+  const { resources } = await rpc('resources/list', {});
+  const { contents } = await rpc('resources/read', { uri: resources[0].uri });
+  assert.equal(contents[0].mimeType, 'text/html;profile=mcp-app');
+  assert(contents[0].text.includes('ui/notifications/tool-result'));
   const first = await tool('connect');
   assert.equal(errorCode(first), 'mcp_disabled');
   await setServer(true);
@@ -111,6 +119,20 @@ try {
   const query = sql => tool('query', { sql });
   const count = 'SELECT count(*) AS hands FROM hands';
   assert.deepEqual((await query(count)).structuredContent.rows, [[700]]);
+  const target = await query("SELECT hand_id, action_index FROM decisions WHERE is_hero AND street='flop' AND facing_action='bet' ORDER BY hand_id LIMIT 1");
+  const [hand_id, before_action] = target.structuredContent.rows[0];
+  const args = { hand_id, before_action, mode: 'quiz' };
+  const inline = await tool('show', { ...args, surface: 'inline' });
+  assert.equal(received, undefined);
+  assert.equal(inline.structuredContent.board.length, 3);
+  const replay = await tool('show', args);
+  assert(received.token && !JSON.stringify(replay).includes(received.token));
+  assert.deepEqual(replay.structuredContent, { ...inline.structuredContent, surface: 'desktop' });
+  const quiz = (await desktop('platform/v1/replay', received)).result;
+  assert(quiz.quiz && quiz.hand.actions.length === before_action - 1);
+  assert.equal(quiz.hand.actions.at(-1).action, 'bet');
+  const revealed = (await desktop('platform/v1/replay', { ...received, reveal: true })).result;
+  assert(!revealed.quiz && revealed.hand.actions.length >= before_action);
   const stats = await query(`
     WITH decisions_by_hand AS (
       SELECT hand_id, count(*) AS n FROM decisions WHERE street = 'preflop' GROUP BY hand_id
