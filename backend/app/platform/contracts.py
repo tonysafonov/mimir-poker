@@ -61,17 +61,24 @@ class Result(Model):
     execution_ms: int
 
 
-UI_URI = 'ui://mimir/decision-v1.html'
+UI_URI = 'ui://mimir/replay-v2.html'
 
 
 class Show(Model):
-    hand_id: str = Field(min_length=1, max_length=256)
+    hand_id: str | None = Field(default=None, min_length=1, max_length=256)
+    reveal_token: str | None = Field(default=None, min_length=32, max_length=32,
+                                     description='Only for the inline quiz after an explicit reveal.')
     before_action: int | None = Field(default=None, ge=1, le=65535)
     mode: Literal['replay', 'quiz'] = 'replay'
     surface: Literal['desktop', 'inline'] = 'desktop'
 
     @model_validator(mode='after')
     def require_target(self):
+        if self.reveal_token:
+            if self.hand_id or self.before_action or self.mode != 'replay' or self.surface != 'inline':
+                raise ValueError('Reveal only the pending inline decision')
+        elif not self.hand_id:
+            raise ValueError('Choose a hand')
         if self.mode == 'quiz' and self.before_action is None:
             raise ValueError('Choose a hero decision')
         return self
@@ -104,7 +111,7 @@ TOOLS = {
              'Open the hand in Mimir Poker, paused BEFORE decisions.action_index (one-based, including posts). '
              'Omit before_action to start at the first decision. For blind training use mode=quiz with a hero '
              'decision. Select only hand_id and action_index, never future actions or results. '
-             'Use surface=inline for just the MCP Apps decision card without opening a desktop window.'),
+             'Use surface=inline for the interactive MCP Apps replayer without opening a desktop window.'),
     'connect': (Connect, Connected,
                 'Connect to local Mimir Poker. Choose cash (default) or tournament for this connection. '
                 'Call again to change format. If mcp_disabled, ask the user to turn on MCP in Settings → Connections. '

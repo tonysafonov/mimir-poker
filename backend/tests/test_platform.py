@@ -290,7 +290,19 @@ def test_quiz_scope_no_spoilers_and_reveal(client, scope):
     assert len(hand['actions']) == idx - 1
     revealed = read(reveal=True)['result']
     assert not revealed['quiz'] and revealed['hand']['actions'][idx - 1]['action'] == 'check'
-    assert call(client, 'show', {**args, 'surface': 'inline'})['result'] == {**show, 'surface': 'inline'}
+    inline = call(client, 'show', {**args, 'surface': 'inline'})['result']
+    view = inline.pop('_inline')
+    assert inline == {**show, 'surface': 'inline'}
+    assert view['quiz'] and view['hand'] == {**hand, 'id': ''}
+    assert 'SampleHero' not in str(view)
+    unlock = dict(surface='inline', reveal_token=view['token'])
+    assert 'error' in call(client, 'show', {**unlock, 'hand_id': hid})
+    opened = call(client, 'show', unlock)['result']
+    full = opened.pop('_inline')
+    assert not full['quiz'] and full['hand'] == {**revealed['hand'], 'id': ''}
+    assert opened == {**inline, 'mode': 'replay'}
+    call(client, 'show', {**args, 'surface': 'inline'})
+    assert 'error' in call(client, 'show', unlock)
     assert 'error' in call(client, 'show', {**args, 'hand_id': 'absent'})
     for index in (0, 1, idx + 1, 9000, None):
         assert 'error' in call(client, 'show', {**args, 'before_action': index})

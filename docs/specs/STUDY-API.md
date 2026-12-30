@@ -130,17 +130,28 @@ Pass both returned values to `show`. The following values are placeholders.
   Only the latest desktop request can be revealed. A different database,
   a changed data revision or turning off MCP invalidates pending reveals.
 - Compatible [MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview)
-  hosts can render `ui://mimir/decision-v1.html`. The prototype presents the
-  same frame with expandable prior actions. Set `surface` to `inline` to skip
-  desktop navigation. Without widget support the structured frame still works.
-  An ordinary `desktop` request requires the packaged app and a ready window.
+  hosts can render `ui://mimir/replay-v2.html`. Set `surface="inline"` for
+  the desktop replayer controls inside the chat. The tool's text and structured
+  frame still stop at the decision. The host receives a separate anonymous
+  timeline in `_meta["mimir/replay"]`. Ordinary replay includes the continuation
+  and results. Use quiz for blind practice. Its timeline ends before the move.
+- Choose an action and optionally set a bet or raise total in bb. The choice
+  stays in the widget. **Show played move** calls `show` with an opaque
+  `reveal_token` and `surface="inline"` to fetch the continuation. Only the
+  latest inline quiz on this connection can be revealed. Reconnecting,
+  switching databases or a revision change invalidates the token. Hosts
+  without widget tool calls can request ordinary replay separately.
+- Run `npm --prefix frontend run build:replay` for a source checkout, then
+  `MIMIR_TEST_INLINE=1 node scripts/study-broker-smoke.mjs` with Chrome.
+  The desktop build includes the single offline document automatically.
+  Source builds without this document use the compact decision card.
 
 ![Quiz paused on the flop in the fictional study](../examples/platform/mcp-quiz.png)
 
 To test in a fresh Codex Desktop chat use an installed build of this branch,
 a separate database with the fictional study sample and an enabled MCP server.
 Restart the client to refresh discovery. Ask for the query above followed by
-`show` with `surface="inline"`. Check for a card with expandable action history.
+`show` with `surface="inline"`. Check the table, timeline and quiz controls.
 Then repeat with `surface="desktop"` and compare the last visible action,
 board and call price. Tool discovery and resource reads alone do not verify
 in-chat rendering.

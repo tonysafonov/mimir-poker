@@ -1,5 +1,6 @@
 """One persistent, workspace-bound switch for the private desktop broker."""
 from dataclasses import dataclass
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -25,6 +26,7 @@ class Selection(Model):
 class Session:
     session_type: str = 'cash'
     busy: bool = False
+    pending: tuple[str, 'Snapshot', Model] | None = None
 
 
 @dataclass(frozen=True)
@@ -44,10 +46,17 @@ def operation(snapshot, method, req):
     else:
         from .workspace import read
         value = read(snapshot, req)
+    timeline = value.pop('_inline', None) if method == 'show' else None
     output = TOOLS[method][1].model_validate(value)
-    if len(output.model_dump_json().encode()) > MAX_BYTES:
+    result = output.model_dump()
+    size = len(output.model_dump_json().encode())
+    if timeline:
+        result['_inline'] = timeline
+        # Reserve room for the envelope and the session-bound quiz token.
+        size += len(json.dumps(timeline, ensure_ascii=False, separators=(',', ':')).encode()) + 128
+    if size > MAX_BYTES:
         raise Denied('result_too_large')
-    return output.model_dump()
+    return result
 
 
 def _identity(db, workspace_id):
@@ -172,6 +181,11 @@ class Connections:
         status = 'query_error'
         try:
             snapshot = Snapshot(revision(db), scope, db_id, token)
+            if method == 'show' and req.reveal_token:
+                pending = session.pending
+                if not pending or pending[0] != req.reveal_token or pending[1] != snapshot:
+                    raise Denied('replay_unavailable')
+                req = pending[2].model_copy(update={'mode': 'replay'})
             result = operation(snapshot, method, req)
             if revision(db) != snapshot.revision:
                 raise Denied('data_changed')
@@ -189,6 +203,12 @@ class Connections:
                     raise Denied('access_ended')
                 if status == 'ok':
                     session.session_type = game
+                    if method == 'connect':
+                        session.pending = None
+                    if method == 'show' and req.surface == 'inline' and req.mode == 'quiz':
+                        token = token_urlsafe(24)
+                        session.pending = (token, snapshot, req)
+                        result['_inline']['token'] = token
                     if method == 'show' and req.surface == 'desktop':
                         # Only the Electron broker gets the one active desktop reference.
                         token = token_urlsafe(24)

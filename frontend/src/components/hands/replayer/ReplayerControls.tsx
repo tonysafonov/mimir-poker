@@ -173,7 +173,7 @@ export default function ReplayerControls({
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           <ControlButton label={t('Start')} keys="Home" onClick={onGoToStart}>
             <SkipBack />
           </ControlButton>

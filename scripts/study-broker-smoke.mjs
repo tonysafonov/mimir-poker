@@ -125,6 +125,14 @@ try {
   const inline = await tool('show', { ...args, surface: 'inline' });
   assert.equal(received, undefined);
   assert.equal(inline.structuredContent.board.length, 3);
+  const view = inline._meta['mimir/replay'];
+  assert(view.quiz && view.hand.actions.length === before_action - 1 && view.hand.id === '');
+  assert(!JSON.stringify(inline.content).includes(view.token));
+  assert(!JSON.stringify(inline.structuredContent).includes('won_bb'));
+  if (process.env.MIMIR_TEST_INLINE) {
+    const { checkInline } = await import('./inline-replay-smoke.mjs');
+    await checkInline(contents[0].text, inline, tool);
+  }
   const replay = await tool('show', args);
   assert(received.token && !JSON.stringify(replay).includes(received.token));
   assert.deepEqual(replay.structuredContent, { ...inline.structuredContent, surface: 'desktop' });

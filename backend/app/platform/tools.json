@@ -1,15 +1,38 @@
 [
   {
     "name": "show",
-    "description": "Open the hand in Mimir Poker, paused BEFORE decisions.action_index (one-based, including posts). Omit before_action to start at the first decision. For blind training use mode=quiz with a hero decision. Select only hand_id and action_index, never future actions or results. Use surface=inline for just the MCP Apps decision card without opening a desktop window.",
+    "description": "Open the hand in Mimir Poker, paused BEFORE decisions.action_index (one-based, including posts). Omit before_action to start at the first decision. For blind training use mode=quiz with a hero decision. Select only hand_id and action_index, never future actions or results. Use surface=inline for the interactive MCP Apps replayer without opening a desktop window.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
         "hand_id": {
-          "maxLength": 256,
-          "minLength": 1,
-          "title": "Hand Id",
-          "type": "string"
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hand Id"
+        },
+        "reveal_token": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "minLength": 32,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Only for the inline quiz after an explicit reveal.",
+          "title": "Reveal Token"
         },
         "before_action": {
           "anyOf": [
@@ -44,9 +67,6 @@
           "type": "string"
         }
       },
-      "required": [
-        "hand_id"
-      ],
       "title": "Show",
       "type": "object"
     },
@@ -173,7 +193,7 @@
     },
     "_meta": {
       "ui": {
-        "resourceUri": "ui://mimir/decision-v1.html"
+        "resourceUri": "ui://mimir/replay-v2.html"
       }
     }
   },

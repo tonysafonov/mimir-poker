@@ -122,6 +122,8 @@ def api(desktop, msg):
         response = invalid()
     else:
         response = desktop.call(msg["method"], msg["params"])
+    if msg.get("method") == "show":
+        response.get("result", {}).pop("_inline", None)
     return {"v": 2, "id": msg["id"], **response}
 
 
@@ -170,7 +172,11 @@ class Mcp:
         elif method == "resources/read":
             if params.get("uri") != VIEW:
                 return {**head, **error(-32002, "Unknown resource")}
-            html = Path(__file__).with_name("decision.html").read_text(encoding="utf-8")
+            # Packaged resources are siblings. Source-only backends retain the small card.
+            root = (Path(sys.executable).parent.parent / "frontend" if getattr(sys, "frozen", False)
+                    else Path(__file__).resolve().parents[3] / "frontend" / "dist")
+            page = root / "mcp-replay.html"
+            html = (page if page.is_file() else Path(__file__).with_name("decision.html")).read_text(encoding="utf-8")
             result = {"contents": [{**RESOURCE, "text": html}]}
         elif method == "tools/list":
             result = {"tools": TOOLS}
@@ -181,7 +187,10 @@ class Mcp:
             reply = self.desktop.call(name, params.get("arguments", {}))
             failed = "error" in reply
             body = reply["error" if failed else "result"]
+            view = body.pop("_inline", None) if name == "show" and not failed else None
             result = {"isError": failed, "content": [{"type": "text", "text": encode(body).decode().strip()}]}
+            if view:
+                result["_meta"] = {"mimir/replay": view}
             if not failed and self.revision in REVISIONS[:2]:
                 result["structuredContent"] = body
         else:

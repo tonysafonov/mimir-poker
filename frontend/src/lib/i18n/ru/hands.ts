@@ -1,6 +1,15 @@
 import type { Dictionary } from '..';
 
 const entries: Dictionary = {
+  'Raise to': 'Рейз до',
+  'Back to decision': 'К решению',
+  'Your move': 'Ваш ход',
+  'Size in bb': 'Размер в бб',
+  'Your choice': 'Ваш выбор',
+  'Change choice': 'Изменить выбор',
+  'Show played move': 'Показать сыгранный ход',
+  'Cannot reveal here. Request a new replay in chat.': 'Не удалось открыть продолжение. Запросите повтор в чате.',
+  'To call': 'Для колла',
   'all-in': 'олл-ин',
   'No action': 'Нет действий',
   'Preflop': 'Префлоп',

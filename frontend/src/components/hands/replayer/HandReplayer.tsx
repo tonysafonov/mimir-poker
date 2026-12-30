@@ -54,9 +54,11 @@ export default function HandReplayer({
   seatFacts,
   partial,
   initialStep,
+  decision,
 }: {
   partial?: boolean;
   initialStep?: number;
+  decision?: (state: ReturnType<typeof useReplayerState>) => ReactNode;
   hand: HandDetail;
   /** Quick-replay mode: starts playing, one step per QUICK_REPLAY_STEP_MS, no document-level keys, no action log; any control stops it. */
   quick?: boolean;
@@ -151,6 +153,8 @@ export default function HandReplayer({
         keyboard={quick ? keyboard === true : true}
         keyScope={quick ? keyScope : undefined}
       />}
+
+      {decision?.(replayer)}
 
       {!quick && (
         <ReplayerLog

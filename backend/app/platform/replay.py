@@ -1,7 +1,7 @@
 """Translate a scoped decisions row into a public frame and a desktop replay.
 
-The MCP tool never returns a full hand. The desktop only asks for the remaining
-events when the player reveals the decision or requests ordinary replay.
+Model-facing frames stop at the decision. Inline views get a separate anonymous
+timeline, truncated on the server for quizzes.
 """
 from typing import NamedTuple
 
@@ -70,7 +70,7 @@ def project(scope, request, *, desktop=False, reveal=False):
     hero = actor if actor.hero else next((s for s in seats if s.hero), None)
     prefix = events[:target['action_index'] - 1]
     street = target['street']
-    full = desktop and (not quiz or reveal)
+    full = (desktop or request.surface == 'inline') and (not quiz or reveal)
     boards = {1: dict(flop=[], turn=[], river=[])}
     for st, card, number in db.execute("""
             SELECT street, card, board_number FROM board_cards
@@ -83,17 +83,20 @@ def project(scope, request, *, desktop=False, reveal=False):
            for s in STREET_NAMES[1:STREET_NAMES.index(street) + 1]):
         raise Denied('replay_unavailable')
     if not desktop:
-        return dict(
+        frame = dict(
             mode=request.mode, surface=request.surface, street=street, position=actor.position,
             pot_bb=target['pot_before_bb'], to_call_bb=target['facing_amount_bb'],
             effective_stack_bb=target['effective_stack_bb'],
             cards=[hero.card1, hero.card2] if hero and hero.card1 and hero.card2 else [],
-            hero_position=hero.position if hero else None, board=sum(board.values(), []),
+            hero_position=hero.position if hero else None,
+            board=[card for s in STREET_NAMES[1:STREET_NAMES.index(street) + 1] for card in board[s]],
             history=[dict(street=e['street'], position=by_id[e['player_id']].position,
                           action=e['action'], amount_bb=e['amount_bb'], all_in=bool(e['is_all_in']))
                      for e in prefix],
         )
 
+        if request.surface != 'inline':
+            return frame
     # Pseudonyms are unique even when multiple players share a position label.
     players = [dict(seat=s.seat, username=f'Seat {s.seat}', position=s.position, stack_bb=float(s.stack),
                     card1=s.card1 if full or s is hero else None, card2=s.card2 if full or s is hero else None,
@@ -113,5 +116,9 @@ def project(scope, request, *, desktop=False, reveal=False):
                 rit_boards=runs if full else 1, extra_boards=list(boards.values()),
                 is_cashout=bool(cashout) if full else False, played_at='', raw_text=None,
                 table_name=None, marked=False, tags=[], note=None)
-    return dict(hand=hand, step=step, quiz=not full, position=actor.position,
+    timeline = dict(hand=hand, step=step, quiz=not full, position=actor.position,
                 to_call_bb=target['facing_amount_bb'], effective_stack_bb=target['effective_stack_bb'])
+    if desktop:
+        return timeline
+    hand['id'] = ''
+    return {**frame, '_inline': timeline}
