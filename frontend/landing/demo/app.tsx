@@ -4,46 +4,29 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import App from '@/App';
 import { startAnalytics } from '../analytics';
-import { GO_MESSAGE, MISS_MESSAGE, ROUTE_MESSAGE, TOUR } from './messages';
+import { MISS_MESSAGE } from './messages';
 
 const recordRoute = startAnalytics();
-const START = new URLSearchParams(window.location.search).get('screen') ?? TOUR[0].path;
+const START = new URLSearchParams(window.location.search).get('screen') ?? '/home';
 
 function DemoRouter({ children }: { children: ReactNode }) {
   return (
     <MemoryRouter initialEntries={[START]}>
-      <TourBridge />
+      <RouteAnalytics />
       <RecordedScreen>{children}</RecordedScreen>
     </MemoryRouter>
   );
 }
 
-/** Follows the landing's tour chips and reports every screen change back to it. */
-function TourBridge() {
-  const navigate = useNavigate();
+function RouteAnalytics() {
   const { pathname } = useLocation();
-
-  useEffect(() => {
-    const onMessage = (e: MessageEvent) => {
-      if (e.origin !== window.location.origin || e.data?.type !== GO_MESSAGE) return;
-      navigate(String(e.data.path));
-    };
-    window.addEventListener('message', onMessage);
-    return () => window.removeEventListener('message', onMessage);
-  }, [navigate]);
-
-  useEffect(() => {
-    recordRoute?.(pathname);
-    if (window.parent !== window) window.parent.postMessage({ type: ROUTE_MESSAGE, path: pathname }, window.location.origin);
-  }, [pathname]);
-
+  useEffect(() => { recordRoute?.(pathname); }, [pathname]);
   return null;
 }
 
 const RU = document.documentElement.lang === 'ru';
 
 // Never mount a live study, journal or grant dialog over the recorded API.
-// Keep the bridge outside this guard so all four tour tabs still work.
 function RecordedScreen({ children }: { children: ReactNode }) {
   const { pathname, hash, key } = useLocation();
   const navigate = useNavigate();
@@ -55,12 +38,12 @@ function RecordedScreen({ children }: { children: ReactNode }) {
       <section className="flex max-w-md flex-col items-center gap-3">
         <h1 className="text-lg font-semibold">{RU ? 'Доступно в приложении' : 'Available in the desktop app'}</h1>
         <p className="text-sm text-muted-foreground">
-          {RU
-            ? 'В демо можно изучить записанные раздачи. В приложении откройте «Фокус» в пустой базе и выберите «Разобрать учебный пример».'
-            : 'This tour uses recorded hands. In the app, open Focus in an empty workspace and select Study a fictional example.'}
+          {connections
+            ? (RU ? 'Подключить ИИ к своей базе можно в настольном Mimir.' : 'Connect an AI assistant to your own database in the desktop app.')
+            : (RU ? 'Для тренировки и сохранения ответов нужна локальная база. В демо можно разобрать сессию или открыть раздачу.' : 'Practice and saved answers need a local database. In the demo you can review a session or replay a hand.')}
         </p>
         <button type="button" className="rounded-control border border-border px-3 py-2 hover:bg-overlay-hover"
-          onClick={() => key === 'default' ? navigate(TOUR[0].path, { replace: true }) : navigate(-1)}>
+          onClick={() => key === 'default' ? navigate('/home', { replace: true }) : navigate(-1)}>
           {RU ? 'Вернуться в демо' : 'Return to the demo'}
         </button>
       </section>

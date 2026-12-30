@@ -131,29 +131,6 @@ html {
   background: linear-gradient(180deg, color-mix(in oklch, var(--highlight) 5%, transparent), color-mix(in oklch, var(--primary) 2%, transparent));
 }
 .landing-chapters { overflow-x: clip; }
-.demo-switch {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .25rem;
-  padding: .25rem;
-  background: var(--surface-sunken);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-}
-.demo-switch button {
-  padding: .55rem .8rem;
-  font-size: .875rem;
-  font-weight: 550;
-  color: var(--muted-foreground);
-  border-radius: var(--radius-cell);
-  cursor: pointer;
-}
-.demo-switch button:hover { color: var(--foreground); background: var(--overlay-hover); }
-.demo-switch button[aria-pressed=true] { background: var(--overlay-selected); color: var(--foreground); }
 .tour-frame {
   box-shadow: 0 0 0 1px color-mix(in oklch, var(--highlight) 25%, transparent), var(--glow-panel);
-}
-@media (max-width: 540px) {
-  .demo-switch { width: 100%; gap: .125rem; }
-  .demo-switch button { flex: auto; font-size: .75rem; padding: .625rem .25rem; }
 }

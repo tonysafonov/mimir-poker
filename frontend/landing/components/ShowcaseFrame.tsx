@@ -134,7 +134,7 @@ export default function ShowcaseFrame({ screen, still, alt, height = 860, captio
                 'Some views are missing from the recording. The demo may show a broader sample instead.',
                 'В демо записаны не все варианты. Иногда вы увидите более широкую выборку.',
               )
-            : tr('Try a different tab to start a fresh demo.', 'Чтобы начать заново, переключись на другую вкладку демо.')}
+            : tr('Changes aren’t saved in the demo.', 'Изменения в демо не сохраняются.')}
       </p>
     </div>
   );
