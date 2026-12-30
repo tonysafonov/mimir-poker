@@ -7,8 +7,8 @@
       "includeFiles": "node_modules/{harfbuzzjs/*.wasm,harfbuzzjs/LICENSE,satori/yoga.wasm,@resvg/resvg-wasm/index_bg.wasm,@fontsource/inter/files/inter-*-600-normal.woff,@fontsource/inter/LICENSE}"
     },
     "api/demo.py": {
-      "includeFiles": "{demo-runtime/**,demo-data/sample.gz}",
-      "excludeFiles": "{node_modules/**,dist-landing/**,landing/**,src/**,tests/**,public/**}",
+      "includeFiles": "{api/demo.py,demo-runtime/app/**/*.py,demo-data/sample.gz,requirements.txt}",
+      "excludeFiles": "**",
       "maxDuration": 30
     }
   },

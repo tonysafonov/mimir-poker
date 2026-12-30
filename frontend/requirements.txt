@@ -2,6 +2,6 @@ duckdb==2.0.0
 fastapi==0.142.2
 pydantic==2.13.5
 python-multipart==0.0.37
-pyarrow==25.0.1
+pyarrow==26.0.1
 tzdata==2026.6
 eval7==0.1.11
