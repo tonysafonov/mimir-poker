@@ -95,7 +95,10 @@ class Desktop:
                 failed = self.connect()
                 if failed:
                     return failed
-            answer = self.exchange({"method": method, "params": params})
+            message = {"method": method, "params": params}
+            if method == "show":
+                message["inlineReplay"] = True
+            answer = self.exchange(message)
             status = answer.get("error", {}).get("code")
             if status in ("access_ended", "data_changed", "mcp_disabled"):
                 self.close()

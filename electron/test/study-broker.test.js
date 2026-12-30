@@ -77,3 +77,23 @@ test('obsolete client credentials have no effect on the broker', async t => {
   assert.equal(calls[1].body.codex_id, undefined);
   assert.ok(!JSON.stringify(calls).includes(codexKey));
 });
+
+test('only helpers supporting widget metadata receive the replay timeline', async t => {
+  const dir = await fs.mkdtemp(path.join(process.platform === 'darwin' ? '/tmp' : os.tmpdir(), 'mp-'));
+  const close = await startBroker(async op => ({
+    result: op === 'call' ? { street: 'flop', _inline: { quiz: true } } : {},
+  }), dir);
+  t.after(async () => { close(); await fs.rm(dir, { recursive: true, force: true }); });
+  const { endpoint, secret } = JSON.parse(await fs.readFile(path.join(dir, '.mimir-poker', 'study.json')));
+  const socket = net.connect(endpoint);
+  t.after(() => socket.destroy());
+  const lines = createInterface({ input: socket })[Symbol.asyncIterator]();
+  async function send(message) {
+    socket.write(JSON.stringify(message) + '\n');
+    return JSON.parse((await lines.next()).value).result;
+  }
+  await send({ secret });
+  const request = { method: 'show', params: { surface: 'inline' } };
+  assert.deepEqual(await send(request), { street: 'flop' });
+  assert.deepEqual(await send({ ...request, inlineReplay: true }), { street: 'flop', _inline: { quiz: true } });
+});

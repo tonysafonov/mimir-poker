@@ -98,6 +98,11 @@ function startBroker(request, home = os.homedir(), showReplay) {
           if (typeof method !== 'string' || !params || Array.isArray(params) ||
             typeof params !== 'object') return socket.destroy();
           answer = await request('call', { channel, method, params }, controller.signal);
+          // Clients can keep an old helper alive across a desktop update. It would
+          // serialize every field as model text instead of moving the timeline into _meta.
+          if (method === 'show' && msg.inlineReplay !== true && answer.result?._inline) {
+            delete answer.result._inline;
+          }
           // Never forward a local replay reference over stdio.
           if (method === 'show' && answer.result?._desktop) {
             const { _desktop, ...frame } = answer.result;
