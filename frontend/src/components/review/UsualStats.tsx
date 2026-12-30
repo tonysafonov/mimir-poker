@@ -170,7 +170,7 @@ export default function UsualStats({ session, usual, ignored }: {
         if (inGroup.length === 0) return null;
         return (
           <section key={g} aria-label={GROUP_TITLES[g]} className="flex flex-col">
-            <h4 className="px-1 pb-0.5 text-xs font-medium text-muted-foreground uppercase">{GROUP_TITLES[g]}</h4>
+            <h4 className="px-1 pb-0.5 type-section text-muted-foreground uppercase">{GROUP_TITLES[g]}</h4>
             <ul className="flex flex-col">
               {inGroup.map((r) => <Row key={r.id} row={r} pending={usualPending} />)}
             </ul>

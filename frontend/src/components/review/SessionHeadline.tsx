@@ -26,8 +26,8 @@ function Figure({ figure }: { figure: HeaderFigure }) {
     <Tooltip>
       <TooltipTrigger asChild>
         <div tabIndex={0} className="flex min-w-0 flex-col rounded-control outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <span className={cn('truncate text-xl font-semibold tabular-nums', TONE_CLASS[figure.tone])}>{figure.text}</span>
-          <span className="truncate text-xs text-muted-foreground">{figure.caption}</span>
+          <span className={cn('truncate type-result', TONE_CLASS[figure.tone])}>{figure.text}</span>
+          <span className="truncate type-caption text-muted-foreground">{figure.caption}</span>
           {figure.sub && <span className="truncate text-xs text-subtle-foreground tabular-nums">{figure.sub}</span>}
         </div>
       </TooltipTrigger>

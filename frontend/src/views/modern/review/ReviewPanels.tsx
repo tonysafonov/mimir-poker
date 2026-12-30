@@ -45,7 +45,7 @@ function Section({ title, meta, children, className }: { title: string; meta?: R
   return (
     <section aria-label={title} className={cn('flex flex-col gap-2', className)}>
       <div className="flex flex-wrap items-baseline gap-x-3 pl-1">
-        <h3 className="text-xs font-medium text-muted-foreground uppercase">{title}</h3>
+        <h3 className="type-section text-muted-foreground uppercase">{title}</h3>
         {meta && <span className="text-xs text-subtle-foreground">{meta}</span>}
       </div>
       <div className="brand-panel">{children}</div>
@@ -171,7 +171,7 @@ export function SessionPanel({ step, row, notListed, dateLabel, onAllDates, onAl
       <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 flex-col gap-0.5">
           <div className="flex min-w-0 items-center gap-1">
-            <h2 className="mr-1 truncate text-lg font-medium">{caption}</h2>
+            <h2 className="mr-1 truncate type-session">{caption}</h2>
             {live && <LiveBadge />}
           </div>
           <p className="flex flex-wrap items-baseline gap-x-3 text-sm text-muted-foreground tabular-nums">
@@ -359,8 +359,8 @@ function ScopeStat({ stat, onNarrow }: { stat: SpotStat; onNarrow: (step: Step) 
 function Kpi({ label, value, className, hint }: { label: string; value: ReactNode; className?: string; hint?: string }) {
   return (
     <div className="flex min-w-0 flex-col" title={hint}>
-      <span className={cn('truncate text-xl font-semibold tabular-nums', className ?? 'text-foreground')}>{value}</span>
-      <span className="truncate text-xs text-muted-foreground">{label}</span>
+      <span className={cn('truncate type-result', className ?? 'text-foreground')}>{value}</span>
+      <span className="truncate type-caption text-muted-foreground">{label}</span>
     </div>
   );
 }

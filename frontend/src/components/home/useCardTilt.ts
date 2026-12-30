@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, type PointerEvent } from 'react';
 
 /** Largest tilt, in degrees. */
-const MAX_TILT = 11;
+const MAX_TILT = 6;
 
 /**
  * Tilts the player card toward the pointer: writes --rx / --ry / --px / --py / --lit straight onto
@@ -12,14 +12,9 @@ export function useCardTilt<T extends HTMLElement>() {
   const frame = useRef(0);
   const reduced = useRef(false);
 
-  useEffect(() => {
-    reduced.current = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    return () => cancelAnimationFrame(frame.current);
-  }, []);
-
   const onPointerMove = useCallback((e: PointerEvent<T>) => {
     const el = ref.current;
-    if (!el || reduced.current) return;
+    if (!el || reduced.current || e.pointerType === 'touch') return;
     const { clientX, clientY } = e;
     cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(() => {
@@ -42,6 +37,22 @@ export function useCardTilt<T extends HTMLElement>() {
     delete el.dataset.live;
     for (const v of ['--rx', '--ry', '--px', '--py', '--lit']) el.style.removeProperty(v);
   }, []);
+
+  useEffect(() => {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => {
+      reduced.current = motion.matches;
+      if (motion.matches) onPointerLeave();
+    };
+    sync();
+    motion.addEventListener('change', sync);
+    window.addEventListener('blur', onPointerLeave);
+    return () => {
+      cancelAnimationFrame(frame.current);
+      motion.removeEventListener('change', sync);
+      window.removeEventListener('blur', onPointerLeave);
+    };
+  }, [onPointerLeave]);
 
   return { ref, onPointerMove, onPointerLeave };
 }

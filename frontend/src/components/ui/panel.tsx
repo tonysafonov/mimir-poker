@@ -52,7 +52,7 @@ export function PanelHeader({ icon, tone, title, level = 2, meta, actions, class
   return (
     <div className={cn('flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1', className)}>
       {icon && <IconChip tone={tone}>{icon}</IconChip>}
-      <Heading className={level === 1 ? 'text-lg font-medium' : 'text-base font-semibold'}>{title}</Heading>
+      <Heading className={level === 1 ? 'text-lg font-medium' : 'type-heading'}>{title}</Heading>
       {meta && <span className="min-w-0 truncate text-xs text-muted-foreground">{meta}</span>}
       {actions && <div className="ml-auto flex shrink-0 items-center gap-2">{actions}</div>}
     </div>

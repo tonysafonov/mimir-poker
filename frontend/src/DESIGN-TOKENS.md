@@ -1,6 +1,9 @@
 # Mimir Poker design tokens
 
-One token layer in `src/index.css` drives every screen. Components use the **roles** below as
+The app and the player guide import `src/foundation.css`. It owns the local Geist font,
+night surfaces, accent colours, illumination, radii and typography roles. The app maps
+these into Tailwind in `src/index.css`. Docs keep their own light palette, reading measure
+and line spacing in `landing/docs/guide.css`. Components use the **roles** below as
 Tailwind utilities (`bg-surface-sunken`, `text-money-pos`, `rounded-control`, `h-row-dense` …), never
 raw colours or pixel font sizes. Values live in `:root`; the `@theme inline` block maps them to
 utilities. Dark only for now: `<html class="dark">`, so shadcn's `dark:` variants apply. A light theme
@@ -60,6 +63,10 @@ Legacy names (`text-text`, `text-text-muted`, `bg-surface`, `bg-surface-hover`, 
 | `text-cell` | 13 / 18 | dense grids |
 | `text-sm` | 14 / 20 | body text, controls, main grids |
 | `text-base` / `text-lg` / `text-xl` | 16 / 18 / 20 | headings |
+
+Use `type-caption`, `type-section`, `type-row`, `type-action`, `type-heading`, `type-session`,
+`type-result` and `type-career` for their matching roles. The /design page reports computed
+font size, line height and weight. Card ranks and charts keep their own scales.
 
 Home and Review use 12/16 for metric labels and group headers, 13/18 for session rows,
 14/20 for actions, 16/24 semibold for panel titles and 18/28 for the open session.

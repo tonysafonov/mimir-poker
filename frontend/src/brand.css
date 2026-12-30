@@ -80,21 +80,21 @@
 }
 
 main.brand-night, [data-rail-light] {
-  --glow-panel: 0 18px 40px -24px color-mix(in oklch, var(--primary) 22%, transparent);
+  --glow-panel: var(--mimir-lift);
 }
 
 /* The app keeps 40% of the original sky and underglow. Marketing surfaces keep
    the full palette. The cursor only paints the rim and the space below a panel. */
 main.brand-night {
   background:
-    radial-gradient(55% 45% at 22% 0%, color-mix(in oklch, var(--highlight) 5.2%, transparent), transparent 70%),
-    radial-gradient(45% 40% at 85% 5%, color-mix(in oklch, var(--primary) 4.8%, transparent), transparent 72%),
-    radial-gradient(80% 50% at 50% 100%, color-mix(in oklch, var(--primary) 2.8%, transparent), transparent 70%),
+    radial-gradient(55% 45% at 22% 0%, var(--mimir-sky-left), transparent 70%),
+    radial-gradient(45% 40% at 85% 5%, var(--mimir-sky-right), transparent 72%),
+    radial-gradient(80% 50% at 50% 100%, var(--mimir-reflection), transparent 70%),
     var(--background);
 }
 main.brand-night .brand-panel:not(.brand-quiet) {
   background: linear-gradient(180deg,
-    color-mix(in oklch, var(--highlight) 2.8%, var(--card)),
+    color-mix(in oklch, var(--highlight) calc(7% * var(--mimir-light)), var(--card)),
     color-mix(in oklch, var(--card) 92%, var(--background)) 55%);
   box-shadow: inset 0 1px 0 color-mix(in oklch, var(--foreground) 5%, transparent), var(--glow-panel);
 }

@@ -47,7 +47,7 @@ export default function RailFeedback() {
     >
       <span className="sr-only">{t('Feedback')}</span>
       <span className="flex min-h-control-sm w-full items-center justify-between gap-1">
-        <span className="brand-feedback-title text-sm font-medium text-foreground">{title}</span>
+        <span className="brand-feedback-title type-action text-foreground">{title}</span>
         <MessageSquare className="size-4 shrink-0 text-highlight" aria-hidden />
       </span>
       <span className="text-xs text-muted-foreground">{hint}</span>

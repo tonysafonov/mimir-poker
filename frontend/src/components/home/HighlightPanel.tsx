@@ -27,7 +27,7 @@ function Headline({ title, amount, detail, tone, lines }: { title: string; amoun
   return (
     <div className="flex flex-col gap-1">
       <p className="truncate text-sm text-muted-foreground">{title}</p>
-      <p className={cn('flex h-row items-center text-xl font-semibold tabular-nums', toneClass(winningsTone(tone)))}>{amount}</p>
+      <p className={cn('flex h-row items-center type-result', toneClass(winningsTone(tone)))}>{amount}</p>
       {detail && <p className="text-xs text-subtle-foreground">{detail}</p>}
       {lines.map((l) => <p key={l} className="truncate text-xs text-muted-foreground">{l}</p>)}
     </div>

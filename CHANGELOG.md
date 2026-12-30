@@ -18,6 +18,8 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
 
 ### Player guide and setup
 
+- The guide and stats reference use the app’s Geist typography, clearer chapter selection and lighter panel borders in both themes.
+
 - Search the English and Russian player guides with poker abbreviations or
   questions. Jump to a stat definition, try the big blind example or copy
   a session review prompt. The search runs locally in the browser.
@@ -117,6 +119,10 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
   The optional `--keep` path must be new. Existing directories are left alone.
 
 ### Running the source alpha
+
+- The design gallery shows the typography used on Home and Review, with live measurements.
+
+- On Home, the player card has a tier-coloured metal edge and a gentler tilt. The exported image is unchanged.
 
 - Home and Review use consistent session totals and labels. App panels have a softer blue glow and respond to the pointer unless reduced motion is enabled.
 - The active sidebar tab has a clearer outline. The feedback button takes less space and keeps its shortcut when the sidebar is folded.
