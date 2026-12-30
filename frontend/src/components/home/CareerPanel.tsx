@@ -56,7 +56,7 @@ export function TooFew({ hint = TOO_FEW_HINT, word = TOO_FEW_WORD }: { hint?: st
 function Figure({ label, value, tone, note }: { label: string; value: string; tone?: string; note?: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col">
-      <dt className="truncate text-label text-muted-foreground">{label}</dt>
+      <dt className="truncate type-caption text-muted-foreground">{label}</dt>
       <dd className={cn('flex items-baseline gap-1.5 truncate text-sm font-medium text-foreground', tone)}>{value}{note}</dd>
     </div>
   );
@@ -67,9 +67,9 @@ function Headline({ label, value, tone, note, children }: { label: string; value
   return (
     <div className="flex flex-wrap items-end gap-x-6 gap-y-1">
       <div className="flex flex-col">
-        <span className="text-label text-muted-foreground">{label}</span>
+        <span className="type-caption text-muted-foreground">{label}</span>
         <span className="flex items-baseline gap-2">
-          <span className={cn('text-3xl leading-tight font-semibold text-foreground', tone)}>{value}</span>
+          <span className={cn('type-career text-foreground', tone)}>{value}</span>
           {note}
         </span>
       </div>

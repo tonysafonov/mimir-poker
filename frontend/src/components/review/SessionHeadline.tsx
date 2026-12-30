@@ -26,8 +26,8 @@ function Figure({ figure }: { figure: HeaderFigure }) {
     <Tooltip>
       <TooltipTrigger asChild>
         <div tabIndex={0} className="flex min-w-0 flex-col rounded-control outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <span className={cn('truncate text-xl font-semibold tabular-nums', TONE_CLASS[figure.tone])}>{figure.text}</span>
-          <span className="truncate text-label text-muted-foreground">{figure.caption}</span>
+          <span className={cn('truncate type-result', TONE_CLASS[figure.tone])}>{figure.text}</span>
+          <span className="truncate type-caption text-muted-foreground">{figure.caption}</span>
           {figure.sub && <span className="truncate text-xs text-subtle-foreground tabular-nums">{figure.sub}</span>}
         </div>
       </TooltipTrigger>
@@ -67,7 +67,7 @@ export default function SessionHeadline({ header, whole = false, children }: {
 }) {
   return (
     <div className="@container flex flex-col gap-3">
-      {whole && <span className="text-label text-muted-foreground uppercase">{t('Whole session')}</span>}
+      {whole && <span className="text-xs text-muted-foreground uppercase">{t('Whole session')}</span>}
       <div className="grid grid-cols-2 gap-x-6 gap-y-3 @xl:grid-cols-4">
         {header.figures.map((f) => <Figure key={f.id} figure={f} />)}
       </div>

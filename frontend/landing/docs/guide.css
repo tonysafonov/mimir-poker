@@ -1,12 +1,16 @@
-@import '@fontsource/inter/400.css';
-@import '@fontsource/inter/500.css';
-@import '@fontsource/inter/600.css';
-@import '@fontsource/inter/700.css';
+@import '../../src/foundation.css';
 @import './assistant.css';
 
 :root {
+  --doc-face: var(--mimir-sans);
+  --panel-radius: var(--mimir-radius-panel);
+  --control-radius: var(--mimir-radius-control);
   color-scheme: light;
   --bg: white;
+  --sky: radial-gradient(ellipse 68% 22rem at 70% 0, color-mix(in srgb, var(--accent) 5%, transparent), transparent);
+  --sheet: linear-gradient(165deg, var(--dim), var(--bg));
+  --outline: color-mix(in srgb, var(--accent) 27%, transparent);
+  --cast: 0 12px 30px -22px color-mix(in srgb, var(--accent) 24%, transparent);
   --tx: #151e31;
   --mut: #536178;
   --line: #e3e8f0;
@@ -16,28 +20,33 @@
   --green: #007959;
   --bar: 4.3125rem;
   --gutter: 2.5rem;
-  --small: .8125rem;
-  --body: .875rem;
+  --small: var(--mimir-small);
+  --body: var(--mimir-body);
   scroll-padding-top: calc(var(--bar) + 1.5rem);
 }
 :root.dark {
   color-scheme: dark;
-  --bg: #10141b;
-  --tx: #f4f6fb;
-  --mut: #acb8cb;
-  --line: #2a3342;
-  --dim: #161c25;
-  --soft: #172b49;
-  --accent: #79afff;
+  --sky: radial-gradient(55% 26rem at 22% 0%, var(--mimir-sky-left), transparent 70%),
+    radial-gradient(45% 24rem at 85% 5%, var(--mimir-sky-right), transparent 72%);
+  --sheet: linear-gradient(180deg, color-mix(in oklch, var(--accent) 5%, var(--dim)), var(--dim) 65%);
+  --cast: var(--mimir-lift);
+  --bg: var(--mimir-night);
+  --tx: var(--mimir-paper);
+  --mut: oklch(0.76 0.028 252);
+  --line: oklch(1 0 0 / 12%);
+  --dim: var(--mimir-panel);
+  --soft: oklch(0.655 0.19 257 / 18%);
+  --accent: oklch(0.78 0.123 243);
   --green: #65dfb4;
 }
 @layer reset {
   *, *::before, *::after { box-sizing: border-box; }
   body {
     margin: 0;
-    background: var(--bg);
+    background: var(--sky) no-repeat, var(--bg);
     color: var(--tx);
-    font: .9375rem/1.6 Inter, system-ui, sans-serif;
+    font: .9375rem/1.6 var(--doc-face);
+    font-variant-numeric: tabular-nums;
     letter-spacing: -.012em;
   }
   h1, h2, h3, p, figure { margin: 0; }
@@ -74,7 +83,7 @@ header a, header button { min-height: 2.375rem; justify-content: center; }
   justify-content: start;
   width: 33%;
   border: 1px solid var(--line);
-  border-radius: .5625rem;
+  border-radius: var(--panel-radius);
   padding-inline: .75rem;
   background: var(--dim);
   color: var(--mut);
@@ -82,7 +91,7 @@ header a, header button { min-height: 2.375rem; justify-content: center; }
   font-weight: 400;
 }
 .find:hover { border-color: var(--accent); }
-kbd { font: .75rem Inter, sans-serif; border: 1px solid var(--line); border-radius: .3125rem; background: var(--bg); padding: .125rem .3125rem; }
+kbd { font: var(--mimir-caption); border: 1px solid var(--line); border-radius: .3125rem; background: var(--bg); padding: .125rem .3125rem; }
 .find kbd, .guide:not(.enhanced) .try { margin-left: auto; }
 #theme[aria-pressed=true] svg:last-child, #theme[aria-pressed=false] svg:first-child { display: none; }
 .layout { display: grid; grid-template-columns: 14.6875rem 1fr; gap: clamp(2rem, 5vw, 5.125rem); }
@@ -101,17 +110,23 @@ kbd { font: .75rem Inter, sans-serif; border: 1px solid var(--line); border-radi
   line-height: 1.45;
   padding: .4375rem .6875rem;
   gap: .6875rem;
-  border-radius: .4375rem;
+  border-radius: var(--control-radius);
   color: var(--mut);
   margin: 1px 0;
 }
 #contents :is(a,summary):focus-visible { outline-offset: -2px; }
-#contents h2, #contents summary { font: 600 var(--small)/1.6 Inter, sans-serif; letter-spacing: inherit; margin: 1.5rem .6875rem .4375rem; }
+#contents h2, #contents summary { font: 600 var(--small)/1.6 var(--doc-face); letter-spacing: inherit; margin: 1.5rem .6875rem .4375rem; }
 #contents summary { justify-content: space-between; list-style: none; }
 #contents summary::-webkit-details-marker { display: none; }
 #contents details[open] summary svg { transform: rotate(180deg); }
 #contents a:hover { background: var(--dim); color: var(--accent); }
-#contents a[aria-current] { background: var(--soft); color: var(--accent); font-weight: 600; }
+#contents a[aria-current] {
+  background: linear-gradient(100deg, var(--soft), transparent);
+  box-shadow: inset 0 0 0 1px var(--outline);
+  color: var(--tx);
+  font-weight: 500;
+}
+#contents a[aria-current] svg { color: var(--accent); }
 
 /* Overview */
 main { padding: 2.375rem 0 4.375rem; min-width: 0; max-width: 60.625rem; overflow-wrap: anywhere; }
@@ -125,7 +140,7 @@ main { padding: 2.375rem 0 4.375rem; min-width: 0; max-width: 60.625rem; overflo
 }
 .hero img { width: 108%; margin-left: -5%; }
 .eyebrow { color: var(--accent); font-size: var(--small); font-weight: 600; margin-bottom: .8125rem; }
-.hero h1 { font-size: clamp(2.0625rem, 3.3vw, 3.125rem); letter-spacing: -.052em; line-height: 1.12; }
+.hero h1 { font-size: clamp(2.0625rem, 3.3vw, 3.125rem); letter-spacing: -.035em; line-height: 1.12; text-wrap: balance; }
 .hero p, .body .lead {
   font-size: 1.0625rem;
   color: var(--mut);
@@ -151,10 +166,17 @@ main { padding: 2.375rem 0 4.375rem; min-width: 0; max-width: 60.625rem; overflo
   flex-direction: column;
   padding: 1.1875rem 1.25rem;
   gap: .375rem;
-  border-radius: .8125rem;
+  border-radius: var(--panel-radius);
   border: 1px solid var(--line);
 }
-.entry:hover { border-color: var(--accent); box-shadow: 0 4px 18px #145cff09; }
+.entry, .lab {
+  background: var(--sheet);
+  box-shadow: inset 0 1px var(--line), var(--cast);
+}
+.entry:hover { border-color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .entry, #contents a { transition: border-color var(--mimir-fast), background-color var(--mimir-fast), color var(--mimir-fast); }
+}
 .entry > div { display: flex; justify-content: space-between; align-items: center; color: var(--mut); margin-bottom: .625rem; }
 .entry svg:first-child { color: var(--accent); }
 .entry:nth-child(2) svg:first-child { color: var(--green); }
@@ -166,9 +188,8 @@ main { padding: 2.375rem 0 4.375rem; min-width: 0; max-width: 60.625rem; overflo
   gap: 2.5rem;
   border: 1px solid var(--line);
   padding: 1.5625rem 1.75rem;
-  border-radius: .8125rem;
+  border-radius: var(--panel-radius);
   align-items: center;
-  background: var(--dim);
 }
 .lab h3 { font-size: 1.3125rem; }
 .lab p { font-size: var(--body); color: var(--mut); margin: .5rem 0 .875rem; }

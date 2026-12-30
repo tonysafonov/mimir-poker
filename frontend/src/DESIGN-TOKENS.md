@@ -1,6 +1,9 @@
 # Mimir Poker design tokens
 
-One token layer in `src/index.css` drives every screen. Components use the **roles** below as
+The app and the player guide import `src/foundation.css`. It owns the local Geist font,
+night surfaces, accent colours, illumination, radii and typography roles. The app maps
+these into Tailwind in `src/index.css`. Docs keep their own light palette, reading measure
+and line spacing in `landing/docs/guide.css`. Components use the **roles** below as
 Tailwind utilities (`bg-surface-sunken`, `text-money-pos`, `rounded-control`, `h-row-dense` …), never
 raw colours or pixel font sizes. Values live in `:root`; the `@theme inline` block maps them to
 utilities. Dark only for now: `<html class="dark">`, so shadcn's `dark:` variants apply. A light theme
@@ -61,6 +64,17 @@ Legacy names (`text-text`, `text-text-muted`, `bg-surface`, `bg-surface-hover`, 
 | `text-sm` | 14 / 20 | body text, controls, main grids |
 | `text-base` / `text-lg` / `text-xl` | 16 / 18 / 20 | headings |
 
+Use `type-caption`, `type-section`, `type-row`, `type-action`, `type-heading`, `type-session`,
+`type-result` and `type-career` for their matching roles. The /design page reports computed
+font size, line height and weight. Card ranks and charts keep their own scales.
+
+Home and Review use 12/16 for metric labels and group headers, 13/18 for session rows,
+14/20 for actions, 16/24 semibold for panel titles and 18/28 for the open session.
+Session totals use 20/28 semibold tabular figures on both screens. The Home career
+total stays at 30 px. Card ranks, charts and the player card keep their own scales.
+
+[Review with the fictional sample](../../docs/brand/review.png) shows the session figures, section labels and active rail item together.
+
 ## Shape, density, layers
 
 - Radii: `rounded-cell` 2px (grid cells, bars), `rounded-control` 4px (buttons, inputs, tabs, menus),
@@ -110,6 +124,7 @@ a tab (Databases, Settings, Extras) take only the tokens.
 | Class / token | Use |
 |---|---|
 | `.brand-night` (`--night-sky`) | The night backdrop: on the Modern shell's `main`, landing sections |
+| `main.brand-night` | App sky and panel underglow at 40% intensity. Adjacent rims share the pointer position. Touch and reduced motion keep static outlines. |
 | `.brand-panel` (+ `.brand-quiet`) | Lit glass panel; use `Panel` / `PanelHeader` from `components/ui/panel.tsx` |
 | `.brand-icon[data-tone]` | Icon chip before a panel title; `IconChip` (eye, blue, win, loss, gold) |
 | `.brand-display` / `.brand-title` / `.brand-lede` / `.brand-figure` | Landing and brandbook type; never inside app screens |
@@ -117,7 +132,8 @@ a tab (Databases, Settings, Extras) take only the tokens.
 | `--ease-out-expo`, `--motion-base` 300ms, `--motion-slow` 600ms, `--motion-deal` 1200ms | Motion beyond `--motion-fast` |
 | `--glow-eye`, `--glow-panel`, `--glow-cta` | The only glows: all from the eye or its blue |
 
-Home's panels are `Panel` / `IconChip` too; its own `home.css` keeps only the light behind the screen.
+Home and Review share the backdrop and panel lighting in `brand.css`. The shell’s
+`usePanelLight` hook updates reflections without rendering the screens again.
 
 ## Shared primitives
 

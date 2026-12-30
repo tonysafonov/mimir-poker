@@ -1,0 +1,49 @@
+/* Shared by the application and the standalone guide. No Tailwind dependency.
+   Vendored Geist Sans, SIL OFL 1.1 (assets/fonts/OFL.txt). */
+@font-face {
+  font-family: 'Geist';
+  src: url('./assets/fonts/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --mimir-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mimir-night: oklch(0.15 0.022 250);
+  --mimir-panel: oklch(0.216 0.03 250);
+  --mimir-paper: oklch(0.985 0.008 100);
+  --mimir-blue: oklch(0.655 0.19 257);
+  --mimir-eye: oklch(0.79 0.135 228);
+  --mimir-radius-control: 4px;
+  --mimir-radius-panel: 8px;
+  --mimir-fast: 150ms;
+  --mimir-light: .4;
+  --mimir-sky-left: color-mix(in oklch, var(--mimir-eye) calc(13% * var(--mimir-light)), transparent);
+  --mimir-sky-right: color-mix(in oklch, var(--mimir-blue) calc(12% * var(--mimir-light)), transparent);
+  --mimir-reflection: color-mix(in oklch, var(--mimir-blue) calc(7% * var(--mimir-light)), transparent);
+  --mimir-lift: 0 18px 40px -24px color-mix(in oklch, var(--mimir-blue) calc(55% * var(--mimir-light)), transparent);
+  --mimir-small: .8125rem;
+  --mimir-body: .875rem;
+  --mimir-caption: 400 .75rem/1rem var(--mimir-sans);
+  --mimir-section: 500 .75rem/1rem var(--mimir-sans);
+  --mimir-row: 400 var(--mimir-small)/1.125rem var(--mimir-sans);
+  --mimir-action: 500 var(--mimir-body)/1.25rem var(--mimir-sans);
+  --mimir-heading: 600 1rem/1.5rem var(--mimir-sans);
+  --mimir-session: 500 1.125rem/1.75rem var(--mimir-sans);
+  --mimir-result: 600 1.25rem/1.75rem var(--mimir-sans);
+  --mimir-career: 600 1.875rem/1.25 var(--mimir-sans);
+}
+
+/* The font shorthand resets numeric features. Keep columns aligned for every role. */
+.type-caption { font: var(--mimir-caption); }
+.type-section { font: var(--mimir-section); }
+.type-row { font: var(--mimir-row); }
+.type-action { font: var(--mimir-action); }
+.type-heading { font: var(--mimir-heading); }
+.type-session { font: var(--mimir-session); }
+.type-result { font: var(--mimir-result); }
+.type-career { font: var(--mimir-career); }
+:is(.type-caption, .type-section, .type-row, .type-action, .type-heading, .type-session, .type-result, .type-career) {
+  font-variant-numeric: tabular-nums;
+}

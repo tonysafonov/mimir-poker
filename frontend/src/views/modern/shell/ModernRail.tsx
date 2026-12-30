@@ -8,7 +8,7 @@
  * The fold button is the header's first control (⌘B). The open state is kept in localStorage
  * (`RAIL_OPEN_KEY`). No menu bar. The legacy Extras open by URL.
  */
-import type { ComponentType } from 'react';
+import type { ComponentType, PointerEvent } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   ChartLine, ChevronsUpDown, Crosshair, Database, FolderUp, History, House, LayoutGrid, Plus, Settings, Settings2, Split, Spade, Users, Wallet,
@@ -49,7 +49,18 @@ const ICONS: Record<ModernTabId, ComponentType<LucideProps>> = {
   opponents: Users,
 };
 
-/** Active: the selected overlay and the icon in Mimir blue. */
+// Only the hovered control repaints. Percentages also work at non-default UI zoom.
+function lightControl(event: PointerEvent<HTMLDivElement>) {
+  if (event.pointerType !== 'mouse' || !(event.target instanceof Element)) return;
+  const control = event.target.closest<HTMLElement>('[data-sidebar="menu-button"], .brand-feedback');
+  if (!control || !event.currentTarget.contains(control)) return;
+  const rect = control.getBoundingClientRect();
+  control.style.setProperty('--rail-x', ((event.clientX - rect.left) / rect.width) * 100 + '%');
+  control.style.setProperty('--rail-y', ((event.clientY - rect.top) / rect.height) * 100 + '%');
+}
+
+const railLight = { onPointerMove: lightControl, 'data-rail-light': '' };
+
 const BUTTON = 'text-muted-foreground hover:text-foreground data-[active=true]:font-normal data-[active=true]:text-foreground [&[data-active=true]>svg]:text-primary';
 
 function RailLink({ to, label, icon: Icon, active }: { to: string; label: string; icon: ComponentType<LucideProps>; active: boolean }) {
@@ -136,17 +147,17 @@ export default function ModernRail() {
 
   return (
     <Sidebar variant="inset" collapsible="icon" aria-label={t('Main')}>
-      <SidebarHeader className="pb-1">
+      <SidebarHeader {...railLight} className="pb-1">
         <RailPlayer />
       </SidebarHeader>
 
-      <SidebarContent className="gap-0">
+      <SidebarContent {...railLight} className="gap-0">
         {modernRailSections().map(({ label, tabs }) => (
           <SidebarGroup key={tabs[0].id} className="py-1">
             {label && (
               <>
                 <SidebarSeparator className="mx-0 mb-1 hidden group-data-[collapsible=icon]:block" />
-                <SidebarGroupLabel className="h-7 text-label text-subtle-foreground">{label}</SidebarGroupLabel>
+                <SidebarGroupLabel className="h-7 text-xs font-medium text-subtle-foreground">{label}</SidebarGroupLabel>
               </>
             )}
             <SidebarMenu className="gap-0.5">
@@ -176,7 +187,7 @@ export default function ModernRail() {
         </SidebarGroup>}
       </SidebarContent>
 
-      <SidebarFooter className="gap-2">
+      <SidebarFooter {...railLight} className="gap-2">
         <RailStatus />
         {!document.documentElement.hasAttribute('data-demo') && <><RailFeedback /><RailWorkspace /></>}
         <RailVersion />

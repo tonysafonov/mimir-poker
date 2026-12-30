@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { StatValue } from '@/components/ui/stat-value';
 import { Chip, chipToneClasses, type ChipTone } from '@/components/ui/chip';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import VisualRoles from './design/VisualRoles';
 import { Link } from 'react-router-dom';
 import { MimirMark } from '@/components/brand/MimirMark';
 import { appDescription } from '@/lib/brand';
@@ -133,6 +134,8 @@ export default function DesignPage() {
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-8 pb-16">
       <h1 className="text-xl">Design tokens and primitives</h1>
+
+      <VisualRoles />
 
       <Section title="Brand">
         <div className="flex flex-wrap items-end gap-6">

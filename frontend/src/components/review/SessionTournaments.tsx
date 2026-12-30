@@ -64,7 +64,7 @@ export default function SessionTournaments({ query, hideMoney = false }: {
               <span className={`text-xl font-semibold tabular-nums ${known.net_won === null ? '' : moneyClass(known.net_won)}`}>
                 {known.net_won === null ? NO_VALUE : moneyText(known.net_won, b.currency, true)}
               </span>
-              <span className="text-label text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {t('Net won · {currency}', { currency: currencyTitle(b.currency) })}
                 {' · '}{count(known.tournaments)} {plural(known.tournaments, 'tournament')}
               </span>
@@ -81,7 +81,7 @@ export default function SessionTournaments({ query, hideMoney = false }: {
       )}
       <table className="w-full text-cell tabular-nums">
         <thead>
-          <tr className="h-row-header border-b border-border-subtle text-left text-label text-muted-foreground">
+          <tr className="h-row-header border-b border-border-subtle text-left text-xs text-muted-foreground">
             <th scope="col" className="font-medium">{t('Tournament')}</th>
             {!hideMoney && <th scope="col" className="text-right font-medium">{t('Buy-in')}</th>}
             <th scope="col" className="text-right font-medium">{t('Place')}</th>

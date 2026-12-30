@@ -8,7 +8,9 @@
 .preview, .formula, .example, .verify {
   padding: 1.25rem 1.375rem;
   border: 1px solid var(--line);
-  border-radius: .8125rem;
+  border-radius: var(--panel-radius);
+  background: var(--sheet);
+  box-shadow: var(--cast);
 }
 .preview { font-size: var(--body); }
 .preview:hover { border-color: var(--accent); }

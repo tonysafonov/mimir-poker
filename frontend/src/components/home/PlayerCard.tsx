@@ -42,6 +42,7 @@ export default function PlayerCard({ card }: { card: PlayerCardModel }) {
       data-deal={deal ? '' : undefined}
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
+      onPointerCancel={onPointerLeave}
       role="group"
       aria-label={t('Player card: {name}, level {level}, {tier}', { name: card.name, level: level.level, tier: st(level.tierName) })}
     >

@@ -2,16 +2,8 @@
 @import "tw-animate-css";
 @import "./shadcn-tailwind.css";
 
-/* Geist Sans for the whole UI (numbers use tabular figures, see body);
-   GeistMono only for raw hand histories and code-like text (font-mono).
-   Font files are vendored from the `geist` package (SIL OFL 1.1, assets/fonts/OFL.txt). */
-@font-face {
-  font-family: 'Geist';
-  src: url('./assets/fonts/Geist-Variable.woff2') format('woff2');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
+@import "./foundation.css";
+
 @font-face {
   font-family: 'GeistMono';
   src: url('./assets/fonts/GeistMono-Variable.woff2') format('woff2');
@@ -29,7 +21,7 @@
    Documented in src/DESIGN-TOKENS.md. */
 @theme inline {
   /* Fonts */
-  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: var(--mimir-sans);
   --font-mono: 'GeistMono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Type scale (size / line height). xs, sm, lg, xl keep Tailwind's defaults. */
@@ -42,8 +34,8 @@
 
   /* Radii */
   --radius-cell: 2px;
-  --radius-control: 4px;
-  --radius-card: 8px;
+  --radius-control: var(--mimir-radius-control);
+  --radius-card: var(--mimir-radius-panel);
   --radius-pill: 9999px;
 
   /* Density: dense sizes (compact only). Values live in :root (--row-*, --control-*,
@@ -229,43 +221,43 @@
   /* Night neutrals: the logo's navy outline lifted into steps (hue 250).
      Primary is the logo blue lifted to L 0.655 so text-primary reads at 5.4:1 on card
      (the raw #027afd is 4.3:1); text on bg-primary is navy (5.8:1). */
-  --background: oklch(0.15 0.022 250);
-  --foreground: oklch(0.985 0.008 100);
-  --card: oklch(0.216 0.03 250);
-  --card-foreground: oklch(0.985 0.008 100);
-  --popover: oklch(0.216 0.03 250);
-  --popover-foreground: oklch(0.985 0.008 100);
-  --primary: oklch(0.655 0.19 257);
+  --background: var(--mimir-night);
+  --foreground: var(--mimir-paper);
+  --card: var(--mimir-panel);
+  --card-foreground: var(--mimir-paper);
+  --popover: var(--mimir-panel);
+  --popover-foreground: var(--mimir-paper);
+  --primary: var(--mimir-blue);
   --primary-foreground: oklch(0.18 0.04 245);
   --secondary: oklch(0.268 0.032 250);
-  --secondary-foreground: oklch(0.985 0.008 100);
+  --secondary-foreground: var(--mimir-paper);
   --muted: oklch(0.268 0.032 250);
   --muted-foreground: oklch(0.73 0.028 252);
   --accent: oklch(0.268 0.032 250);
-  --accent-foreground: oklch(0.985 0.008 100);
+  --accent-foreground: var(--mimir-paper);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.655 0.19 257);
+  --ring: var(--mimir-blue);
 
   /* Highlight: the glowing eye (live badges, links, the mark's glow); 9.3:1 on card */
-  --highlight: oklch(0.79 0.135 228);
+  --highlight: var(--mimir-eye);
 
   /* Chart: blue/cyan scale (eye -> logo blue -> deep) */
   --chart-1: oklch(0.88 0.09 215);
-  --chart-2: oklch(0.79 0.135 228);
+  --chart-2: var(--mimir-eye);
   --chart-3: oklch(0.69 0.17 245);
   --chart-4: oklch(0.60 0.19 257);
   --chart-5: oklch(0.50 0.17 262);
 
-  --sidebar: oklch(0.216 0.03 250);
-  --sidebar-foreground: oklch(0.985 0.008 100);
-  --sidebar-primary: oklch(0.655 0.19 257);
+  --sidebar: var(--mimir-panel);
+  --sidebar-foreground: var(--mimir-paper);
+  --sidebar-primary: var(--mimir-blue);
   --sidebar-primary-foreground: oklch(0.18 0.04 245);
   --sidebar-accent: oklch(0.268 0.032 250);
-  --sidebar-accent-foreground: oklch(0.985 0.008 100);
+  --sidebar-accent-foreground: var(--mimir-paper);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.655 0.19 257);
+  --sidebar-ring: var(--mimir-blue);
 
   /* Surfaces and text levels (contrast on card: muted 7.3, subtle 5.2; subtle on raised 4.8) */
   --surface-sunken: oklch(0.185 0.026 250);
@@ -390,7 +382,7 @@
   --z-modal: 100;
   --z-popover: 110;
   --z-toast: 200;
-  --motion-fast: 150ms;
+  --motion-fast: var(--mimir-fast);
 
   /* Density (owner's request 2026-11-01: dense, compact only): controls 28, report rows 32,
      hand rows 32 with 16x22 card tiles. DataGrid reads --row-* in JS for its
