@@ -10,6 +10,7 @@ from pydantic import ValidationError
 
 from app import data_version, db as app_db
 from app.study import revision
+from . import action_cache
 from .contracts import MAX_BYTES, TOOLS, Model
 from .errors import Denied
 
@@ -29,6 +30,8 @@ class Session:
 class Snapshot:
     revision: str
     scope: dict
+    db_id: str
+    cache_epoch: int
 
 
 def operation(snapshot, method, req):
@@ -61,6 +64,7 @@ class Connections:
         self.activity = []
 
     def _clear(self):
+        action_cache.clear()
         self.selection = None
         self.sessions.clear()
         self.activity.clear()
@@ -141,10 +145,11 @@ class Connections:
                 raise Denied('busy')
             game = req.session_type if method == 'connect' else session.session_type
             scope = dict(workspace_id=self.selection.workspace_id, session_type=game)
+            db_id, token = self.selection.db_id, action_cache.epoch()
             session.busy = True
         status = 'query_error'
         try:
-            snapshot = Snapshot(revision(db), scope)
+            snapshot = Snapshot(revision(db), scope, db_id, token)
             result = operation(snapshot, method, req)
             if revision(db) != snapshot.revision:
                 raise Denied('data_changed')

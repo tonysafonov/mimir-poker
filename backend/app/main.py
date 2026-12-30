@@ -34,6 +34,7 @@ from app.api import spot_tree as spot_tree_api
 from app.api import saved_spots as saved_spots_api
 from app.api import home as home_api
 from app.api import platform as platform_api
+from app.platform import action_cache
 from app.api import opponents as opponents_api
 from app.api import field_bets as field_bets_api
 from app.api import field_more as field_more_api
@@ -239,6 +240,7 @@ def startup():
         threading.Thread(target=_open_db_in_background, daemon=True, name="db-convert").start()
     else:
         get_db()
+        action_cache.remember_startup()
         # Bet facts of hands imported before they existed (FIELD.md §6.3); after get_db, which
         # ran the stat-version check. With a pending conversion the converting thread starts it.
         bet_facts_backfill.start()

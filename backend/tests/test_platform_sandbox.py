@@ -5,7 +5,7 @@ import duckdb
 import pyarrow as pa
 import pytest
 
-from app.platform import sandbox, workspace
+from app.platform import action_cache, sandbox, workspace
 from app.platform.connections import Snapshot
 from app.platform.contracts import MAX_BYTES, MAX_ROWS
 from app.platform.errors import Denied
@@ -29,7 +29,7 @@ def test_stream_load_preserves_rows_nulls_and_empty_schema():
         assert db.execute('SELECT idx, label FROM no_events').fetchall() == []
 
 
-def test_replay_cache_budgets_compressed_bytes_and_only_reuses_complete_exports(monkeypatch):
+def test_replay_cache_budgets_compressed_bytes_and_only_reuses_complete_exports(monkeypatch, tmp_path, db):
     batch = pa.record_batch([['check'] * 10_000], names=['action'])
     encoded = workspace._encode(batch)
     chunks = [encoded] * 3
@@ -37,28 +37,31 @@ def test_replay_cache_budgets_compressed_bytes_and_only_reuses_complete_exports(
     assert budget < batch.nbytes
     builds = []
 
-    def generate(db, workspace_id, session_type, deadline):
+    def generate(db, workspace_id, session_type, deadline, added):
         builds.append((workspace_id, session_type))
         yield from chunks
 
     def read(revision, workspace_id=1, game='cash'):
-        snapshot = Snapshot(revision, dict(workspace_id=workspace_id, session_type=game))
-        assert list(workspace._actions(None, snapshot, 0)) == chunks
+        monkeypatch.setattr(workspace, 'revision', lambda db: revision)
+        snapshot = Snapshot(revision, dict(workspace_id=workspace_id, session_type=game),
+                            'sample', action_cache.epoch())
+        assert list(workspace._actions(db, snapshot, 0)) == chunks
 
     monkeypatch.setattr(workspace, '_action_batches', generate)
-    monkeypatch.setattr(workspace, '_cache', None)
-    monkeypatch.setattr(workspace, '_CACHE_BYTES', budget)
+    monkeypatch.setattr(action_cache, '_entry', None)
+    monkeypatch.setattr(action_cache, 'path', lambda: tmp_path / 'actions')
+    monkeypatch.setattr(action_cache, 'LIMIT', budget)
     read('a')
     read('a')
     assert builds == [(1, 'cash')]
-    read('b')
+    read('b')  # A revision change alone need not touch action data.
     read('b', 2)
     read('b', 2, 'tournament')
-    assert builds[1:] == [(1, 'cash'), (2, 'cash'), (2, 'tournament')]
-    monkeypatch.setattr(workspace, '_CACHE_BYTES', budget - 1)
+    assert builds[1:] == [(2, 'cash'), (2, 'tournament')]
+    monkeypatch.setattr(action_cache, 'LIMIT', budget - 1)
     read('c')
     read('c')
-    assert len(builds) == 6
+    assert len(builds) == 5
 
 
 def test_sql_is_checked_before_binding_even_inside_ctes_or_subqueries():

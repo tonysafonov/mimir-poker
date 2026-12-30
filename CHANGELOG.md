@@ -81,6 +81,10 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
 
 ### Mimir MCP 2.0
 
+- Reuse compressed action history after a clean restart and extend it on
+  the next query after an import. Turning off MCP clears the local cache.
+  No data migration or statistics rebuild is required.
+
 - Compress the data sent to each isolated query and load each table as a
   single stream. More hand replays fit in the existing memory cache, so
   follow-up questions can reuse them without rebuilding the action history.

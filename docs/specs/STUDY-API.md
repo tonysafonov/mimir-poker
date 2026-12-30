@@ -156,6 +156,26 @@ histories, private notes, tags, journals, saved exercises, settings and
 other workspaces stay outside the catalog. Even without raw text, combining
 records can reconstruct a hand or identify a player.
 
+### Replay cache
+
+The first query that needs `actions` or `decisions` builds a compressed
+snapshot of the replay events. The app keeps one snapshot for the last
+workspace and game type, with a 96 MiB limit on compressed batches. The
+private file `poker.mcp-actions.arrow.zst` sits beside the database, outside
+Mimir database exports. It contains hand and player identifiers, actions
+and amounts. It contains no raw histories, hole cards, names, notes, SQL or
+query results. Compression does not encrypt it.
+
+After a normal restart, the app checks the database identity, workspace,
+game type, format, stat version, data revision and checksum before reuse.
+On an append, the next read replays just the newly imported hands when
+the current process has a complete change log and the counts agree.
+An incomplete log, unmatched revision or damaged file requires a fresh
+snapshot. Oversized exports still stream in full without caching. Switching
+MCP off or resetting hand data clears the cache. A cache write failure does
+not prevent analysis. The isolated worker still gets a read-only snapshot
+and no access to the file.
+
 ## Python and JSON Lines
 
 Run the [Python example](../../sdk/python/example.py) with the absolute path

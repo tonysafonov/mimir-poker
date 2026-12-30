@@ -3,27 +3,25 @@ from __future__ import annotations
 
 import json
 import multiprocessing
-from threading import Lock, Timer
+from threading import Timer
 import time
 
 import pyarrow as pa
 
+from app import data_generation
 from app.concurrency import try_heavy_slot
 from app.db import get_read_cursor
 from app.duck import finish
 from app.session_scope import hands_scope, hp_scope
+from app.study import revision
 
+from . import action_cache
 from .catalog import TOURNAMENTS, catalog, describe
 from .contracts import Describe, TIMEOUT_MS
 from .decisions import ACTIONS_TYPES, DECISIONS_SQL, action_rows
 from .errors import Denied, MESSAGES
 from .sandbox import dependencies, worker
 
-# One transient cache, bounded across all clients and keyed by data fingerprint and scope.
-# No histories or live cursors survive the export.
-_CACHE_BYTES = 96 * 1024**2
-_cache_lock = Lock()
-_cache = None
 _EXPORT_SECONDS = 45
 _TYPES = {'VARCHAR': pa.string(), 'DOUBLE': pa.float64(), 'INTEGER': pa.int32(), 'BOOLEAN': pa.bool_()}
 _ACTION_SCHEMA = pa.schema([(key, _TYPES[value]) for key, value in ACTIONS_TYPES.items()])
@@ -91,15 +89,17 @@ def _batches(db, sql, args):
             yield _encode(batch)
 
 
-def _action_batches(db, workspace_id, session_type, deadline):
+def _action_batches(db, workspace_id, session_type, deadline, added=None):
     # Only the application process sees the serialized replay and original history.
     # Joining through both workspace and hand prevents duplicate room IDs crossing scopes.
+    restriction = 'AND hp.hand_id IN (SELECT unnest(?))' if added is not None else ''
+    args = [workspace_id, added, workspace_id] if added is not None else [workspace_id, workspace_id]
     sql = f"""
         WITH seats AS (
             SELECT hp.hand_id, list(p.username) AS names, list(hp.player_id) AS ids,
                    any_value(hp.h2n_seq) AS blob
             FROM hand_players hp JOIN players p ON p.id=hp.player_id
-            WHERE hp.workspace_id=? AND {hp_scope(session_type)}
+            WHERE hp.workspace_id=? AND {hp_scope(session_type)} {restriction}
             GROUP BY hp.hand_id
         )
         SELECT h.id, h.raw_text, h.site_id, s.names, s.ids, s.blob
@@ -107,7 +107,7 @@ def _action_batches(db, workspace_id, session_type, deadline):
         WHERE h.workspace_id=? AND {hands_scope(session_type)}
     """
     finish(db)
-    stream = db.sql(sql, params=[workspace_id, workspace_id]).to_arrow_reader(256)
+    stream = db.sql(sql, params=args).to_arrow_reader(256)
     rows = []
 
     def encode_rows():
@@ -132,29 +132,49 @@ def _action_batches(db, workspace_id, session_type, deadline):
             if len(rows) >= 16_384:
                 yield encode_rows()
                 rows.clear()
-    yield encode_rows()
+    if rows or added is None:
+        yield encode_rows()
 
 
 def _actions(db, preview, deadline):
-    global _cache
-    key = preview.revision, preview.scope['workspace_id'], preview.scope['session_type']
-    with _cache_lock:
-        hit = _cache if _cache and _cache[0] == key else None
-    if hit:
-        yield from hit[1]
+    workspace, game = preview.scope['workspace_id'], preview.scope['session_type']
+    scope = (preview.db_id, workspace, game)
+    generation = data_generation.current()
+    old = action_cache.lookup(scope, preview.revision, generation, preview.cache_epoch)
+    if old and old.revision == preview.revision:
+        yield from old.blocks
         return
-    size = 0
+
+    # Count in the same read transaction as the export. An append notification
+    # may race the commit or repeat an ID. Fall back if it cannot explain growth.
+    scoped = f'FROM hands h WHERE h.workspace_id=? AND {hands_scope(game)}'
+    hands = db.execute('SELECT count(*) ' + scoped, [workspace]).fetchall()[0][0]
+    added = None
     saved = []
-    for batch in _action_batches(db, **preview.scope, deadline=deadline):
-        size += len(batch)
-        if size <= _CACHE_BYTES:
-            saved.append(batch)
-        else:
-            saved.clear()
-        yield batch
-    if saved:
-        with _cache_lock:
-            _cache = key, saved
+    if old and hands >= old.hands:
+        changes = data_generation.changes_since(old.generation, workspace)
+        if changes is not None:
+            ids = []
+            if changes:
+                ids = [r[0] for r in db.execute('SELECT h.id ' + scoped +
+                       ' AND h.id IN (SELECT unnest(?))', [workspace, changes]).fetchall()]
+            if old.hands + len(ids) == hands:
+                added = ids
+                saved.extend(old.blocks)
+                yield from old.blocks
+
+    size = sum(map(len, saved))
+    if added is None or added:
+        for block in _action_batches(db, workspace, game, deadline, added):
+            size += len(block)
+            if size <= action_cache.LIMIT:
+                saved.append(block)
+            else:
+                saved.clear()
+            yield block
+    if saved and revision(db) == preview.revision:
+        entry = action_cache.Entry(scope, preview.revision, generation, hands, tuple(saved))
+        action_cache.publish(entry, preview.cache_epoch)
 
 
 def _export(pipe, preview, tables, deadline):

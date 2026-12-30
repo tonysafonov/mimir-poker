@@ -65,7 +65,9 @@
       with clients and providers. The switch survives a normal restart and stays tied to the
       original database and workspace. Mimir stores this choice locally outside exported backups.</p>
     <p>The app keeps the latest 20 operation names, times and statuses in memory until disabled.
-      Replay data may remain cached until replaced or the app closes. A study template stays in
+      A local cache beside the database keeps compressed actions, amounts and hand and player
+      identifiers across restarts. It is outside Mimir backups. Turning MCP off clears the cache.
+      A study template stays in
       the local profile until replaced or removed.</p>
 
     <h2 id="sharing">The website and shared hands</h2>
