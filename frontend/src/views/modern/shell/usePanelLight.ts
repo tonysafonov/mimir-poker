@@ -35,7 +35,7 @@ export function usePanelLight(ref: RefObject<HTMLElement | null>) {
         panel.style.setProperty('--light-x', light.x + 'px');
         panel.style.setProperty('--light-y', light.y + 'px');
         panel.style.setProperty('--pool-x', light.poolX + 'px');
-        panel.style.setProperty('--pool-power', light.power.toFixed(3));
+        panel.style.setProperty('--pool-power', String(light.power));
       });
       for (const panel of lit) if (!next.has(panel)) clear(panel);
       lit = next;
