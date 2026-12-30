@@ -123,14 +123,33 @@ export function review({ t, ru, file, demo }: Guide): Chapter {
       {
         id: 'stats', title: t('Stats and opportunities', 'Статистика и возможности'),
         body: <>
-          <p><a href={t('/stats', '/ru/stats')}>Mimir Open Stats</a>
+          <p>{t('In Stats choose a 3-Bet value. Read the action count and its opportunities. Three raises in 25 eligible decisions give 12%, even in a session of 500 hands. A dash means no opportunities. Zero means you had a chance and never took it.',
+            'В «Статистике» нажмите на значение 3-Bet. Проверьте число действий и возможностей. Три рейза в 25 подходящих ситуациях дают 12%, даже если за сессию сыграно 500 раздач. Прочерк означает, что возможностей не было. Ноль означает, что они были, но действие ни разу не выбрали.')}</p>
+          <figure>
+            <a href={demo}><img src={ru ? '/demo/stats-ru.webp' : '/demo/stats.webp'} loading="lazy" width="1440" height="900"
+              alt={t('Open the demo Stats grid with position columns', 'Открыть демо с таблицей статов по позициям')} /></a>
+            <figcaption>{t('Try a value in the demo. Action cells open details with ranges, boards, sizes and hands where available.',
+              'Попробуйте нажать на значение в демо. В деталях статов по действиям можно посмотреть доступные диапазоны, доски, сайзинги и раздачи.')}</figcaption>
+          </figure>
+          <details><summary>{t('Three common differences in sample size', 'Почему у статов разная выборка')}</summary>
+          <ul>
+            <li><strong>3-Bet Total</strong>{t(' counts a re-raise facing exactly one raise when re-raising is possible. An open, a call and your squeeze count here. The individual position cells exclude that squeeze, so their counts can sum to less.',
+              ' учитывает ререйз против одного рейза, когда можно повысить. Если после открытия был колл и вы сделали сквиз, он попадёт в Total. В ячейки по позициям сквиз не войдёт, поэтому сумма может быть меньше.')}</li>
+            <li><strong>VPIP / PFR.</strong> {t('A voluntary call or raise counts for VPIP. PFR counts raises where raising was possible. Calling a covering shove can count for VPIP without a PFR opportunity. Winning the blinds without acting adds neither opportunity.',
+              'Добровольный колл или рейз идёт в VPIP. Для PFR считаются рейзы в ситуациях, когда можно было повысить. Колл против покрывающего олл-ина попадёт в VPIP без возможности для PFR. Если все сфолдили до вашего BB, возможностей для обоих статов нет.')}</li>
+            <li><strong>WTSD / WWSF.</strong> {t('Among hands with a flop action, count showdowns or wins respectively. W$SD counts wins among those showdowns. A preflop all-in without flop action stays outside all three.',
+              'Среди раздач с действием на флопе считаются выходы на шоудаун и победы соответственно. W$SD показывает долю побед на этих шоудаунах. Префлоп-олл-ин без действия на флопе не войдёт ни в один из трёх статов.')}</li>
+          </ul>
+          </details>
+          <p>{t('Look up a stat', 'Найти стат в словаре')} · <a href="#cbet">{t('Continuation bet', 'Контбет')}</a> · <a href="#vs-cbet">{t('Facing a c-bet', 'Ответ на контбет')}</a> · <a href="#reraises">3-Bet</a> · <a href="#showdown">WTSD</a></p>
+          <p><a href={t('/docs/stats', '/ru/docs/stats')}>Mimir Open Stats</a>
             {t(' lists the formula, sample and examples for each stat.', ' показывает формулу, выборку и примеры для каждого стата.')}</p>
-          <h3>{t('Why do two c-bet stats both show 49%?', 'Почему два разных контбета показывают 49%?')}</h3>
+          <details><summary>{t('Why do two c-bet stats both show 49%?', 'Почему два разных контбета показывают 49%?')}</summary>
           <p>{t('In the desktop app, use the 2,000-hand sample and clear filters. In Stats → Open Stats, look up ',
             'В приложении откройте пример на 2 000 рук и сбросьте фильтры. В «Статистика → Open Stats» найдите ')}
-            <a href={t('/stats/cbet-flop', '/ru/stats/cbet-flop')}>{t('Flop C-Bet', 'контбет флопа')}</a>
+            <a href={t('/docs/stats/cbet-flop', '/ru/docs/stats/cbet-flop')}>{t('Flop C-Bet', 'контбет флопа')}</a>
             {t(' (30/61) and ', ' (30/61) и ')}
-            <a href={t('/stats/reports-cbet-flop', '/ru/stats/reports-cbet-flop')}>{t('Reports C-Bet', 'контбет отчётов')}</a>
+            <a href={t('/docs/stats/reports-cbet-flop', '/ru/docs/stats/reports-cbet-flop')}>{t('Reports C-Bet', 'контбет отчётов')}</a>
             {t(' (45/91). With whole percentages both round to 49%. Reports includes reraised pots. The first stat requires exactly one preflop raise.',
               ' (45/91). При округлении до целых оба дают 49%. Отчёты включают банки с ререйзом. Для первого стата нужен ровно один префлоп-рейз.')}</p>
           <ol>
@@ -141,24 +160,7 @@ export function review({ t, ru, file, demo }: Guide): Chapter {
           </ol>
           <p>{t('Open Stats checks the main value under the current Stats filters. A report may have a narrower selection. For reference entries, use the source report for actual figures.',
             'Open Stats проверяет основное значение с текущими фильтрами «Статистики». В отчёте выборка может быть уже. Для справочных карточек смотрите фактические числа в исходном отчёте.')}</p>
-          <h3>{t('Reading the sample', 'Как читать выборку')}</h3>
-          <p>{t('In Stats choose a 3-Bet value. Read the action count and its opportunities. Three raises in 25 eligible decisions give 12%, even in a session of 500 hands. A dash means no opportunities. Zero means you had a chance and never took it.',
-            'В «Статистике» нажмите на значение 3-Bet. Проверьте число действий и возможностей. Три рейза в 25 подходящих ситуациях дают 12%, даже если за сессию сыграно 500 раздач. Прочерк означает, что возможностей не было. Ноль означает, что они были, но действие ни разу не выбрали.')}</p>
-          <figure>
-            <a href={demo}><img src={ru ? '/demo/stats-ru.webp' : '/demo/stats.webp'} loading="lazy" width="1440" height="900"
-              alt={t('Open the demo Stats grid with position columns', 'Открыть демо с таблицей статов по позициям')} /></a>
-            <figcaption>{t('Try a value in the demo. Action cells open details with ranges, boards, sizes and hands where available.',
-              'Попробуйте нажать на значение в демо. В деталях статов по действиям можно посмотреть доступные диапазоны, доски, сайзинги и раздачи.')}</figcaption>
-          </figure>
-          <ul>
-            <li><strong>3-Bet Total</strong>{t(' counts a re-raise facing exactly one raise when re-raising is possible. An open, a call and your squeeze count here. The individual position cells exclude that squeeze, so their counts can sum to less.',
-              ' учитывает ререйз против одного рейза, когда можно повысить. Если после открытия был колл и вы сделали сквиз, он попадёт в Total. В ячейки по позициям сквиз не войдёт, поэтому сумма может быть меньше.')}</li>
-            <li><strong>VPIP / PFR.</strong> {t('A voluntary call or raise counts for VPIP. PFR counts raises where raising was possible. Calling a covering shove can count for VPIP without a PFR opportunity. Winning the blinds without acting adds neither opportunity.',
-              'Добровольный колл или рейз идёт в VPIP. Для PFR считаются рейзы в ситуациях, когда можно было повысить. Колл против покрывающего олл-ина попадёт в VPIP без возможности для PFR. Если все сфолдили до вашего BB, возможностей для обоих статов нет.')}</li>
-            <li><strong>WTSD / WWSF.</strong> {t('Among hands with a flop action, count showdowns or wins respectively. W$SD counts wins among those showdowns. A preflop all-in without flop action stays outside all three.',
-              'Среди раздач с действием на флопе считаются выходы на шоудаун и победы соответственно. W$SD показывает долю побед на этих шоудаунах. Префлоп-олл-ин без действия на флопе не войдёт ни в один из трёх статов.')}</li>
-          </ul>
-          <p>{t('Look up a stat', 'Найти стат в словаре')} · <a href="#cbet">{t('Continuation bet', 'Контбет')}</a> · <a href="#vs-cbet">{t('Facing a c-bet', 'Ответ на контбет')}</a> · <a href="#reraises">3-Bet</a> · <a href="#showdown">WTSD</a></p>
+          </details>
           <p>{t('In cash Stats, Reference values adds estimates for six-max. Edit reference values adjusts these bounds without changing your hands or counts. See the ',
             'В кэш-статистике «Ориентиры» показывают оценки для 6-max. Через «Изменить ориентиры» можно настроить границы без изменения выборок и расчётов. Подробнее в ')}
             <a href={file('docs/specs/H2N-COMPATIBLE-STATS.md')}>{t('counting rules', 'правилах подсчёта')}</a>.</p>

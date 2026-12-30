@@ -99,7 +99,7 @@ document.addEventListener('click', event => {
     event.preventDefault();
     document.getElementById('guide')!.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-  } else if (anchor.hash === location.hash) {
+  } else if (home && anchor.hash === location.hash) {
     // Reopening the current article from search or the drawer has no hashchange.
     event.preventDefault();
     navigate(true);
@@ -107,18 +107,23 @@ document.addEventListener('click', event => {
 });
 
 initTheme();
-initExamples();
-initSearch(sections, () => showMenu(false));
-initAssistant();
-contents.querySelector('details')!.open = false;
-for (const section of sections) {
-  section.querySelector('h2')!.setAttribute('aria-level', '1');
-  section.querySelectorAll<HTMLElement>('.body h3').forEach((heading, index) => {
-    heading.id ||= section.id + '-' + (index + 1);
-    heading.tabIndex = -1;
-    heading.setAttribute('aria-level', '2');
-  });
-}
+initSearch(() => showMenu(false));
+for (const group of contents.querySelectorAll('details')) group.open = false;
 root.classList.add('enhanced');
-window.addEventListener('hashchange', () => navigate(true));
-navigate(false);
+if (home) {
+  initExamples();
+  initAssistant();
+  for (const section of sections) {
+    section.querySelector('h2')!.setAttribute('aria-level', '1');
+    section.querySelectorAll<HTMLElement>('.body h3').forEach((heading, index) => {
+      heading.id ||= section.id + '-' + (index + 1);
+      heading.tabIndex = -1;
+      heading.setAttribute('aria-level', '2');
+    });
+  }
+  window.addEventListener('hashchange', () => navigate(true));
+  navigate(false);
+} else {
+  const active = contents.querySelector<HTMLElement>('[aria-current]');
+  if (active) contents.scrollTop = Math.max(0, active.offsetTop - contents.clientHeight * .7);
+}
