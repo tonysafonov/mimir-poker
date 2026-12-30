@@ -1,3 +1,4 @@
+import BarrelSection from './components/BarrelSection';
 import Nav from './components/Nav';
 import HeroSection from './components/HeroSection';
 import StatsSection from './components/StatsSection';
@@ -26,6 +27,7 @@ export default function LandingApp() {
           <StatsSection />
           <MigrationSection />
           <TourSection />
+          <BarrelSection />
           <LocalSection />
         </div>
         <SourceSection />

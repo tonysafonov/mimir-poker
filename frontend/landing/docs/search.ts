@@ -22,6 +22,7 @@ const topics: Record<string, string> = {
   coach: 'coach homework тренер домашнее задание',
   mcp: 'mcp codex claude desktop code cursor курсор ai connect setup server switch переключатель сервер настройка подключить ии мсп кодекс клод клауд снова просит код каждый раз подтверждение',
   approval: 'access revoke disconnect pairing permissions trust cancel отозвать доступ отключить разрешение сопряжение доверие',
+  barrels: 'third barrel triple barrel case study missed draw третий баррель три барреля кейс недоехавшее дро',
   prompts: 'prompts analysis coaching progress population overbet river nl2 промпт тренер анализ поля прогресс овербет ривер блеф',
   backup: 'backup restore updates бэкап бекап резервная копия восстановить базу обновление',
   troubleshooting: 'errors troubleshooting ошибки не работает проблемы',
