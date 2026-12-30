@@ -6,10 +6,10 @@ import { cn } from '@/lib/utils';
 import { DOCS_URL, LANG, PAGE_URL, tr, type Lang } from '../i18n';
 
 const LINKS = [
-  { href: '#migrate', label: tr('Switch', 'Переезд') },
-  { href: '#tour', label: tr('Live demo', 'Демо') },
-  { href: '#feedback', label: tr('Feedback', 'Обратная связь') },
-  { href: '#local', label: tr('Open source', 'Открытый код') },
+  { href: '#tour', label: tr('Replay', 'Реплеер') },
+  { href: '#parity', label: tr('Stats', 'Статистика') },
+  { href: '#barrel-case', label: tr('AI review', 'Разбор с ИИ') },
+  { href: '#migrate', label: tr('Import', 'Импорт') },
 ];
 
 const LANGS: Lang[] = ['en', 'ru'];

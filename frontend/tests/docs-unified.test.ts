@@ -10,7 +10,7 @@ for (const lang of ['ru', 'en'] as const) {
     const index = buildIndex(lang);
     const find = unifiedSearch(index, lang);
     const docs = DOCS_URL[lang];
-    assert.equal(index.guides.filter(g => !g.parentId).length, 29);
+    assert.equal(index.guides.filter(g => !g.parentId).length, 30);
     const glossary = new Set(index.guides.map(g => g.id));
     const ids = new Set(index.stats.map(s => s.id));
     for (const stat of openStats(lang)) {
@@ -27,7 +27,7 @@ for (const lang of ['ru', 'en'] as const) {
       ['how is flop cbet calculated', '/stats/cbet-flop'], ['расчёт контбета на флопе', '/stats/cbet-flop'],
       ['vpip', '#stat-summary-vpip'], ['формула VPIP', '/stats/vpip'], ['рфи', '/stats/reports-raise-first-in'],
       ['как загрузить руки', '#import'], ['первая тренировка', '#practice'], ['MCP', '#mcp'],
-      ['Open Stats', '/stats'], ['донк', '#stat-postflop-donk'],
+      ['third barrel', '#barrels'], ['Open Stats', '/stats'], ['донк', '#stat-postflop-donk'],
     ]) assert.equal(find(q)[0]?.href, docs + target, q);
     assert.deepEqual(find('qzxqzxqzx'), []);
   });

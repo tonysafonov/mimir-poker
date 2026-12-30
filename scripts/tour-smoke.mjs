@@ -25,6 +25,29 @@ try {
       await r.fulfill({ path: file });
     });
     page.setDefaultTimeout(15000);
+    // Check the self-contained landing first, then the full tracker demo below.
+    await page.goto('https://demo.invalid/' + (lang === 'ru' ? 'ru.html' : 'index.html'));
+    const tour = page.locator('#tour');
+    const stats = page.locator('#parity');
+    const choice = tour.getByRole('button', { name: /^(Fold|Фолд)$/ });
+    await choice.waitFor();
+    await choice.click();
+    await tour.getByText(/Your choice|Твой выбор/).waitFor();
+    await tour.getByRole('button', { name: /Next hand|Следующая раздача/ }).click();
+    await tour.getByText(/2\/6/).waitFor();
+    await stats.getByRole('button', { name: 'PFR' }).click();
+    await stats.getByText('21.4%', { exact: true }).waitFor();
+    assert.match(await stats.getByRole('link', { name: /PFR/ }).getAttribute('href'), /stats\/pfr$/);
+    await stats.locator('a[href="#tour"]').first().click();
+    await tour.getByText(/What counted|Что попало в стат/).waitFor();
+    await tour.getByRole('button', { name: /Jump to the river|Перейти к риверу/ }).click();
+    await choice.waitFor();
+    await page.setViewportSize({ width: 390, height: 844 });
+    // The table rescales in ResizeObserver after the desktop-to-phone switch.
+    await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth);
+    await tour.getByRole('button', { name: /^(Raise|Рейз)$/ }).click();
+    await tour.getByText(/Your choice|Твой выбор/).waitFor();
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('https://demo.invalid/');
     await page.evaluate(() => {
       window.misses = [];

@@ -1,40 +1,30 @@
-import { MessageSquare } from 'lucide-react';
-import { IconChip, Panel } from '@/components/ui/panel';
-import CommunityLinks, { type CommunityLabels } from '@/components/feedback/CommunityLinks';
+import { Github, Send } from 'lucide-react';
+import mascot from '@/assets/brand/mimir-mascot.webp';
+import { TELEGRAM_CHANNEL_URL } from '@/lib/community';
+import { REPO_URL } from '@/lib/electron';
 import { LANDING_ORIGIN } from '@/lib/hand-codec';
 import SiteFeedback from './SiteFeedback';
 import { tr } from '../i18n';
 
-function siteLabels(): CommunityLabels {
-  return {
-    'telegram-channel': { title: tr('Telegram channel', 'Канал в Telegram'), hint: tr('Releases and how the numbers are counted', 'Релизы и то, как считаются числа') },
-    'telegram-chat': { title: tr('Telegram chat', 'Чат в Telegram'), hint: tr('Questions, answered by players and the developer', 'Вопросы, отвечают игроки и разработчик') },
-    discussions: { title: 'GitHub Discussions', hint: tr('Questions and ideas, in English', 'Вопросы и идеи, на английском') },
-    issues: { title: 'GitHub Issues', hint: tr('Report bugs with fictional examples only', 'Сообщения об ошибках с вымышленными примерами') },
-  };
-}
-
 export default function CommunitySection() {
-  return (
-    <section id="feedback" aria-labelledby="feedback-title" className="scroll-mt-20 border-t border-border-subtle">
-      <div className="mx-auto grid w-full max-w-6xl gap-12 px-5 py-24 sm:px-8 lg:grid-cols-12">
-        <div className="flex flex-col gap-6 lg:col-span-5">
-          <IconChip><MessageSquare aria-hidden /></IconChip>
-          <div className="flex flex-col gap-4">
-            <h2 id="feedback-title" className="brand-title">{tr('Tell us what is missing.', 'Скажите, чего не хватает.')}</h2>
-            <p className="brand-lede">
-              {tr(
-                'Ask a question in Telegram or report a bug on GitHub. Use fictional examples only. Leave out real hands, databases and personal details.',
-                'Задайте вопрос в Telegram или сообщите об ошибке на GitHub. Используйте только вымышленные примеры. Не прикладывайте реальные раздачи, базы и личные данные.',
-              )}
-            </p>
-          </div>
-        </div>
-        <Panel as="div" padded={false} className="self-start p-6 lg:col-span-7">
-          {import.meta.env.VITE_SITE_FEEDBACK === 'true' && window.location.origin === LANDING_ORIGIN && <SiteFeedback />}
-          <CommunityLinks labels={siteLabels()} className="-mx-2" />
-        </Panel>
+  return <section id="feedback" className="landing-width">
+    <div className="mx-auto max-w-2xl">
+      <img className="float-right ml-4 size-20 object-contain sm:size-28" src={mascot} alt="" loading="lazy" />
+      <h2 className="brand-title">{tr('Why I built this', 'Зачем я вообще это сделал')}</h2>
+      <div className="mt-6 space-y-4 text-lg text-muted-foreground">
+        <p>{tr('Hi, I’m Anton. I play poker and write code.', 'Привет, я Антон. Играю в покер и пишу код.')}</p>
+        <p>{tr('I wanted to poke around my database, test a couple of ideas about the player pool and try reviewing hands with AI.',
+          'Как-то захотелось поковыряться в своей базе, проверить пару гипотез про поле и попробовать разобрать раздачи вместе с ИИ.')}</p>
+        <p>{tr('So I built a poker tracker.', 'В итоге написал покерный трекер.')}</p>
+        <p>{tr('I got a little carried away.', 'С тех пор немного увлёкся.')}</p>
+        <p>{tr('The code is on GitHub. I write about building Mimir and my poker experiments on Telegram.',
+          'Весь код на GitHub. Про разработку и эксперименты с покером пишу в Telegram.')}</p>
       </div>
-    </section>
-  );
+      <div className="mt-6 flex flex-wrap gap-6">
+        <a className="landing-link" href={REPO_URL}><Github size={18} />GitHub</a>
+        {TELEGRAM_CHANNEL_URL && <a className="landing-link" href={TELEGRAM_CHANNEL_URL}><Send size={18} />Telegram</a>}
+      </div>
+      {import.meta.env.VITE_SITE_FEEDBACK === 'true' && window.location.origin === LANDING_ORIGIN && <SiteFeedback />}
+    </div>
+  </section>;
 }

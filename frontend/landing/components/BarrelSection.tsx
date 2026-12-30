@@ -2,39 +2,42 @@ import { ArrowRight } from 'lucide-react';
 import { DOCS_URL, LANG, tr } from '../i18n';
 
 export default function BarrelSection() {
-  return (
-    <section aria-labelledby="barrel-title" className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-2">
-      <div className="flex flex-col gap-4">
-        <h2 id="barrel-title" className="brand-title">{tr('Would you fire a third barrel?', 'Поставить третий баррель?')}</h2>
-        <p className="brand-lede">{tr(
-          'One player asked how often opponents fold on the river after calling twice. Follow the review with your AI assistant over MCP, then replay a decision in Mimir before you see how you played it.',
-          'Игрок спросил, как часто соперники фолдят на ривере после двух коллов. Повторите разбор со своим ИИ через MCP, а затем откройте раздачу в Mimir и примите решение вслепую.',
+  const docs = DOCS_URL[LANG];
+  return <section id="barrel-case" className="landing-width landing-pair">
+    <div className="landing-copy">
+      <h2 className="brand-title">{tr('Talk to your database', 'С базой теперь можно разговаривать')}</h2>
+      <p className="brand-lede">{tr(
+        'Connect Codex or Claude to Mimir. Ask about your game, check the answer against your hands and push back if something looks off.',
+        'Подключи Codex или Claude к Mimir. Спроси про свою игру, проверь ответ по раздачам. Если что-то не сходится, поспорь.',
+      )}</p>
+      <a className="landing-link" href={docs + '#barrels'}>{tr('See the third barrel analysis', 'Посмотреть разбор третьего барреля')} <ArrowRight size={16} /></a>
+      <p className="text-sm text-muted-foreground">{tr(
+        'MCP is off by default. When enabled, local clients can read the whole selected workspace and send results to their providers. ',
+        'По умолчанию MCP выключен. После включения локальные клиенты могут читать всю выбранную базу и отправлять результаты своим провайдерам. ',
+      )}<a className="text-highlight hover:underline" href={docs + '#mcp'}>{tr('Connection guide', 'Как подключить')}</a></p>
+    </div>
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-muted-foreground">{tr('Translated excerpts from a real NL2–NL10 review · Anonymised', 'Из реального разбора NL2–NL10 · Данные обезличены')}</p>
+      <blockquote className="ml-6 rounded-2xl rounded-br-sm bg-primary/15 p-5">
+        <strong className="text-sm text-highlight">{tr('Player', 'Игрок')}</strong>
+        <p className="mt-1">{tr(
+          'but I thought my 27% and 40% were a pool exploit and I could bet bigger for value and bluff cheaply, these are the micros',
+          'но я думал что мои 27% и 40% это эскплойт поля и я могу добиртаь жирнее и белфовать за дешево, это же микролимиты',
         )}</p>
-        <a href={DOCS_URL[LANG] + '#barrels'} className="inline-flex items-center gap-2 self-start font-semibold text-highlight hover:underline">
-          {tr('See all five prompts and answers', 'Посмотреть пять запросов и ответов')} <ArrowRight className="size-4" aria-hidden />
-        </a>
-      </div>
-      <div className="brand-panel brand-quiet flex flex-col gap-4 p-6">
-        <h3 className="text-xl font-semibold">{tr('River folds in a real player pool', 'Фолды поля на ривере')}</h3>
-        <p className="text-muted-foreground">{tr('Turn bet 65–80% of the pot, river bet 70–100%. Only the flop filter changes.',
-          'Ставка на тёрне 65–80% банка, на ривере 70–100%. Меняем только фильтр флопа.')}</p>
-        {[[30, 3, 6], [35, 18, 24]].map(([upper, folds, bets]) => {
-          const rate = folds / bets * 100;
-          return <div key={upper}>
-            <div className="mb-2 flex flex-wrap justify-between gap-1 tabular-nums">
-              <span>{tr('Flop', 'Флоп')} 25–{upper}%</span>
-              <strong>{folds} {tr('of', 'из')} {bets} · {rate}%</strong>
-            </div>
-            <div className="h-2 overflow-hidden rounded-full bg-border-subtle" aria-hidden>
-              <div className="h-full rounded-full bg-highlight" style={{ width: rate + '%' }} />
-            </div>
-          </div>;
-        })}
-        <p className="text-sm text-muted-foreground">{tr(
-          'Anonymised NL2–NL10 results. The larger sample includes the first six bets. Even 24 bets leave plenty of uncertainty.',
-          'Обезличенные данные NL2–NL10. Первые шесть ставок входят в выборку из 24. Даже этого мало для уверенного прогноза.',
+      </blockquote>
+      <blockquote className="mr-4 border-l-2 border-highlight/50 pl-5">
+        <strong className="text-sm text-highlight">Codex</strong>
+        <p className="mt-1">{tr(
+          'Yes, that’s a reasonable hypothesis for NL10. In my last review I jumped too quickly from predictable sizing to calling it a mistake.',
+          'Да, это разумная гипотеза для NL10. В прошлом разборе я слишком быстро перешёл от предсказуемости сайзинга к выводу об ошибке.',
         )}</p>
-      </div>
-    </section>
-  );
+      </blockquote>
+      <details className="landing-details"><summary>{tr('What changed after checking all stakes?', 'А что показала проверка по всем лимитам?')}</summary>
+        <blockquote className="mt-3">{tr(
+          'I checked the whole NL2–NL10 database through Mimir MCP. After this investigation I’d reconsider my initial recommendation to balance your sizing.',
+          'Проверил всю базу NL2–NL10 через Mimir MCP. И после этого исследования я бы пересмотрел свою первоначальную рекомендацию балансировать твои сайзинги.',
+        )}</blockquote>
+      </details>
+    </div>
+  </section>;
 }
