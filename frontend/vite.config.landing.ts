@@ -1,10 +1,13 @@
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, type Connect, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 import { existsSync, readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { bundledPackages } from './scripts/bundled-packages'
+import { buildIndex } from './landing/docs/build-index'
+import { statsPages } from './landing/stats/pages'
+import { renderGuide } from './landing/docs/guide'
 import { REPO_URL } from './src/lib/electron'
 
 const rootPkg = JSON.parse(readFileSync(path.resolve(__dirname, '../package.json'), 'utf-8'))
@@ -24,15 +27,74 @@ function sourceUrl() {
   return `${REPO_URL}/tree/${revision}`
 }
 
-/** Dev server: /ru opens the Russian entry, as vercel.json's rewrite does in production. */
-const ruRoute: Plugin = {
-  name: 'landing-ru-route',
-  configureServer(server) {
-    server.middlewares.use((req, _res, next) => {
-      if (req.url === '/ru' || req.url === '/ru/' || req.url?.startsWith('/ru?')) req.url = '/ru.html' + (req.url.split('?')[1] ? `?${req.url.split('?')[1]}` : '')
-      next()
-    })
-  },
+// Keep local routes identical to Vercel. Render the entire guide into each HTML
+// entry so anchors, browser search and the instructions work without JavaScript.
+const pages = new Map([['/ru', '/ru.html'], ['/docs', '/docs.html'], ['/ru/docs', '/docs-ru.html']])
+
+function landingPages(source: string): Plugin {
+  const stats = statsPages(source, rootPkg.version)
+  const indexes = new Map([['/docs/search-index.json', JSON.stringify(buildIndex('en'))],
+    ['/ru/docs/search-index.json', JSON.stringify(buildIndex('ru'))]])
+  const route = (preview: boolean): Connect.NextHandleFunction => (req, res, next) => {
+    const url = req.url ?? ''
+    const pathname = url.split('?')[0]
+    const key = pathname.replace(/\/$/, '')
+    const index = indexes.get(key)
+    if (index && !preview) {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8')
+      res.end(index)
+      return
+    }
+    const old = key.match(/^\/(ru\/)?stats(?:\/([a-z0-9-]+))?$/)
+    if (old) {
+      res.writeHead(308, { Location: '/' + (old[1] ?? '') + 'docs/stats' + (old[2] ? '/' + old[2] : '') + url.slice(pathname.length) })
+      res.end()
+      return
+    }
+    const page = pages.get(key)
+    if (page) req.url = page + url.slice(pathname.length)
+    else if (stats.has(key)) req.url = (preview ? key + '.html' : '/stats.html') + url.slice(pathname.length)
+    else if (/^\/(?:ru\/)?docs\/stats\/[^.]+$/.test(key)) {
+      res.statusCode = 404
+      res.end('Not found')
+      return
+    }
+    next()
+  }
+  return {
+    name: 'landing-pages',
+    configureServer(server) {
+      server.middlewares.use(route(false))
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(route(true))
+    },
+    // Bundle styles and scripts once, then reuse their hashed paths on every static page.
+    generateBundle: {
+      order: 'post',
+      handler(_options, bundle) {
+        const entry = bundle['stats.html']
+        if (entry?.type !== 'asset' || typeof entry.source !== 'string') this.error('Missing stats template')
+        const template = entry.source
+        for (const [route, data] of indexes) {
+          this.emitFile({ type: 'asset', fileName: route.slice(1), source: data })
+        }
+        for (const [route, render] of stats) {
+          this.emitFile({ type: 'asset', fileName: route.slice(1) + '.html', source: render(template) })
+        }
+        delete bundle['stats.html']
+      },
+    },
+    transformIndexHtml(html, { filename, server, originalUrl }) {
+      if (server && html.includes('<!--stats-body-->')) {
+        const key = originalUrl?.split('?')[0].replace(/\/$/, '') ?? ''
+        return (stats.get(key) ?? stats.get('/docs/stats')!)(html)
+      }
+      if (!html.includes('<!--guide-->')) return
+      const lang = filename.endsWith('docs-ru.html') ? 'ru' : 'en'
+      return html.replace('<!--guide-->', () => renderGuide(lang, source, rootPkg.version))
+    },
+  }
 }
 
 export default defineConfig(({ command }) => {
@@ -40,11 +102,13 @@ export default defineConfig(({ command }) => {
   return {
     root: path.resolve(__dirname, 'landing'),
     base: '/',
+    server: { proxy: process.env.MIMIR_DEMO_TARGET ? { '/api/demo': process.env.MIMIR_DEMO_TARGET } : undefined },
     define: {
+      __DEMO_API__: Boolean(process.env.MIMIR_DEMO_TARGET || process.env.MIMIR_LIVE_DEMO === '1'),
       __APP_VERSION__: JSON.stringify(rootPkg.version),
       __LANDING_SOURCE__: JSON.stringify(source),
     },
-    plugins: [ruRoute, react(), tailwindcss(), bundledPackages(source)],
+    plugins: [landingPages(source), react(), tailwindcss(), bundledPackages(source)],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),
@@ -58,6 +122,9 @@ export default defineConfig(({ command }) => {
         input: {
           main: path.resolve(__dirname, 'landing/index.html'),
           ru: path.resolve(__dirname, 'landing/ru.html'),
+          docs: path.resolve(__dirname, 'landing/docs.html'),
+          stats: path.resolve(__dirname, 'landing/stats.html'),
+          docsRu: path.resolve(__dirname, 'landing/docs-ru.html'),
           demo: path.resolve(__dirname, 'landing/demo.html'),
         },
       },

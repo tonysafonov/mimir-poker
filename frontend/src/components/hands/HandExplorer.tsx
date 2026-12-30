@@ -125,8 +125,7 @@ const actionsWidth = (base: number, street: Street, expanded: ReadonlySet<Street
  * the result, "NL2", "call · raise 4.5".
  */
 function handColumns(openTag: (id: number) => void, expanded: ReadonlySet<Street>, toggle: (s: Street) => void, fixedPlayerId?: number, tournament = false) {
-  const amount = (v: number) => handMoney(v, tournament);
-  const unit = tournament ? t('chips') : '$';
+  const unit = tournament ? t('chips') : t('Money');
   const moneyDigits = tournament ? 0 : 2;
   const potCell = (street: Street, has: (h: HandSummary) => boolean, pot: (h: HandSummary) => number) =>
     function PotCell({ row }: { row: { original: HandSummary } }) {
@@ -246,7 +245,7 @@ function handColumns(openTag: (id: number) => void, expanded: ReadonlySet<Street
       header: t('Won'),
       size: tournament ? 96 : 80,
       meta: { numeric: true, tone: 'money', moneyDigits, className: 'text-sm font-semibold' },
-      cell: (i) => amount(i.getValue()),
+      cell: (i) => handMoney(i.getValue(), tournament, i.row.original.stakes),
     }),
     // Hand2Note's Won in blinds (shown instead of Won when the hand view's "amount won in blinds"
     // is on; we have no hand view settings, so it is a column of the picker, hidden by default).
@@ -263,7 +262,7 @@ function handColumns(openTag: (id: number) => void, expanded: ReadonlySet<Street
       header: t('EV Diff.'),
       size: 80,
       meta: { numeric: true, tone: 'money', moneyDigits, title: t('Won minus all-in EV ({unit}): a lucky all-in is positive', { unit }), className: 'text-sm' },
-      cell: (i) => { const v = i.getValue(); return v === null ? '' : amount(v); },
+      cell: (i) => { const v = i.getValue(); return v === null ? '' : handMoney(v, tournament, i.row.original.stakes); },
     }),
     col.accessor('played_at', {
       header: t('Date'),

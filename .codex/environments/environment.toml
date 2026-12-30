@@ -1,0 +1,26 @@
+version = 1
+name = "Mimir Poker"
+
+[setup]
+script = "bash scripts/codex.sh setup"
+
+[setup.win32]
+script = ""
+
+[[actions]]
+name = "Worktree preview"
+icon = "run"
+command = "bash scripts/codex.sh preview"
+platform = "darwin"
+
+[[actions]]
+name = "Backend (fast)"
+icon = "test"
+command = "bash scripts/codex.sh test"
+platform = "darwin"
+
+[[actions]]
+name = "Frontend and Electron"
+icon = "test"
+command = "bash scripts/codex.sh frontend"
+platform = "darwin"

@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mimir-poker-client"
+version = "2.0.0"
+description = "Query a scoped local Mimir Poker database through the v2 helper"
+requires-python = ">=3.10"
+license = {text = "AGPL-3.0-only"}
+
+[tool.setuptools]
+packages = ["mimir_poker"]

@@ -5,6 +5,8 @@ copyright: Copyright © 2025-2026 Anton Safonov
 
 publish:
   provider: github
+  owner: tonysafonov
+  repo: mimir-poker
 
 afterPack: scripts/check-packaged-notices.cjs
 

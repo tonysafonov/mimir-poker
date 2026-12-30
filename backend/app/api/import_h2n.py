@@ -113,7 +113,7 @@ def import_h2n_database(
         return _stream_source(
             lambda: _batches(paths), total, 1, workspace_id, pre_errors=details,
             additional_errors=errors - len(details), date_from=date_from, date_to=date_to,
-            on_end=spool.cleanup,
+            on_end=spool.cleanup, import_source="h2n",
         )
     except BaseException as exc:
         spool.cleanup()

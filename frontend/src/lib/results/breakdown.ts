@@ -10,7 +10,8 @@
 import type { SplitRow, SplitType } from '@/lib/reports/types';
 import { stackLabel } from '@/lib/reports/steps';
 import type { TournamentGroupBy } from '@/lib/tournaments/types';
-import { grouped, moneyTone, plural, signed, signedGrouped, signedUsdGrouped } from '@/lib/format';
+import type { CashUnit } from './graph-prefs';
+import { grouped, moneyTone, plural, signed, signedGrouped, signedMoneyGrouped } from '@/lib/format';
 import { SPOT_SAMPLE_WORDS, spotSampleState, type SpotSampleState } from '@/lib/spots/row';
 import { rateTone, type AnswerTone } from './answer';
 import { st, t } from '@/lib/i18n';
@@ -103,7 +104,7 @@ export function storeBreakdown(key: BreakdownKey, tournament: boolean): void {
 // ── Rows ───────────────────────────────────────────────────────────────────────────────────
 
 /** The unit of a row's result column: the cash graph's money or bb; tournament hands always bb. */
-export type RowUnit = 'usd' | 'bb';
+export type RowUnit = CashUnit;
 
 export interface BreakdownRowView {
   key: string;
@@ -177,7 +178,7 @@ export function breakdownRows(rows: readonly SplitRow[], unit: RowUnit, type: Sp
     const state = spotSampleState(hands);
     const muted = state === 'thin' || state === 'none';
     const range = rowRange(row);
-    const money = unit === 'usd' ? num(v.won) : rate === null ? null : (rate * hands) / 100;
+    const money = unit !== 'bb' ? num(v.won) : rate === null ? null : (rate * hands) / 100;
     const ev = num(v.ev_bb100);
     const words = SPOT_SAMPLE_WORDS[state];
     return {
@@ -189,8 +190,8 @@ export function breakdownRows(rows: readonly SplitRow[], unit: RowUnit, type: Sp
       rateText: rate === null ? NO_VALUE : signed(rate, rate !== 0 && Math.abs(rate) < 10 ? 2 : 1),
       rateTone: rate === null ? 'subtle' : rateTone(rate, range, state),
       range,
-      result: money === null ? NO_VALUE : unit === 'usd' ? signedUsdGrouped(money) : t('{bb} bb', { bb: signedGrouped(money, 1) }),
-      resultTone: money === null || muted ? 'subtle' : moneyTone(money, unit === 'usd' ? 2 : 1),
+      result: money === null ? NO_VALUE : unit !== 'bb' ? signedMoneyGrouped(money, unit.toUpperCase()) : t('{bb} bb', { bb: signedGrouped(money, 1) }),
+      resultTone: money === null || muted ? 'subtle' : moneyTone(money, unit !== 'bb' ? 2 : 1),
       evRate: ev === null ? NO_VALUE : signed(ev, ev !== 0 && Math.abs(ev) < 10 ? 2 : 1),
       state,
       muted,

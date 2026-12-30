@@ -5,7 +5,7 @@
 import { Trophy } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Panel, PanelHeader } from '@/components/ui/panel';
-import { duration, formatMediumDate, formatSessionDate, grouped, pct, signedGrouped, signedUsdGrouped, toneClass, winningsTone } from '@/lib/format';
+import { duration, formatMediumDate, formatSessionDate, grouped, pct, signedGrouped, signedMoneyGrouped, toneClass, winningsTone } from '@/lib/format';
 import { bestFinish, bestTournament, finalTables, finishText } from '@/lib/home/highlight';
 import { moneyIn } from '@/lib/home/tournament-curve';
 import type { CareerFacts } from '@/lib/home/types';
@@ -73,7 +73,7 @@ export default function HighlightPanel({ view, facts, rows, currency, hideMoney 
       {view === 'cash' && (s ? (
         <Headline
           title={formatSessionDate(s.start)}
-          amount={hideMoney || s.won === null ? `${signedGrouped(s.won_bb, 1)} bb` : signedUsdGrouped(s.won)}
+          amount={hideMoney || s.won === null ? `${signedGrouped(s.won_bb, 1)} bb` : signedMoneyGrouped(s.won, s.currency ?? undefined)}
           detail={hideMoney || s.won === null ? null : `${signedGrouped(s.won_bb, 1)} bb`}
           tone={s.won_bb}
           lines={[t('{hands} hands · {time} · EV {ev} bb', { hands: grouped(s.hands), time: duration(s.duration_s), ev: signedGrouped(s.won_ev_bb, 1) })]}

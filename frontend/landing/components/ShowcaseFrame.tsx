@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ExternalLink, Maximize2, Minimize2 } from 'lucide-react';
+import { liveDemo } from '../demo/mode';
 import { MISS_MESSAGE } from '../demo/messages';
 import { LANG, tr } from '../i18n';
 
@@ -75,7 +76,6 @@ export default function ShowcaseFrame({ screen, still, alt, height = 860, captio
     <div ref={box} className="flex flex-col gap-2">
       {phone ? (
         <>
-          {caption && <p className="text-sm text-muted-foreground">{caption}</p>}
           {/* Full size in a tab of its own, where a pinch zooms in: the desktop screen is small here */}
           <a href={still} target="_blank" rel="noopener" className="block">
             <img src={still} alt={alt} loading="lazy" className="w-full rounded-card border border-border-subtle" />
@@ -129,13 +129,15 @@ export default function ShowcaseFrame({ screen, still, alt, height = 860, captio
       )}
       <p className="text-center text-xs text-subtle-foreground">
         {phone
-          ? tr('Tap the picture to see it full size. On a computer this is the live app.', 'Нажмите на снимок, чтобы рассмотреть его. На компьютере здесь живое приложение.')
+          ? tr('Tap the picture to see it full size. On a computer this is the live app.', 'Нажми на снимок, чтобы увеличить. На компьютере здесь работает полное демо.')
+          : liveDemo
+            ? tr('Fictional cash hands only. Imports and external connections are off.', 'Только учебные кэш-раздачи. Импорт и внешние подключения отключены.')
           : offPath
             ? tr(
                 'Some views are missing from the recording. The demo may show a broader sample instead.',
                 'В демо записаны не все варианты. Иногда вы увидите более широкую выборку.',
               )
-            : tr('Try a different tab to start a fresh demo.', 'Перейдите на другую вкладку, чтобы начать демо заново.')}
+            : tr('Changes aren’t saved in the demo.', 'Изменения в демо не сохраняются.')}
       </p>
     </div>
   );

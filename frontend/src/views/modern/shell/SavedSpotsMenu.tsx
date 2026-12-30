@@ -28,7 +28,7 @@ import { useWorkspace, type Checkpoint } from '@/contexts/WorkspaceContext';
 import { getHands, getHeroes } from '@/lib/api';
 import { spotTreeOptions } from '@/lib/focus/api';
 import { SPOTS_PATH, focusStartRequest, focusTreeRequest, rankFocus } from '@/lib/focus/rank';
-import { FOCUS_HIDDEN } from '@/lib/screens';
+import StudyLink from '../training/StudyLink';
 import { formatCheckpointDateTime, formatDateTime, grouped, handCount, plural, signed, toneClass, winningsTone } from '@/lib/format';
 import { pillLabel, type ModernFilter } from '@/lib/modern/filter';
 import { targetLabel } from '@/lib/players/target';
@@ -383,6 +383,7 @@ function DetailsTab({ spot, update, onShare, onClose }: { spot: SavedSpot; updat
         {SESSION_WORDS[spot.session_type]}: {spot.steps.map(pillLabel).join(' · ')}
       </p>
       <div className="flex items-center gap-2">
+        <StudyLink spot={spot} onOpen={onClose} />
         <Button size="sm" variant="outline" onClick={onShare}><Share2 aria-hidden />{t('Share…')}</Button>
         {deleting ? (
           <>
@@ -579,7 +580,7 @@ function NoteDialog({ doc, onClose }: { doc: SavedSpotsDoc; onClose: () => void 
             <Field label={t('Keep')} hint={t('What stays as it is, one per line.')}>
               <Textarea value={keep} rows={3} onChange={(e) => setKeep(e.target.value)} />
             </Field>
-            {sessionType === 'cash' && !FOCUS_HIDDEN && (
+            {sessionType === 'cash' && (
               <div>
                 <Button size="sm" variant="outline" disabled={busy} onClick={() => void addFocusKeep()}>{t("Add Focus's Keep list")}</Button>
               </div>

@@ -4,6 +4,7 @@
  * facts), captions.
  * Run: cd frontend && npx tsx --test tests/replayer.test.ts
  */
+import { quizLimits } from '../src/mcp/quiz';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { STAGE, boardGeometry, seatGeometry, stageScale, type Rect } from '../src/components/hands/replayer/seatLayout';
@@ -273,4 +274,20 @@ test('snapshots carry each seat\'s player id (seat facts, FIELD.md §15.1); none
   assert.deepEqual(buildSnapshots(base)[0].players.map((p) => p.player_id), [null, null, null, null, null, null]);
   const shared = decodeHand(encodeHand(withIds))!;
   assert.deepEqual(buildSnapshots(shared)[0].players.map((p) => p.player_id), [null, null, null, null, null, null]);
+});
+
+test('quiz: blinds, free checks, raise totals and capped all-in calls', () => {
+  const steps = buildSnapshots(hand());
+  const at = (n: number) => quizLimits(steps.slice(0, n + 1));
+  assert.deepEqual(at(0), { high: 1, call: 1, min: 2, max: 120, canBet: true });
+  const flop = steps.findIndex(s => s.street === 'flop');
+  assert.deepEqual(at(flop), { high: 0, call: 0, min: 1, max: 117.5, canBet: true });
+  const raised = hand();
+  raised.actions[10] = { ...raised.actions[10], action: 'raise', amount_bb: 7 };
+  const decision = () => quizLimits(buildSnapshots(raised).slice(0, flop + 4));
+  assert.deepEqual(decision(), { high: 7, call: 5, min: 12, max: 117.5, canBet: true });
+  raised.actions[10].is_all_in = true;
+  raised.players[4].stack_bb = 7.5;
+  assert.equal(decision().call, 3);
+  assert.equal(decision().canBet, false);
 });

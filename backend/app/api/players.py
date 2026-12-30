@@ -3,6 +3,7 @@ from pydantic import BaseModel
 from typing import Optional
 import math
 
+from app.cash_currency import CASH_CURRENCY
 from app.session_scope import hp_scope, session_query
 from app.db import get_db, db_lock, get_read_cursor, get_hero_player_id
 from app.player_classification import PFR_HIT, PFR_OPP, VPIP_HIT, VPIP_OPP, pct_sql
@@ -56,6 +57,7 @@ class PlayerSummary(BaseModel):
     # the stored hand_players.h2n_won_from_ref where its reference seat is the user's; see
     # `_money_sql`). Tournament: tournament count and Chip EV per tournament. Null for the
     # other session type.
+    currency: str | None = None
     won_ev: float | None = None
     bb100_ev: float | None = None
     won_from_hero: float | None = None
@@ -212,7 +214,7 @@ def list_players(
     players = []
     for r in rows:
         color_tag, site, cls = extra.get(r[0], (None, None, None))
-        won_ev, won_from_hero, tournaments, chip_ev_t = money.get(r[0], (None, None, None, None))
+        won_ev, won_from_hero, tournaments, chip_ev_t, currency = money.get(r[0], (None,) * 5)
         players.append(PlayerSummary(
             id=r[0],
             username=r[1],
@@ -227,7 +229,7 @@ def list_players(
             site=site,
             reg=r[9],
             marker=resolve_marker(rules, color_tag, cls),
-            won_ev=won_ev,
+            won_ev=won_ev, currency=currency,
             bb100_ev=bb100.get(r[0]) if session == "cash" else None,
             won_from_hero=won_from_hero,
             tournaments=tournaments,
@@ -331,12 +333,14 @@ def _money_sql(cond: list[str], session: str) -> str:
         cols = ("NULL::DOUBLE AS won_ev, NULL::DOUBLE AS won_from_hero, "
                 "COUNT(DISTINCT h.tournament_id) AS tournaments, "
                 "SUM(COALESCE(hp.won_ev_chips, hp.won_chips, 0)) "
-                "/ NULLIF(COUNT(DISTINCT h.tournament_id), 0) AS chip_ev_t")
+                "/ NULLIF(COUNT(DISTINCT h.tournament_id), 0) AS chip_ev_t, NULL AS currency")
     else:
-        cols = (f"SUM({_EV})::DOUBLE AS won_ev, "
-                "SUM(CASE WHEN hp.player_id <> hu.player_id AND hp.h2n_vs_seat = hu.seat "
-                "THEN COALESCE(hp.h2n_won_from_ref, 0) ELSE 0 END)::DOUBLE AS won_from_hero, "
-                "NULL::BIGINT AS tournaments, NULL::DOUBLE AS chip_ev_t")
+        same = f"MIN({CASH_CURRENCY}) = MAX({CASH_CURRENCY})"
+        cols = (f"CASE WHEN {same} THEN SUM({_EV})::DOUBLE END AS won_ev, "
+                f"CASE WHEN {same} THEN SUM(CASE WHEN hp.player_id <> hu.player_id AND hp.h2n_vs_seat = hu.seat "
+                "THEN COALESCE(hp.h2n_won_from_ref, 0) ELSE 0 END)::DOUBLE END AS won_from_hero, "
+                "NULL::BIGINT AS tournaments, NULL::DOUBLE AS chip_ev_t, "
+                f"CASE WHEN {same} THEN MIN({CASH_CURRENCY}) END AS currency")
     return (f"SELECT hp.player_id, {cols} FROM hand_players hp "
             f"JOIN hands h ON h.id = hp.hand_id AND h.workspace_id = hp.workspace_id {hu} "
             f"WHERE {' AND '.join(cond)} GROUP BY hp.player_id")
@@ -446,8 +450,8 @@ def _player_list_rows(db, workspace_id: int, search: str | None, types: list[str
     _range("COALESCE(a.vpip_pct - a.pfr_pct, 0)", flt.gap_min, flt.gap_max, post, pparams)
     if session == "cash":
         _range("a.bb100_ev", flt.bb100_ev_min, flt.bb100_ev_max, post, pparams)
-        _range("COALESCE(m.won_ev, 0)", flt.won_ev_min, flt.won_ev_max, post, pparams)
-        _range("COALESCE(m.won_from_hero, 0)", flt.won_from_hero_min, flt.won_from_hero_max,
+        _range("m.won_ev", flt.won_ev_min, flt.won_ev_max, post, pparams)
+        _range("m.won_from_hero", flt.won_from_hero_min, flt.won_from_hero_max,
                post, pparams)
     else:
         _range("COALESCE(m.tournaments, 0)", flt.tournaments_min, flt.tournaments_max,
@@ -566,13 +570,13 @@ def _player_list_rows(db, workspace_id: int, search: str | None, types: list[str
     # the money columns of the page's players (cheap: their rows only)
     mcond = ["hp.workspace_id = ?", hp_scope(session, "hp"), VALID_SQL,
              "hp.player_id = ANY(?::INTEGER[])"]
-    for pid, won_ev, wfh, tourn, chip in db.execute(
+    for pid, won_ev, wfh, tourn, chip, currency in db.execute(
             _money_sql(mcond, session), [workspace_id, users, workspace_id, player_ids]).fetchall():
         extra["money"][pid] = (
             round(float(won_ev), 2) if won_ev is not None else None,
             round(float(wfh), 2) if wfh is not None else None,
             int(tourn) if tourn is not None else None,
-            round(float(chip), 2) if chip is not None else None,
+            round(float(chip), 2) if chip is not None else None, currency,
         )
     return rows, total, extra
 

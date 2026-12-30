@@ -46,7 +46,7 @@ import type { SessionType } from '@/lib/players/types';
 import { spotQuery } from '@/lib/reports/queries';
 import type { ReportQuery } from '@/lib/reports/types';
 import { sessionsListQueryOf } from '@/lib/review/scope';
-import { FOCUS_HIDDEN, FOCUS_PATH } from '@/lib/screens';
+import { FOCUS_PATH } from '@/lib/screens';
 import type { SessionRow } from '@/lib/sessions/types';
 import { tournamentFocusQuery } from '@/lib/tournaments/api';
 import { sessionsList, useFilterNavigate, useHandOff, useModernFilter } from '../filter/FilterContext';
@@ -245,11 +245,9 @@ export default function HomeScreen() {
         {badges.length > 0 ? <BadgeCabinet badges={badges} fresh={fresh} /> : <Skeleton className="h-40 w-full rounded-card" />}
       </div>
 
-      {!FOCUS_HIDDEN && (
-        <Link to={FOCUS_PATH} className="flex items-center gap-1 justify-self-end text-sm lg:col-start-2 text-highlight outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
-          {t('See what to work on')} <ArrowRight className="size-4" aria-hidden />
-        </Link>
-      )}
+      <Link to={FOCUS_PATH} className="flex items-center gap-1 justify-self-end text-sm lg:col-start-2 text-highlight outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
+        {t('See what to work on')} <ArrowRight className="size-4" aria-hidden />
+      </Link>
 
       {sharing && card && <ShareCardDialog card={card} hideMoney={hideMoney} onClose={() => setSharing(false)} />}
     </div>

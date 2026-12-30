@@ -1,3 +1,4 @@
+from app.cash_currency import CASH_CURRENCY, single_currency
 from app.duck import fetch_arrow
 from fastapi import APIRouter, Query
 from app.session_scope import HP_CASH
@@ -184,13 +185,14 @@ def graph_series(db, where: str, params: list, last_n: int | None = None,
                f"+ CAST({_RAKE} AS DOUBLE) * {rate}")]
     deltas = ", ".join(f"{expr} AS d{i}" for i, (_, expr) in enumerate(series))
     base = (f"SELECT {deltas}, h.played_at AS played_at, h.id AS hid, "
-            "CAST(h.bb_amount AS DOUBLE) AS bba "
+            "CAST(h.bb_amount AS DOUBLE) AS bba, "
+            f"CASE WHEN hp.is_tournament THEN 'chips' ELSE {CASH_CURRENCY} END AS currency "
             "FROM hand_players hp JOIN hands h ON hp.hand_id = h.id "
             f"AND hp.workspace_id = h.workspace_id WHERE {where}")
     if last_n:
         base = f"{base} ORDER BY h.played_at DESC, h.id DESC LIMIT {int(last_n)}"
     cols = ", ".join(f"d{i}" for i in range(len(series)))
-    query = (f"SELECT {cols}, played_at, bba, "
+    query = (f"SELECT {cols}, played_at, bba, currency, "
              "COALESCE(epoch_us(played_at) - LAG(epoch_us(played_at)) OVER w "
              f"> {_SESSION_GAP_US}, TRUE) AS sess_start "
              f"FROM ({base}) WINDOW w AS (ORDER BY played_at, hid) ORDER BY played_at, hid")
@@ -200,22 +202,27 @@ def graph_series(db, where: str, params: list, last_n: int | None = None,
         return GraphResponse(points=[], sessions=[], variance=None, hands=0)
 
     played = t.column("played_at")
-    cums = [pc.cumulative_sum(t.column(i)) for i in range(len(series))]
+    # Use all filtered hands before sampling. Never accumulate mixed money, even for
+    # extrema detection: an invalid currency line must not affect the bb graph.
+    currency = single_currency(pc.unique(t.column("currency")).to_pylist())
+    cums = {i: pc.cumulative_sum(t.column(i)) for i, (name, _) in enumerate(series)
+            if currency or name.endswith("_bb")}
     rb = len(_GRAPH_SERIES)
-    extra = _bonus_deltas(played.to_pylist(), t.column("bba").to_pylist(), bonuses or [])
+    matching = [b for b in bonuses or [] if b.get("currency", "USD") == currency]
+    extra = _bonus_deltas(played.to_pylist(), t.column("bba").to_pylist(), matching) if matching else None
     if extra is not None:
         for k, d in ((rb, extra[1]), (rb + 1, extra[0])):
             cums[k] = pc.add(cums[k], pc.cumulative_sum(pa.array(d, pa.float64())))
     # Every drawn line's cumulative arrays (bb and money): where the highs and lows sit.
-    idx = chart_indices([cums[i] for i in (*_DRAWN, rb, rb + 1)], n, max_points)
+    idx = chart_indices([cums[i] for i in (*_DRAWN, rb, rb + 1) if i in cums], n, max_points)
     take = pa.array(idx, pa.int64())
     # `+ 0.0`: the loop started from 0.0, so a leading -0.0 delta printed as 0.0 there.
-    values = [[v + 0.0 for v in pc.take(c, take).to_pylist()] for c in cums]
+    values = {k: [v + 0.0 for v in pc.take(c, take).to_pylist()] for k, c in cums.items()}
     when = [p.isoformat() for p in pc.take(played, take).to_pylist()]
     names = [name for name, _ in series]
     points = [
         GraphPoint(hand_number=i + 1, played_at=when[j],
-                   **{name: round(values[k][j], 2) for k, name in enumerate(names)})
+                   **{name: round(values[k][j], 2) if k in values else None for k, name in enumerate(names)})
         for j, i in enumerate(idx)
     ]
 
@@ -246,7 +253,7 @@ def graph_series(db, where: str, params: list, last_n: int | None = None,
             n=n,
         )
 
-    return GraphResponse(points=points, sessions=sessions, variance=variance, hands=n)
+    return GraphResponse(points=points, sessions=sessions, variance=variance, hands=n, currency=currency)
 
 
 class _GraphCache:
@@ -500,7 +507,7 @@ def get_breakdown(
 
     base_cte = f"""{last_n_cte}
     {',' if last_n_cte else 'WITH'} base AS (
-        SELECT h.game_mode, h.stakes, h.bb_amount, hp.position,
+        SELECT h.game_mode, h.stakes, h.bb_amount, hp.position, {CASH_CURRENCY} AS currency,
                strftime({calendar_sql(day_start)}, '%Y-%m') AS month,
                COALESCE(hp.won_bb, 0) AS won_bb_v,
                COALESCE(hp.won, 0) AS won_usd_v,
@@ -520,9 +527,9 @@ def get_breakdown(
         f"""{base_cte}
         SELECT game_mode, stakes, bb_amount, COUNT(*),
                SUM(won_bb_v), SUM(won_usd_v), SUM(ev_bb_v),
-               SUM(rake_bb_v), SUM(rake_usd_v), SUM(jackpot_bb_v), SUM(jackpot_usd_v)
+               SUM(rake_bb_v), SUM(rake_usd_v), SUM(jackpot_bb_v), SUM(jackpot_usd_v), currency
         FROM base
-        GROUP BY game_mode, stakes, bb_amount
+        GROUP BY game_mode, stakes, bb_amount, currency
         ORDER BY bb_amount ASC, game_mode ASC
         """, params,
     ).fetchall()
@@ -531,6 +538,7 @@ def get_breakdown(
     for r in stakes_rows:
         n = int(r[3]); wb = float(r[4]); eb = float(r[6])
         by_stakes.append(StakeBreakdown(
+            currency=r[-1],
             game_mode=r[0], stakes=r[1], bb_amount=float(r[2]), hands=n,
             won_bb=round(wb, 2), won_usd=round(float(r[5]), 2), ev_bb=round(eb, 2),
             rake_bb=round(float(r[7]), 2), rake_usd=round(float(r[8]), 2),
@@ -543,8 +551,8 @@ def get_breakdown(
     month_rows = db.execute(
         f"""{base_cte}
         SELECT month, COUNT(*), SUM(won_bb_v), SUM(won_usd_v), SUM(ev_bb_v),
-               SUM(rake_bb_v), SUM(rake_usd_v), SUM(jackpot_bb_v), SUM(jackpot_usd_v)
-        FROM base GROUP BY month ORDER BY month DESC
+               SUM(rake_bb_v), SUM(rake_usd_v), SUM(jackpot_bb_v), SUM(jackpot_usd_v), currency
+        FROM base GROUP BY month, currency ORDER BY month DESC, currency
         """, params,
     ).fetchall()
 
@@ -552,6 +560,7 @@ def get_breakdown(
     for r in month_rows:
         n = int(r[1]); wb = float(r[2]); eb = float(r[4])
         by_month.append(MonthBreakdown(
+            currency=r[-1],
             month=r[0], hands=n,
             won_bb=round(wb, 2), won_usd=round(float(r[3]), 2), ev_bb=round(eb, 2),
             rake_bb=round(float(r[5]), 2), rake_usd=round(float(r[6]), 2),
@@ -565,19 +574,17 @@ def get_breakdown(
     pos_rows = db.execute(
         f"""{base_cte}
         SELECT position, COUNT(*), SUM(won_bb_v), SUM(won_usd_v), SUM(ev_bb_v),
-               SUM(rake_bb_v), SUM(rake_usd_v), SUM(jackpot_bb_v), SUM(jackpot_usd_v)
-        FROM base GROUP BY position
+               SUM(rake_bb_v), SUM(rake_usd_v), SUM(jackpot_bb_v), SUM(jackpot_usd_v), currency
+        FROM base GROUP BY position, currency ORDER BY currency
         """, params,
     ).fetchall()
 
-    pos_map = {r[0]: r for r in pos_rows}
     by_position = []
-    for pos in pos_order:
-        r = pos_map.get(pos)
-        if not r:
-            continue
+    for r in sorted((r for r in pos_rows if r[0] in pos_order), key=lambda r: pos_order.index(r[0])):
+        pos = r[0]
         n = int(r[1]); wb = float(r[2]); eb = float(r[4])
         by_position.append(PositionBreakdown(
+            currency=r[-1],
             position=pos, hands=n,
             won_bb=round(wb, 2), won_usd=round(float(r[3]), 2), ev_bb=round(eb, 2),
             rake_bb=round(float(r[5]), 2), rake_usd=round(float(r[6]), 2),

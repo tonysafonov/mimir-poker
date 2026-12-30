@@ -1507,7 +1507,6 @@ def compute_hands(db, stat: _Stat, player_id, workspace_id: int, filters: tuple[
     if username is None:
         return CellHands(cell_id=stat.cell_id, total=0, offset=offset, limit=limit)
     target = _as_target(player_id)
-    names = target_usernames(db, target)    # player id -> username (an alias: several)
     join = ""
     if action is not None:
         scope = _heat_scope(stat, player_id, workspace_id, filters, action, classes)
@@ -1592,6 +1591,13 @@ def compute_hands(db, stat: _Stat, player_id, workspace_id: int, filters: tuple[
                                     tail_params=[limit, offset])
             page = db.execute(sql, params).fetchall()
 
+    rows = [row for row, _, _ in hand_page(db, workspace_id, target, page, stat.street)]
+    return CellHands(cell_id=stat.cell_id, total=total, offset=offset, limit=limit, rows=rows)
+
+
+def hand_page(db, workspace_id: int, target: Target, page: list, street: int):
+    """Render the scoped page once. Keep the sequence available to explain its decision."""
+    names = target_usernames(db, target)
     page_ids = [r[0] for r in page]
     raw = _fetch_raw(db, workspace_id, page_ids)
     marked_set: set = set()     # (hand id, player id): an alias's rows are its accounts'
@@ -1601,21 +1607,20 @@ def compute_hands(db, stat: _Stat, player_id, workspace_id: int, filters: tuple[
                                         [r[0] for r in page if r[9] == pid])
         marked_set |= {(h, pid) for h in ms}
         tags_map.update({(h, pid): t for h, t in tm.items()})
-    rows: list[HandRow] = []
     for hid, played_at, stakes, site_id, pos, won, won_bb, ev_bb, bb_amount, row_pid in page:
         raw_text, raw_site = raw.get(hid, (None, None))
         won = None if won is None else float(won)
         won_bb = None if won_bb is None else float(won_bb)
         ev_bb = None if ev_bb is None else float(ev_bb)
         bb_amount = None if bb_amount is None else float(bb_amount)
-        row = None
+        row = seq = name = None
         err = None
         if raw_text:
             try:
                 parsed, seq = _parse(raw_text, raw_site)
                 name = names.get(row_pid)
                 if name is not None and name in seq.index:
-                    row = build_row(parsed, seq, name, stat.street)
+                    row = build_row(parsed, seq, name, street)
                 else:
                     err = "player not in hand"
             except Exception as e:  # keep the row so the list length stays right
@@ -1642,8 +1647,7 @@ def compute_hands(db, stat: _Stat, player_id, workspace_id: int, filters: tuple[
         row.player_id = row_pid
         row.marked = (hid, row_pid) in marked_set
         row.tags = [TagRef(**t) for t in tags_map.get((hid, row_pid), [])]
-        rows.append(row)
-    return CellHands(cell_id=stat.cell_id, total=total, offset=offset, limit=limit, rows=rows)
+        yield row, seq if not err else None, name
 
 
 # ── "Without all-ins" second number ──────────────────────────────────────

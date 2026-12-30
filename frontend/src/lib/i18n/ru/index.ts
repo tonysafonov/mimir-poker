@@ -2,6 +2,7 @@
 import type { Dictionary } from '..';
 import shell from './shell';
 import focus from './focus';
+import study from './study';
 import spots from './spots';
 import ranges from './ranges';
 import sessions from './sessions';
@@ -11,6 +12,7 @@ import hands from './hands';
 import reports_ui from './reports-ui';
 import reports_model from './reports-model';
 import stats from './stats';
+import openStats from './open-stats';
 import statsReading from './stats-reading';
 import players from './players';
 import opponents from './opponents';
@@ -28,6 +30,7 @@ import feedback from './feedback';
 const entries: Dictionary = {
   ...shell,
   ...focus,
+  ...study,
   ...spots,
   ...ranges,
   ...sessions,
@@ -38,6 +41,7 @@ const entries: Dictionary = {
   ...reports_model,
   ...stats,
   ...statsReading,
+  ...openStats,
   ...players,
   ...opponents,
   ...fieldComposition,

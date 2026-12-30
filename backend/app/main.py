@@ -17,7 +17,8 @@ from app.db import (
 )
 from app.api import import_hands, import_h2n, import_tracker, stats, reports, settings, hands, cash_drop, sessions, session_types, players, population, workspaces, checkpoints, compare, identities
 from app.api import general
-from app.api import general_popup
+from app.api import study as study_api
+from app.api import general_popup, general_audit
 from app.api import reports_lite
 from app.api import heroes as heroes_api
 from app.api import app_settings as app_settings_api
@@ -32,6 +33,8 @@ from app.api import tournament_focus as tournament_focus_api
 from app.api import spot_tree as spot_tree_api
 from app.api import saved_spots as saved_spots_api
 from app.api import home as home_api
+from app.api import platform as platform_api
+from app.platform import action_cache
 from app.api import opponents as opponents_api
 from app.api import field_bets as field_bets_api
 from app.api import field_more as field_more_api
@@ -39,6 +42,7 @@ from app.api import names as names_api
 from app.api import money as money_api
 from app import auto_import
 from app import bet_facts_backfill
+from app.api import study_journal, study_practice
 from app import data_version
 from app.local_access import LocalAccess
 
@@ -171,6 +175,8 @@ app.add_middleware(DataVersionMiddleware)
 # Reject untrusted clients before any request can open the database, even for health.
 app.add_middleware(LocalAccess, desktop_port=_port, token=os.getenv("OHM_SESSION_TOKEN"))
 
+app.include_router(study_practice.router, prefix="/api/study", tags=["study"])
+app.include_router(study_journal.router, prefix="/api/study", tags=["study"])
 app.include_router(import_hands.router, prefix="/api")
 app.include_router(import_h2n.router, prefix="/api")
 app.include_router(import_tracker.router, prefix="/api")
@@ -189,6 +195,7 @@ app.include_router(compare.router, prefix="/api", tags=["compare"])
 app.include_router(identities.router, prefix="/api", tags=["identities"])
 app.include_router(general.router, prefix="/api", tags=["general"])
 app.include_router(general_popup.router, prefix="/api", tags=["general"])
+app.include_router(general_audit.router, prefix="/api", tags=["general"])
 app.include_router(reports_lite.router, prefix="/api", tags=["reports"])
 app.include_router(heroes_api.router, prefix="/api", tags=["heroes"])
 app.include_router(app_settings_api.router, prefix="/api", tags=["settings"])
@@ -200,6 +207,7 @@ app.include_router(tournaments_api.router, prefix="/api", tags=["tournaments"])
 app.include_router(tournament_focus_api.router, prefix="/api", tags=["tournaments"])
 app.include_router(spot_tree_api.router, prefix="/api", tags=["reports"])
 app.include_router(saved_spots_api.router, prefix="/api", tags=["spots"])
+app.include_router(platform_api.router, prefix="/api", tags=["platform"])
 app.include_router(home_api.router, prefix="/api", tags=["home"])
 app.include_router(opponents_api.router, prefix="/api", tags=["opponents"])
 app.include_router(field_bets_api.router, prefix="/api", tags=["field"])
@@ -207,6 +215,7 @@ app.include_router(field_more_api.router, prefix="/api", tags=["field"])
 app.include_router(names_api.router, prefix="/api", tags=["names"])
 app.include_router(money_api.router, prefix="/api", tags=["money"])
 app.include_router(damaged_hands_api.router, prefix="/api", tags=["hands"])
+app.include_router(study_api.router, prefix="/api/study/v1", tags=["study"])
 app.include_router(unsupported_hands_api.router, prefix="/api", tags=["hands"])
 
 
@@ -231,6 +240,7 @@ def startup():
         threading.Thread(target=_open_db_in_background, daemon=True, name="db-convert").start()
     else:
         get_db()
+        action_cache.remember_startup()
         # Bet facts of hands imported before they existed (FIELD.md §6.3); after get_db, which
         # ran the stat-version check. With a pending conversion the converting thread starts it.
         bet_facts_backfill.start()

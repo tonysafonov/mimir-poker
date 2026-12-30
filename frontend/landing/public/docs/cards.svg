@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 245">
+<defs>
+<pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="#5390fc"/></pattern>
+<pattern id="cross" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 0L9 9M0 9L9 0" stroke="#fff" opacity=".38" stroke-width=".75"/></pattern>
+<radialGradient id="fade"><stop offset=".23" stop-color="white"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="blue" x2="1" y2="1"><stop stop-color="#62b7ff"/><stop offset="1" stop-color="#1344d9"/></linearGradient>
+<linearGradient id="paper" x2=".6" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#e1efff"/></linearGradient>
+<mask id="f"><rect width="360" height="245" fill="url(#fade)"/></mask>
+<g id="chip" stroke="#1549c1" stroke-width="1.3">
+<path d="M-40 0v9a40 20 0 0 0 80 0V0" fill="#2865f8"/>
+<path d="M-32 12v9m20-3v10m24-10v10m20-16v9" stroke="#e2f2ff" stroke-width="8"/>
+<ellipse rx="40" ry="20" fill="#1965ff"/><ellipse rx="35" ry="17.5" stroke-width="6" fill="none" stroke="#ecf6ff" stroke-dasharray="8.4 12.8"/>
+<ellipse rx="27" ry="13.5" fill="#d9eeff"/><ellipse rx="23" ry="11.5" fill="white" stroke="#6299ff"/><path d="M0 -8C-4 -5 -14 -2 -14 1Q-13 7 -2 4L-5 7H5L2 4Q13 7 14 1C14 -2 4 -5 0 -8" fill="#296fff" stroke="none"/>
+</g>
+</defs>
+<rect width="360" height="245" mask="url(#f)" fill="url(#dots)" opacity=".8"/>
+<g fill="none" stroke="#6a9df6" stroke-width=".85">
+<path d="M12 136L244 16M6 170L312 18M82 225L350 91M50 69L309 203M83 42L349 177M30 110L272 232" opacity=".52" stroke-dasharray="3 4"/>
+<path d="M61 50v14m7-7H54M309 49v14m7-7h-14M124 208v12m-6-6h12M24 154v10m-5-5h10"/>
+</g>
+<path d="M40 140l112 72 168-88-128-84z" fill="#306aff" opacity=".12"/>
+<g transform="matrix(.92 .36 -.77 .62 186 23)" stroke="#0a49db" stroke-width="1.5">
+<rect y="6" width="129" height="187" rx="10" fill="#9cc6ff"/><rect width="129" height="187" rx="10" fill="white"/><rect x="5" y="5" width="119" height="177" rx="7" fill="url(#blue)"/><rect x="9" y="9" width="111" height="169" rx="6" fill="url(#cross)" stroke="white"/>
+</g>
+<g transform="matrix(.85 .57 -1 .43 217 50)" stroke="#2456c6" stroke-width="1.5">
+<rect x="4" y="4" width="130" height="178" rx="9" fill="#6da6ff"/><rect x="2" y="2" width="130" height="178" rx="9" fill="white"/><rect width="130" height="178" rx="9" fill="url(#paper)"/>
+<rect x="5" y="5" width="120" height="168" rx="6" fill="none" stroke="#bddaff" stroke-width="1"/>
+<g font-family="Georgia,serif" font-size="30" font-weight="bold" fill="#124fd5" stroke="none"><text x="10" y="33">A</text><text transform="translate(120 145) rotate(180)">A</text><text x="21" text-anchor="middle" y="51" font-size="19">♠</text><text transform="translate(109 127) rotate(180)" text-anchor="middle" font-size="19">♠</text></g>
+<svg x="24" y="47" width="82" height="82" viewBox="0 0 32 32" stroke="none"><path fill="url(#blue)" d="M16 1.8C12.2 6.6 3.6 10.6 3.6 17.6c0 3.9 2.9 6.6 6.6 6.6 2.1 0 3.8-.9 4.8-2.3v.5c0 2.9-1.4 5.3-4 6.8h10c-2.6-1.5-4-3.9-4-6.8v-.5c1 1.4 2.7 2.3 4.8 2.3 3.7 0 6.6-2.7 6.6-6.6C28.4 10.6 19.8 6.6 16 1.8Z"/><path fill="white" d="M9.2 16.6Q16 9.6 22.8 16.6 16 23.6 9.2 16.6Z"/><circle cx="16" cy="16.6" r="2.6" fill="#2176ff"/></svg>
+</g>
+<g transform="translate(268 152)"><ellipse cy="36" rx="46" ry="21" opacity=".16" fill="#256aff"/><use href="#chip" y="20"/><use href="#chip" y="10"/><use href="#chip"/></g>
+<use href="#chip" x="74" y="171"/>
+</svg>

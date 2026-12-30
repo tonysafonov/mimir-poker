@@ -1,0 +1,2115 @@
+{
+  "version": 41,
+  "cells": {
+    "summary.hands.Total": {
+      "kind": "summary",
+      "rules": []
+    },
+    "summary.bb100.Total": {
+      "kind": "summary",
+      "rules": []
+    },
+    "summary.vpip.Total": {
+      "kind": "action",
+      "rules": [
+        "V01"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "BTN R3"
+        ],
+        [
+          "BTN",
+          "BTN F"
+        ],
+        [
+          "BB",
+          "BTN F, SB F"
+        ]
+      ]
+    },
+    "summary.pfr.Total": {
+      "kind": "action",
+      "rules": [
+        "V02"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "BTN R3"
+        ],
+        [
+          "BTN",
+          "BTN F"
+        ],
+        [
+          "BB",
+          "BTN F, SB F"
+        ]
+      ]
+    },
+    "preflop.open_raise.Total": {
+      "kind": "action",
+      "rules": [
+        "P01"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN F"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO R3, BTN C"
+        ]
+      ]
+    },
+    "preflop.open_raise.EP": {
+      "kind": "action",
+      "rules": [
+        "P01"
+      ],
+      "examples": [
+        [
+          "EP",
+          "UTG F, EP R3, MP F, CO F, BTN F"
+        ],
+        [
+          "EP",
+          "UTG F, EP F, MP F, CO F, BTN F"
+        ],
+        [
+          "EP",
+          "UTG R3, EP C, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.open_raise.MP": {
+      "kind": "action",
+      "rules": [
+        "P01"
+      ],
+      "examples": [
+        [
+          "MP",
+          "EP F, MP R3, CO F, BTN F"
+        ],
+        [
+          "MP",
+          "EP F, MP F, CO F, BTN F"
+        ],
+        [
+          "MP",
+          "EP R3, MP C, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.open_raise.CO": {
+      "kind": "action",
+      "rules": [
+        "P01"
+      ],
+      "examples": [
+        [
+          "CO",
+          "EP F, MP F, CO R3, BTN F"
+        ],
+        [
+          "CO",
+          "EP F, MP F, CO F, BTN F"
+        ],
+        [
+          "CO",
+          "EP F, MP R3, CO C, BTN F"
+        ]
+      ]
+    },
+    "preflop.open_raise.BTN": {
+      "kind": "action",
+      "rules": [
+        "P01"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN F"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO R3, BTN C"
+        ]
+      ]
+    },
+    "preflop.open_raise.SB": {
+      "kind": "action",
+      "rules": [
+        "P01"
+      ],
+      "examples": [
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN F, SB R3"
+        ],
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN F, SB F"
+        ],
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN R3, SB C"
+        ]
+      ]
+    },
+    "preflop.open_raise.BB": {
+      "kind": "action",
+      "rules": [
+        "P01"
+      ],
+      "examples": [
+        [
+          "BB",
+          "EP F, MP F, CO F, BTN F, SB C, BB R3"
+        ],
+        [
+          "BB",
+          "EP F, MP F, CO F, BTN F, SB C, BB X"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C"
+        ]
+      ]
+    },
+    "preflop.fold_to_3bet.Total": {
+      "kind": "action",
+      "rules": [
+        "P03"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3, SB F, BB R9, BTN F"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3, SB F, BB R9, BTN C"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.fold_to_3bet.EP": {
+      "kind": "action",
+      "rules": [
+        "P03"
+      ],
+      "examples": [
+        [
+          "EP",
+          "UTG F, EP R3, MP F, CO F, BTN F, SB F, BB R9, EP F"
+        ],
+        [
+          "EP",
+          "UTG F, EP R3, MP F, CO F, BTN F, SB F, BB R9, EP C"
+        ],
+        [
+          "EP",
+          "UTG F, EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.fold_to_3bet.MP": {
+      "kind": "action",
+      "rules": [
+        "P03"
+      ],
+      "examples": [
+        [
+          "MP",
+          "EP F, MP R3, CO F, BTN F, SB F, BB R9, MP F"
+        ],
+        [
+          "MP",
+          "EP F, MP R3, CO F, BTN F, SB F, BB R9, MP C"
+        ],
+        [
+          "MP",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.fold_to_3bet.CO": {
+      "kind": "action",
+      "rules": [
+        "P03"
+      ],
+      "examples": [
+        [
+          "CO",
+          "EP F, MP F, CO R3, BTN F, SB F, BB R9, CO F"
+        ],
+        [
+          "CO",
+          "EP F, MP F, CO R3, BTN F, SB F, BB R9, CO C"
+        ],
+        [
+          "CO",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.fold_to_3bet.BTN": {
+      "kind": "action",
+      "rules": [
+        "P03"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3, SB F, BB R9, BTN F"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3, SB F, BB R9, BTN C"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.fold_to_3bet.SB": {
+      "kind": "action",
+      "rules": [
+        "P03"
+      ],
+      "examples": [
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN F, SB R3, BB R9, SB F"
+        ],
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN F, SB R3, BB R9, SB C"
+        ],
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN F, SB F"
+        ]
+      ]
+    },
+    "preflop.fold_to_3bet.BB": {
+      "kind": "action",
+      "rules": [
+        "P03"
+      ],
+      "examples": [
+        [
+          "BB",
+          "EP F, MP F, CO F, BTN F, SB C, BB R3, SB R9, BB F"
+        ],
+        [
+          "BB",
+          "EP F, MP F, CO F, BTN F, SB C, BB R3, SB R9, BB C"
+        ],
+        [
+          "BB",
+          "BTN F, SB F"
+        ]
+      ]
+    },
+    "preflop.call_open_raise.Total": {
+      "kind": "action",
+      "rules": [
+        "P06"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "EP F, MP F, CO R3, BTN C"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO R3, BTN F"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.call_open_raise.EP": {
+      "kind": "action",
+      "rules": [
+        "P06"
+      ],
+      "examples": [
+        [
+          "EP",
+          "UTG R3, EP C, MP F, CO F, BTN F"
+        ],
+        [
+          "EP",
+          "UTG R3, EP F, MP F, CO F, BTN F"
+        ],
+        [
+          "EP",
+          "UTG F, EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.call_open_raise.MP": {
+      "kind": "action",
+      "rules": [
+        "P06"
+      ],
+      "examples": [
+        [
+          "MP",
+          "EP R3, MP C, CO F, BTN F"
+        ],
+        [
+          "MP",
+          "EP R3, MP F, CO F, BTN F"
+        ],
+        [
+          "MP",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.call_open_raise.CO": {
+      "kind": "action",
+      "rules": [
+        "P06"
+      ],
+      "examples": [
+        [
+          "CO",
+          "EP F, MP R3, CO C, BTN F"
+        ],
+        [
+          "CO",
+          "EP F, MP R3, CO F, BTN F"
+        ],
+        [
+          "CO",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.call_open_raise.BTN": {
+      "kind": "action",
+      "rules": [
+        "P06"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "EP F, MP F, CO R3, BTN C"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO R3, BTN F"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.call_open_raise.SB": {
+      "kind": "action",
+      "rules": [
+        "P06"
+      ],
+      "examples": [
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN R3, SB C"
+        ],
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN R3, SB F"
+        ],
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN F, SB F"
+        ]
+      ]
+    },
+    "preflop.call_open_raise.BB": {
+      "kind": "action",
+      "rules": [
+        "P06"
+      ],
+      "examples": [
+        [
+          "BB",
+          "EP F, MP F, CO F, BTN F, SB R3, BB C"
+        ],
+        [
+          "BB",
+          "EP F, MP F, CO F, BTN F, SB R3, BB F"
+        ],
+        [
+          "BB",
+          "BTN F, SB F"
+        ]
+      ]
+    },
+    "preflop.three_bet.Total": {
+      "kind": "action",
+      "rules": [
+        "P07"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "EP F, MP F, CO R3, BTN R9"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO R3, BTN C"
+        ],
+        [
+          "BTN",
+          "BTN R100, SB F, BB C"
+        ]
+      ]
+    },
+    "preflop.three_bet.EP": {
+      "kind": "action",
+      "rules": [
+        "P08"
+      ],
+      "examples": [
+        [
+          "EP",
+          "UTG R3, EP R9, MP F, CO F, BTN F"
+        ],
+        [
+          "EP",
+          "UTG R3, EP C, MP F, CO F, BTN F"
+        ],
+        [
+          "EP",
+          "UTG F, EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.three_bet.MP": {
+      "kind": "action",
+      "rules": [
+        "P08"
+      ],
+      "examples": [
+        [
+          "MP",
+          "EP R3, MP R9, CO F, BTN F"
+        ],
+        [
+          "MP",
+          "EP R3, MP C, CO F, BTN F"
+        ],
+        [
+          "MP",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.three_bet.CO": {
+      "kind": "action",
+      "rules": [
+        "P08"
+      ],
+      "examples": [
+        [
+          "CO",
+          "EP F, MP R3, CO R9, BTN F"
+        ],
+        [
+          "CO",
+          "EP F, MP R3, CO C, BTN F"
+        ],
+        [
+          "CO",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.three_bet.BTN": {
+      "kind": "action",
+      "rules": [
+        "P08"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "EP F, MP F, CO R3, BTN R9"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO R3, BTN C"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.three_bet.SB": {
+      "kind": "action",
+      "rules": [
+        "P08"
+      ],
+      "examples": [
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN R3, SB R9"
+        ],
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN R3, SB C"
+        ],
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN F, SB F"
+        ]
+      ]
+    },
+    "preflop.three_bet.BB": {
+      "kind": "action",
+      "rules": [
+        "P08"
+      ],
+      "examples": [
+        [
+          "BB",
+          "EP F, MP F, CO F, BTN F, SB R3, BB R9"
+        ],
+        [
+          "BB",
+          "EP F, MP F, CO F, BTN F, SB R3, BB C"
+        ],
+        [
+          "BB",
+          "BTN F, SB F"
+        ]
+      ]
+    },
+    "preflop.three_bet_ip.Total": {
+      "kind": "action",
+      "rules": [
+        "P09"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "EP F, MP F, CO R3, BTN R9"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO R3, BTN C"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.three_bet_ip.EP": {
+      "kind": "action",
+      "rules": [
+        "P08"
+      ],
+      "examples": [
+        [
+          "EP",
+          "UTG R3, EP R9, MP F, CO F, BTN F"
+        ],
+        [
+          "EP",
+          "UTG R3, EP C, MP F, CO F, BTN F"
+        ],
+        [
+          "EP",
+          "UTG F, EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.three_bet_ip.MP": {
+      "kind": "action",
+      "rules": [
+        "P08"
+      ],
+      "examples": [
+        [
+          "MP",
+          "EP R3, MP R9, CO F, BTN F"
+        ],
+        [
+          "MP",
+          "EP R3, MP C, CO F, BTN F"
+        ],
+        [
+          "MP",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.three_bet_ip.CO": {
+      "kind": "action",
+      "rules": [
+        "P08"
+      ],
+      "examples": [
+        [
+          "CO",
+          "EP F, MP R3, CO R9, BTN F"
+        ],
+        [
+          "CO",
+          "EP F, MP R3, CO C, BTN F"
+        ],
+        [
+          "CO",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.three_bet_ip.BTN": {
+      "kind": "action",
+      "rules": [
+        "P08"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "EP F, MP F, CO R3, BTN R9"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO R3, BTN C"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.three_bet_ip.BB": {
+      "kind": "action",
+      "rules": [
+        "P11"
+      ],
+      "examples": [
+        [
+          "BB",
+          "EP F, MP F, CO F, BTN F, SB R3, BB R9"
+        ],
+        [
+          "BB",
+          "EP F, MP F, CO F, BTN F, SB R3, BB C"
+        ],
+        [
+          "BB",
+          "BTN F, SB F"
+        ]
+      ]
+    },
+    "preflop.three_bet_oop.Total": {
+      "kind": "action",
+      "rules": [
+        "P10"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB R9"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C"
+        ],
+        [
+          "BB",
+          "BTN F, SB F"
+        ]
+      ]
+    },
+    "preflop.three_bet_oop.SB": {
+      "kind": "action",
+      "rules": [
+        "P08"
+      ],
+      "examples": [
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN R3, SB R9"
+        ],
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN R3, SB C"
+        ],
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN F, SB F"
+        ]
+      ]
+    },
+    "preflop.three_bet_oop.BB": {
+      "kind": "action",
+      "rules": [
+        "P12"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB R9"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C"
+        ],
+        [
+          "BB",
+          "BTN F, SB F"
+        ]
+      ]
+    },
+    "preflop.four_bet.Total": {
+      "kind": "action",
+      "rules": [
+        "P13"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3, SB F, BB R9, BTN R22"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3, SB F, BB R9, BTN F"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.four_bet_range.Total": {
+      "kind": "expression",
+      "rules": [
+        "P01",
+        "P13"
+      ]
+    },
+    "preflop.four_bet_fold.Total": {
+      "kind": "action",
+      "rules": [
+        "P16"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3, SB F, BB R9, BTN R22, BB R50, BTN F"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3, SB F, BB R9, BTN R22, BB R50, BTN C"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.fold_to_4bet.Total": {
+      "kind": "action",
+      "rules": [
+        "P19"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB R9, BTN R22, BB F"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB R9, BTN R22, BB C"
+        ],
+        [
+          "BB",
+          "BTN F, SB F"
+        ]
+      ]
+    },
+    "preflop.call_4bet.Total": {
+      "kind": "action",
+      "rules": [
+        "P20"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB R9, BTN R22, BB C"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB R9, BTN R22, BB F"
+        ],
+        [
+          "BB",
+          "BTN F, SB F"
+        ]
+      ]
+    },
+    "preflop.five_bet.Total": {
+      "kind": "action",
+      "rules": [
+        "P21"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB R9, BTN R22, BB R50"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB R9, BTN R22, BB F"
+        ],
+        [
+          "BB",
+          "BTN F, SB F"
+        ]
+      ]
+    },
+    "preflop.limp.Total": {
+      "kind": "action",
+      "rules": [
+        "P22"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN C"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN F"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO R3, BTN C"
+        ]
+      ]
+    },
+    "preflop.limp_fold.Total": {
+      "kind": "action",
+      "rules": [
+        "P23"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "BTN C, SB F, BB R4, BTN F"
+        ],
+        [
+          "BTN",
+          "BTN C, SB F, BB R4, BTN C"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "preflop.squeeze.Total": {
+      "kind": "action",
+      "rules": [
+        "P24"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB C, BB R12"
+        ],
+        [
+          "BB",
+          "BTN R3, SB C, BB C"
+        ],
+        [
+          "BB",
+          "BTN F, SB F"
+        ]
+      ]
+    },
+    "steal.steal.Total": {
+      "kind": "action",
+      "rules": [
+        "P02"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN F"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO R3, BTN C"
+        ]
+      ]
+    },
+    "steal.steal.BTN": {
+      "kind": "action",
+      "rules": [
+        "P02"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN F"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO R3, BTN C"
+        ]
+      ]
+    },
+    "steal.steal.SB": {
+      "kind": "action",
+      "rules": [
+        "P02"
+      ],
+      "examples": [
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN F, SB R3"
+        ],
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN F, SB F"
+        ],
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN R3, SB C"
+        ]
+      ]
+    },
+    "steal.fold_to_3bet.Total": {
+      "kind": "action",
+      "rules": [
+        "P05"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3, SB F, BB R9, BTN F"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3, SB F, BB R9, BTN C"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "steal.fold_to_3bet.BTN": {
+      "kind": "action",
+      "rules": [
+        "P03"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3, SB F, BB R9, BTN F"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3, SB F, BB R9, BTN C"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "steal.fold_to_3bet.SB": {
+      "kind": "action",
+      "rules": [
+        "P04"
+      ],
+      "examples": [
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN F, SB R3, BB R9, SB F"
+        ],
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN F, SB R3, BB R9, SB C"
+        ],
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN F, SB F"
+        ]
+      ]
+    },
+    "steal.four_bet.Total": {
+      "kind": "action",
+      "rules": [
+        "P15"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3, SB F, BB R9, BTN R22"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3, SB F, BB R9, BTN F"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "steal.four_bet.BTN": {
+      "kind": "action",
+      "rules": [
+        "P14"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3, SB F, BB R9, BTN R22"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3, SB F, BB R9, BTN F"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "steal.four_bet.SB": {
+      "kind": "action",
+      "rules": [
+        "P14"
+      ],
+      "examples": [
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN F, SB R3, BB R9, SB R22"
+        ],
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN F, SB R3, BB R9, SB F"
+        ],
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN F, SB F"
+        ]
+      ]
+    },
+    "steal.four_bet_fold.Total": {
+      "kind": "action",
+      "rules": [
+        "P18"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3, SB F, BB R9, BTN R22, BB R50, BTN F"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3, SB F, BB R9, BTN R22, BB R50, BTN C"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "steal.four_bet_fold.BTN": {
+      "kind": "action",
+      "rules": [
+        "P17"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3, SB F, BB R9, BTN R22, BB R50, BTN F"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3, SB F, BB R9, BTN R22, BB R50, BTN C"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN F"
+        ]
+      ]
+    },
+    "steal.four_bet_fold.SB": {
+      "kind": "action",
+      "rules": [
+        "P17"
+      ],
+      "examples": [
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN F, SB R3, BB R9, SB R22, BB R50, SB F"
+        ],
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN F, SB R3, BB R9, SB R22, BB R50, SB C"
+        ],
+        [
+          "SB",
+          "EP F, MP F, CO F, BTN F, SB F"
+        ]
+      ]
+    },
+    "steal.vs_steal_fold.SB": {
+      "kind": "action",
+      "rules": [
+        "P25F"
+      ],
+      "examples": [
+        [
+          "SB",
+          "BTN R3, SB F"
+        ],
+        [
+          "SB",
+          "BTN R3, SB C"
+        ],
+        [
+          "SB",
+          "BTN C, SB C, BB X"
+        ]
+      ]
+    },
+    "steal.vs_steal_fold.BB": {
+      "kind": "action",
+      "rules": [
+        "P26F"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB F"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C"
+        ],
+        [
+          "BB",
+          "BTN C, SB C, BB X"
+        ]
+      ]
+    },
+    "steal.vs_steal_call.SB": {
+      "kind": "action",
+      "rules": [
+        "P25C"
+      ],
+      "examples": [
+        [
+          "SB",
+          "BTN R3, SB C"
+        ],
+        [
+          "SB",
+          "BTN R3, SB F"
+        ],
+        [
+          "SB",
+          "BTN C, SB C, BB X"
+        ]
+      ]
+    },
+    "steal.vs_steal_call.BB": {
+      "kind": "action",
+      "rules": [
+        "P26C"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB C"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB F"
+        ],
+        [
+          "BB",
+          "BTN C, SB C, BB X"
+        ]
+      ]
+    },
+    "steal.vs_steal_3bet.SB": {
+      "kind": "action",
+      "rules": [
+        "P25R"
+      ],
+      "examples": [
+        [
+          "SB",
+          "BTN R3, SB R9"
+        ],
+        [
+          "SB",
+          "BTN R3, SB F"
+        ],
+        [
+          "SB",
+          "BTN C, SB C, BB X"
+        ]
+      ]
+    },
+    "steal.vs_steal_3bet.BB": {
+      "kind": "action",
+      "rules": [
+        "P26R"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB R9"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB F"
+        ],
+        [
+          "BB",
+          "BTN C, SB C, BB X"
+        ]
+      ]
+    },
+    "postflop.cbet.Flop": {
+      "kind": "action",
+      "rules": [
+        "C01"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "BTN R3, SB F, BB C | BB X, BTN B3"
+        ],
+        [
+          "BTN",
+          "BTN R3, SB F, BB C | BB X, BTN X"
+        ],
+        [
+          "BTN",
+          "BTN R3, SB F, BB C | BB B2, BTN C"
+        ]
+      ]
+    },
+    "postflop.cbet.Turn": {
+      "kind": "action",
+      "rules": [
+        "C02"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB C | BB X, BTN B3"
+        ],
+        [
+          "BTN",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB C | BB X, BTN X"
+        ],
+        [
+          "BTN",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB C | BB B2, BTN C"
+        ]
+      ]
+    },
+    "postflop.cbet.River": {
+      "kind": "action",
+      "rules": [
+        "C03"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB C | BB X, BTN B7, BB C | BB X, BTN B3"
+        ],
+        [
+          "BTN",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB C | BB X, BTN B7, BB C | BB X, BTN X"
+        ],
+        [
+          "BTN",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB C | BB X, BTN B7, BB C | BB B2, BTN C"
+        ]
+      ]
+    },
+    "postflop.fold_to_cbet.Flop": {
+      "kind": "action",
+      "rules": [
+        "C04"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB F"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB C"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN X"
+        ]
+      ]
+    },
+    "postflop.fold_to_cbet.Turn": {
+      "kind": "action",
+      "rules": [
+        "C05"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB C | BB X, BTN B3, BB F"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB C | BB X, BTN B3, BB C"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB C | BB X, BTN X"
+        ]
+      ]
+    },
+    "postflop.fold_to_cbet.River": {
+      "kind": "action",
+      "rules": [
+        "C06"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB C | BB X, BTN B7, BB C | BB X, BTN B3, BB F"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB C | BB X, BTN B7, BB C | BB X, BTN B3, BB C"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB C | BB X, BTN B7, BB C | BB X, BTN X"
+        ]
+      ]
+    },
+    "postflop.af.Flop": {
+      "kind": "expression",
+      "rules": [
+        "E_FLOP_B",
+        "E_FLOP_R",
+        "E_FLOP_C"
+      ]
+    },
+    "postflop.af.Turn": {
+      "kind": "expression",
+      "rules": [
+        "E_TURN_B",
+        "E_TURN_R",
+        "E_TURN_C"
+      ]
+    },
+    "postflop.af.River": {
+      "kind": "expression",
+      "rules": [
+        "E_RIVER_B",
+        "E_RIVER_R",
+        "E_RIVER_C"
+      ]
+    },
+    "postflop.afq.Flop": {
+      "kind": "expression",
+      "rules": [
+        "E_FLOP_BR",
+        "E_FLOP_ANY"
+      ]
+    },
+    "postflop.afq.Turn": {
+      "kind": "expression",
+      "rules": [
+        "E_TURN_BR",
+        "E_TURN_ANY"
+      ]
+    },
+    "postflop.afq.River": {
+      "kind": "expression",
+      "rules": [
+        "E_RIVER_BR",
+        "E_RIVER_ANY"
+      ]
+    },
+    "postflop.donk.Flop": {
+      "kind": "action",
+      "rules": [
+        "C12"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB B3"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X"
+        ],
+        [
+          "BB",
+          "BTN C, SB F, BB X | BB B2, BTN C"
+        ]
+      ]
+    },
+    "postflop.donk.Turn": {
+      "kind": "action",
+      "rules": [
+        "C13"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB C | BB B3"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB C | BB X"
+        ],
+        [
+          "BB",
+          "BTN C, SB F, BB X | BB B2, BTN C"
+        ]
+      ]
+    },
+    "postflop.donk.River": {
+      "kind": "action",
+      "rules": [
+        "C14"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB C | BB X, BTN B7, BB C | BB B3"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB C | BB X, BTN B7, BB C | BB X"
+        ],
+        [
+          "BB",
+          "BTN C, SB F, BB X | BB B2, BTN C"
+        ]
+      ]
+    },
+    "postflop.vs_cbet_raised.Fold": {
+      "kind": "action",
+      "rules": [
+        "C15"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB F"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB C"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN X"
+        ]
+      ]
+    },
+    "postflop.vs_cbet_raised.Call": {
+      "kind": "action",
+      "rules": [
+        "C07"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB C"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB F"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN X"
+        ]
+      ]
+    },
+    "postflop.vs_cbet_raised.Raise": {
+      "kind": "action",
+      "rules": [
+        "C08"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB R16"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB C"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN X"
+        ]
+      ]
+    },
+    "postflop.vs_cbet_3bet.Fold": {
+      "kind": "action",
+      "rules": [
+        "C09"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "BTN R3, SB F, BB R9, BTN C | BB B7, BTN F"
+        ],
+        [
+          "BTN",
+          "BTN R3, SB F, BB R9, BTN C | BB B7, BTN C"
+        ],
+        [
+          "BTN",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB F"
+        ]
+      ]
+    },
+    "postflop.vs_cbet_3bet.Call": {
+      "kind": "action",
+      "rules": [
+        "C10"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "BTN R3, SB F, BB R9, BTN C | BB B7, BTN C"
+        ],
+        [
+          "BTN",
+          "BTN R3, SB F, BB R9, BTN C | BB B7, BTN F"
+        ],
+        [
+          "BTN",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB F"
+        ]
+      ]
+    },
+    "postflop.vs_cbet_3bet.Raise": {
+      "kind": "action",
+      "rules": [
+        "C11"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "BTN R3, SB F, BB R9, BTN C | BB B7, BTN R16"
+        ],
+        [
+          "BTN",
+          "BTN R3, SB F, BB R9, BTN C | BB B7, BTN C"
+        ],
+        [
+          "BTN",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB F"
+        ]
+      ]
+    },
+    "postflop.missed_cbet.Flop": {
+      "kind": "action",
+      "rules": [
+        "M01"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "BTN R3, SB F, BB C | BB X, BTN X"
+        ],
+        [
+          "BTN",
+          "BTN R3, SB F, BB C | BB X, BTN B3"
+        ],
+        [
+          "BTN",
+          "BTN R3, SB F, BB C | BB B2, BTN C"
+        ]
+      ]
+    },
+    "postflop.missed_cbet_ip.Flop": {
+      "kind": "action",
+      "rules": [
+        "M02"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "BTN R3, SB F, BB C | BB X, BTN X"
+        ],
+        [
+          "BTN",
+          "BTN R3, SB F, BB C | BB X, BTN B3"
+        ],
+        [
+          "BTN",
+          "BTN R3, SB F, BB C | BB B2, BTN C"
+        ]
+      ]
+    },
+    "postflop.missed_cbet_ip_fold.Turn": {
+      "kind": "action",
+      "rules": [
+        "M04"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "BTN R3, SB F, BB C | BB X, BTN X | BB B3, BTN F"
+        ],
+        [
+          "BTN",
+          "BTN R3, SB F, BB C | BB X, BTN X | BB B3, BTN C"
+        ],
+        [
+          "BTN",
+          "CO R3, BTN C, SB F, BB C | BB X, CO B3, BTN C, BB C"
+        ]
+      ]
+    },
+    "postflop.missed_cbet_oop.Flop": {
+      "kind": "action",
+      "rules": [
+        "M03"
+      ],
+      "examples": [
+        [
+          "CO",
+          "CO R3, BTN C, SB F, BB F | CO X"
+        ],
+        [
+          "CO",
+          "CO R3, BTN C, SB F, BB F | CO B3"
+        ],
+        [
+          "CO",
+          "CO R3, BTN C, SB F, BB C | BB X, CO B3, BTN C, BB C"
+        ]
+      ]
+    },
+    "postflop.missed_cbet_oop_fold.Flop": {
+      "kind": "action",
+      "rules": [
+        "M05"
+      ],
+      "examples": [
+        [
+          "CO",
+          "CO R3, BTN C, SB F, BB F | CO X, BTN B3, CO F"
+        ],
+        [
+          "CO",
+          "CO R3, BTN C, SB F, BB F | CO X, BTN B3, CO C"
+        ],
+        [
+          "CO",
+          "CO R3, BTN C, SB F, BB C | BB X, CO B3, BTN C, BB C"
+        ]
+      ]
+    },
+    "postflop.vs_missed_cbet.Flop": {
+      "kind": "expression",
+      "rules": [
+        "N03",
+        "N01"
+      ]
+    },
+    "postflop.vs_missed_cbet_bet_ip.Flop": {
+      "kind": "action",
+      "rules": [
+        "N01"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "CO R3, BTN C, SB F, BB F | CO X, BTN B3"
+        ],
+        [
+          "BTN",
+          "CO R3, BTN C, SB F, BB F | CO X, BTN X"
+        ],
+        [
+          "BTN",
+          "CO R3, BTN C, SB F, BB C | BB X, CO B3, BTN C, BB C"
+        ]
+      ]
+    },
+    "postflop.vs_missed_cbet_check_fold_ip.Turn": {
+      "kind": "action",
+      "rules": [
+        "N02"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "CO R3, BTN C, SB F, BB F | CO X, BTN X | CO B3, BTN F"
+        ],
+        [
+          "BTN",
+          "CO R3, BTN C, SB F, BB F | CO X, BTN X | CO B3, BTN C"
+        ],
+        [
+          "BTN",
+          "CO R3, BTN C, SB F, BB C | BB X, CO B3, BTN C, BB C"
+        ]
+      ]
+    },
+    "postflop.vs_missed_cbet_bet_oop.Turn": {
+      "kind": "action",
+      "rules": [
+        "N03"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN X | BB B3"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN X | BB X"
+        ],
+        [
+          "BB",
+          "CO R3, BTN C, SB F, BB C | BB X, CO B3, BTN C, BB C"
+        ]
+      ]
+    },
+    "postflop.vs_missed_cbet_check_fold_oop.Turn": {
+      "kind": "action",
+      "rules": [
+        "N04"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN X | BB X, BTN B3, BB F"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN X | BB X, BTN B3, BB C"
+        ],
+        [
+          "BB",
+          "CO R3, BTN C, SB F, BB C | BB X, CO B3, BTN C, BB C"
+        ]
+      ]
+    },
+    "postflop.wtsd.Total": {
+      "kind": "expression",
+      "rules": [
+        "E_FLOP_ANY"
+      ]
+    },
+    "postflop.wsd.Total": {
+      "kind": "expression",
+      "rules": [
+        "E_FLOP_ANY"
+      ]
+    },
+    "postflop.wwsf.Total": {
+      "kind": "expression",
+      "rules": [
+        "E_FLOP_ANY"
+      ]
+    }
+  },
+  "quick": {
+    "reports.raise_first_in": {
+      "kind": "action",
+      "rules": [
+        "P02"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN R3"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO F, BTN F"
+        ],
+        [
+          "BTN",
+          "EP F, MP F, CO R3, BTN C"
+        ]
+      ]
+    },
+    "reports.cbet_flop": {
+      "kind": "action",
+      "rules": [
+        "RC01"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB R9, BTN C | BB B7"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB R9, BTN C | BB X"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB F"
+        ]
+      ]
+    },
+    "reports.barrel2_turn": {
+      "kind": "action",
+      "rules": [
+        "RC02"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB R9, BTN C | BB B7, BTN C | BB B14"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB R9, BTN C | BB B7, BTN C | BB X"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB R9, BTN C | BB X, BTN X | BB B7"
+        ]
+      ]
+    },
+    "reports.barrel3": {
+      "kind": "action",
+      "rules": [
+        "RC03"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB R9, BTN C | BB B7, BTN C | BB B14, BTN C | BB B21"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB R9, BTN C | BB B7, BTN C | BB B14, BTN C | BB X"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB R9, BTN C | BB B7, BTN C | BB X, BTN X | BB B7"
+        ]
+      ]
+    },
+    "reports.missed_cbet": {
+      "kind": "action",
+      "rules": [
+        "RM01"
+      ],
+      "examples": [
+        [
+          "BB",
+          "BTN R3, SB F, BB R9, BTN C | BB X"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB R9, BTN C | BB B7"
+        ],
+        [
+          "BB",
+          "BTN R3, SB F, BB C | BB X, BTN B3, BB F"
+        ]
+      ]
+    },
+    "reports.call_cbet": {
+      "kind": "action",
+      "rules": [
+        "RC07"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "BTN R3, SB F, BB R9, BTN C | BB B7, BTN C"
+        ],
+        [
+          "BTN",
+          "BTN R3, SB F, BB R9, BTN C | BB B7, BTN F"
+        ],
+        [
+          "BTN",
+          "BTN R3, SB F, BB R9, BTN C | BB X, BTN B7"
+        ]
+      ]
+    },
+    "reports.raise_cbet": {
+      "kind": "action",
+      "rules": [
+        "RC08"
+      ],
+      "examples": [
+        [
+          "BTN",
+          "BTN R3, SB F, BB R9, BTN C | BB B7, BTN R21"
+        ],
+        [
+          "BTN",
+          "BTN R3, SB F, BB R9, BTN C | BB B7, BTN C"
+        ],
+        [
+          "BTN",
+          "BTN R3, SB F, BB R9, BTN C | BB X, BTN B7"
+        ]
+      ]
+    }
+  },
+  "reports": {
+    "hands": "Hands",
+    "opps": "Opportunities To Hit",
+    "hits1000": "Hits Per 1000 Hands",
+    "stat_value": "Stat Value",
+    "vpip": "VPIP",
+    "pfr": "PFR",
+    "threebet": "3Bet",
+    "ag": "Aggression",
+    "wtsd": "Went to Showdown",
+    "wsd": "Won at Showdown",
+    "wwsf": "Won When Saw Flop",
+    "won_hand": "Won Hand",
+    "won": "Won",
+    "won_bb": "Won, bb",
+    "won_ev": "Won EV",
+    "won_ev_bb": "Won EV, bb",
+    "bb100": "Win Rate, bb/100",
+    "ev_bb100": "Win Rate EV, bb/100",
+    "won_nsd_bb100": "Won Without Showdown, bb/100",
+    "ev_h": "EV Won / h",
+    "hands_h": "Hands / h",
+    "duration": "Duration",
+    "avg_tables": "Average Number of Tables",
+    "rake": "Rake Paid",
+    "rakeback": "Rakeback",
+    "bonus": "Bonus",
+    "rake_bb100": "Rake Paid, bb/100",
+    "dispersion": "Dispersion, bbs",
+    "avg_pot": "Average Pot Size, bb",
+    "ev_diff": "All-in EV Difference",
+    "won_from_user": "Won From User",
+    "ap_bbs": "Action Profit, bbs",
+    "ap_bbh": "Action Profit, bb/hand",
+    "ap_weak": "Action Profit Weak, bb/hand",
+    "ap_vs_user": "Action Profit vs. User, bb/hand",
+    "call_profit": "Call Profit, bb/hand",
+    "raise_profit": "Raise Profit, bb/hand",
+    "check_profit": "Check Profit, bb/hand",
+    "bet_profit": "Bet Profit, bb/hand",
+    "cbet_flop": "Continuation Bet Flop",
+    "barrel2_turn": "2nd Barrel Turn",
+    "barrel3": "3rd Barrel",
+    "four_bet_range": "4Bet Range",
+    "tournaments": "Tournament Count",
+    "chipev_t": "ChipEV per tournament",
+    "abi": "Average Buy-In"
+  },
+  "next": {
+    "fold_vs_limp": "Facing Limp · Fold",
+    "call_vs_limp": "Facing Limp · Call",
+    "raise_vs_limp": "Facing Limp · Raise",
+    "check_vs_bb_limp": "BB vs Limp · Check",
+    "raise_vs_bb_limp": "BB vs Limp · Raise",
+    "check_vs_sb_complete": "BB vs SB Complete · Check",
+    "raise_vs_sb_complete": "BB vs SB Complete · Raise",
+    "fold_vs_raise": "Fold vs. Raise",
+    "call_vs_raise": "Call vs. Raise",
+    "raise_vs_raise": "Raise vs. Raise",
+    "fold_vs_bet": "Fold vs. Bet",
+    "call_vs_bet": "Call vs. Bet",
+    "raise_vs_bet": "Raise vs. Bet",
+    "fold_vs_call": "Fold vs. Call",
+    "call_vs_call": "Call vs. Call",
+    "raise_vs_call": "Raise vs. Call",
+    "check_vs_call": "Check vs. Call",
+    "bet_vs_call": "Bet vs. Call",
+    "check": "Check",
+    "bet": "Bet",
+    "fold": "Fold",
+    "call": "Call",
+    "raise": "Raise",
+    "limp_fold": "Limp Fold",
+    "limp_call": "Limp Call",
+    "limp_raise": "Limp Raise"
+  },
+  "faced": {
+    "all_fold": "All Villains Fold",
+    "villain_bet": "Villain Bet",
+    "villain_raise": "Villain Raise",
+    "villain_squeeze": "Villain Squeeze",
+    "one_call": "One Villain Call",
+    "two_calls": "Two Villains Call",
+    "three_calls": "Three Villains Call",
+    "four_plus_calls": "At Least Four Villains Call",
+    "villains_check": "Villains Check",
+    "villain_3bet": "Villain 3-Bet",
+    "villain_open_4bet": "Villain Open 4-Bet",
+    "villain_limp_call": "Villain Limp-Call",
+    "villain_limp_raise": "Villain Limp-Raise",
+    "villain_open_call": "Villain Open Call",
+    "unopened": "Unopened",
+    "one_limp": "One Limp",
+    "two_plus_limps": "2+ Limps",
+    "posted_blind": "Posted Blind",
+    "open_raise": "Open Raise",
+    "open_raise_3bet": "Open Raise and 3-Bet",
+    "raise_and_call": "1 Raise and 1 Call",
+    "raise_and_calls": "1 Raise and 2 or 3 Calls",
+    "open_raise_allin": "Open Raise All-in",
+    "limp_and_raise": "1 Limp and Raise",
+    "open_complete": "Open Complete On Blinds"
+  }
+}

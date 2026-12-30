@@ -1,11 +1,12 @@
 import { DISCUSSIONS_URL, ISSUES_URL, TELEGRAM_CHANNEL_URL } from '@/lib/community';
 import { REPO_URL } from '@/lib/electron';
-import { tr } from '../i18n';
+import { DOCS_URL, LANG, tr } from '../i18n';
 
 declare const __LANDING_SOURCE__: string;
 
 /** External links open in a new tab; `#feedback` is this page's feedback section. Venues that don't exist yet (lib/community.ts) are left out. */
 const LINKS = [
+  { href: DOCS_URL[LANG], label: tr('Documentation', 'Документация'), external: false },
   { href: '#feedback', label: tr('Feedback', 'Обратная связь'), external: false },
   { href: tr('/privacy.html', '/privacy-ru.html'), label: tr('Privacy', 'Конфиденциальность'), external: false },
   ...(TELEGRAM_CHANNEL_URL ? [{ href: TELEGRAM_CHANNEL_URL, label: 'Telegram', external: true }] : []),

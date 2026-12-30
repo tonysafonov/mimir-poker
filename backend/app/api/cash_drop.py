@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Query
+from app.cash_currency import CASH_CURRENCY, single_currency
 from app.session_scope import H_CASH
 from app.date_filters import DATE_TO_SQL
 from app.db import get_read_cursor, get_hero_player_id
@@ -71,12 +72,14 @@ def get_cash_drop_stats(
             SUM(CASE WHEN h.cash_drop_received > 0
                 THEN h.cash_drop_received / h.bb_amount / h.table_size ELSE 0 END),
             SUM(CASE WHEN h.cash_drop_received > 0
-                THEN h.cash_drop_received / h.table_size ELSE 0 END)
+                THEN h.cash_drop_received / h.table_size ELSE 0 END),
+            LIST(DISTINCT {CASH_CURRENCY})
         FROM hand_players hp
         JOIN hands h ON hp.hand_id = h.id AND hp.workspace_id = h.workspace_id
         WHERE hp.player_id = ? {hand_filters}
     """, [player_id] + hand_params).fetchone()
 
+    currency = single_currency(fin_row[6] or [])
     total_hands = int(fin_row[0] or 0)
     cash_drop_hands = int(fin_row[1] or 0)
     eligible_hands = int(fin_row[2] or 0)
@@ -139,15 +142,16 @@ def get_cash_drop_stats(
 
     summary = CashDropSummary(
         total_hands=total_hands,
+        currency=currency,
         cash_drop_hands=cash_drop_hands,
         eligible_hands=eligible_hands,
         pots_won=pots_won,
         total_paid_bb=round(paid_bb, 1),
-        total_paid_usd=round(paid_usd, 2),
+        total_paid_usd=round(paid_usd, 2) if currency else None,
         total_received_bb=round(received_bb, 1),
-        total_received_usd=round(received_usd, 2),
+        total_received_usd=round(received_usd, 2) if currency else None,
         net_bb=round(net_bb, 1),
-        net_usd=round(net_usd, 2),
+        net_usd=round(net_usd, 2) if currency else None,
         frequency=round(frequency, 0),
         avg_drop_bb=round(avg_drop_bb, 1),
         hero_vpip_pct=_pct(cd_vpip, cd_hands),
@@ -181,7 +185,7 @@ def get_cash_drop_stats(
         CashDropTypeBreakdown(
             drop_bb=float(r[0]),
             count=int(r[1]),
-            total_usd=round(float(r[2]), 2),
+            total_usd=round(float(r[2]), 2) if currency else None,
         )
         for r in type_rows
     ]

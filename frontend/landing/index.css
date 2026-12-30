@@ -69,15 +69,68 @@ html {
   .hero-sweep { animation: none; }
 }
 
-.tour-frame {
-  box-shadow:
-    0 0 0 1px color-mix(in oklch, var(--highlight) 18%, transparent),
-    0 36px 70px -34px color-mix(in oklch, var(--primary) 55%, transparent);
+.hero-title { font-size: clamp(3rem, 6.3vw, 5.5rem); letter-spacing: -.055em; }
+.landing-width { width: min(68rem, 90%); margin-inline: auto; }
+.landing-pair, .landing-table { display: grid; align-items: center; gap: 2rem; }
+.landing-copy, .river-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; }
+.landing-link { display: inline-flex; gap: .5rem; align-items: center; font-weight: 550; color: var(--highlight); }
+.landing-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.landing-table { padding: clamp(.75rem, 2vw, 1.75rem); }
+.river-copy { padding: 0 .5rem 1rem; gap: 1rem; }
+.river-choices, .replay-controls { display: flex; gap: .5rem; align-items: center; }
+.river-choices { width: 100%; }
+.river-choices button, .replay-controls button {
+  display: grid; place-items: center; min-height: 2.5rem; min-width: 2rem;
+  border-radius: var(--radius-control); font-size: .875rem; font-weight: 550; cursor: pointer;
+}
+.river-choices button { flex: 1; background: var(--surface-sunken); border: 1px solid var(--border); }
+.river-choices button:hover, .river-choices button[aria-pressed=true], .replay-controls button:hover {
+  background: var(--overlay-selected); color: var(--highlight); border-color: var(--highlight);
+}
+.replay-controls .replay-play { width: 2.5rem; background: var(--primary); color: var(--primary-foreground); }
+.replay-controls button:disabled { opacity: .4; cursor: default; }
+.sample-row {
+  display: grid; grid-template-columns: 3rem 1fr 2fr auto; gap: .5rem; align-items: center;
+  padding: .75rem .25rem; border-top: 1px solid var(--border); font-size: .875rem;
+}
+.sample-row:hover { color: var(--highlight); background: var(--overlay-hover); }
+.landing-details { padding-block: 1rem; border-bottom: 1px solid var(--border); }
+.landing-details summary { cursor: pointer; display: flex; gap: .75rem; justify-content: space-between; font-weight: 550; }
+.landing-details summary::-webkit-details-marker { display: none; }
+.landing-details summary::after { content: '+'; color: var(--highlight); }
+.landing-details[open] summary::after { content: '−'; }
+.landing-details p { margin-top: .75rem; color: var(--muted-foreground); }
+@media (min-width: 850px) {
+  .landing-pair { grid-template-columns: 1fr 1fr; gap: 8%; }
+  .landing-table { grid-template-columns: minmax(0, 1.8fr) minmax(16rem, 1fr); }
+  .river-copy { padding: 1rem; }
 }
 
-/* The hero's headline is a sentence, not a two-word tagline: a step below the display maximum so
-   it keeps to three or four lines beside the dealt frame */
-.hero-title {
-  font-size: clamp(2.5rem, 4.4vw, 3.75rem);
-  line-height: 1.04;
+/* Keep section boundaries visible even when two consecutive blocks have the same layout. */
+.landing-chapters > section {
+  position: relative;
+  padding-block: clamp(4rem, 7.5vw, 8rem);
+  scroll-margin-top: calc(-1 * clamp(2.5rem, 6vw, 6.5rem));
+}
+.landing-chapters > section::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto auto 50%;
+  transform: translateX(-50%);
+  width: min(90vw, 76rem);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border) 12% 88%, transparent);
+}
+.landing-chapters > :is(#tour, #barrel-case, #migrate)::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 50%;
+  transform: translateX(-50%);
+  width: 100vw;
+  z-index: -1;
+  background: linear-gradient(180deg, color-mix(in oklch, var(--highlight) 5%, transparent), color-mix(in oklch, var(--primary) 2%, transparent));
+}
+.landing-chapters { overflow-x: clip; }
+.tour-frame {
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--highlight) 25%, transparent), var(--glow-panel);
 }

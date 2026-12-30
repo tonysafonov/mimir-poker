@@ -13,7 +13,7 @@ The interface is available in English and Russian. There is no HUD.
 The project was previously called Open Holdem Manager. Imports, calculations and
 storage can change. [Back up your data](#before-opening-an-older-database) before upgrading.
 
-[Local demo](#local-demo) · [Run from source](#run-from-source) · [Room rules](#using-mimir-poker-with-ggpoker) · [Privacy](#privacy--network) · [Roadmap](ROADMAP.md) · [Website](https://mimirpoker.com)
+[Player guide](https://mimirpoker.com/docs) · [Local demo](#local-demo) · [Run from source](#run-from-source) · [Room rules](#using-mimir-poker-with-ggpoker) · [Privacy](#privacy--network) · [Roadmap](ROADMAP.md) · [Website](https://mimirpoker.com)
 
 ![Stats showing preflop and postflop decisions on fictional hands](frontend/landing/public/demo/stats.webp)
 
@@ -30,12 +30,14 @@ make landing
 ```
 
 In Windows PowerShell use `npm.cmd ci --prefix frontend` and `npm.cmd run dev:landing --prefix frontend`.
-Open the local URL printed by Vite and select **Stats** under **Explore the demo**.
-Try a **3-Bet** value. Append `/ru` to the site origin for Russian.
+Open the local URL printed by Vite and choose **Try the demo**. Use the tracker sidebar to
+explore the recorded screens. Open a hand from the stat examples below the demo
+to try a river decision. On phones, the replay opens first. Append `/ru` to the site origin for Russian.
 
-The four screens use [recorded responses](CONTRIBUTING.md#sample-data) from 20,000 fictional hands.
-Some filters and details are unavailable or show the closest recording. Changes reset
-on restart. To calculate your own results, run the app below.
+The hosted demo queries 20,000 fictional cash hands through a read-only FastAPI service.
+Notes, marks, saved spots and practice answers reset on reload. Imports and external connections
+are disabled. The frontend-only local build uses recorded responses with limited filters.
+See [live demo setup](docs/WEB-DEMO.md) for the two-process version.
 
 ## Run from source
 
@@ -89,10 +91,59 @@ iPoker imports are discontinued. On first startup existing iPoker hands leave al
 
 ## Reviewing your play
 
+[Mimir Open Stats](https://mimirpoker.com/stats) shows formulas, examples and links to the code.
+Open **Stats → Open Stats** in the app. With the unfiltered 2,000-hand sample, flop c-bet
+is 30/61 in the matrix and 45/91 in Reports. Both round to 49%. Inspect the exclusions
+and replay a 3-bet pot. [How to check the sample](docs/specs/OPEN-STATS.md).
+
 - **Home**, **Review** and **Hands** show career and session results. Mark a hand, add a note or replay it street by street.
 - **Stats** breaks down decisions by position and street. The [General grid](docs/specs/STATS-GRID.md) has 102 cells. Action stats open details for ranges, boards, [bet sizes](docs/specs/BET-SIZING.md) and hands. Counts can differ across trackers. The [counting rules](docs/specs/H2N-COMPATIBLE-STATS.md) explain who had an opportunity and which actions counted.
 - In cash **Stats**, turn on **Reference values** to compare your numbers with [estimates for 6-max](docs/specs/REFERENCE-VALUES.md). Use **Edit reference values** to set your own bounds or restore the defaults. This leaves your stats and samples unchanged.
 - **Spots** lets you follow a line street by street. Compare win rates in **Results** and see how opponents react to bets in [**Field**](docs/specs/FIELD.md). Check the filter bar to see which filters apply. **Home** and **Money** have their own [scope](docs/specs/MODERN-UI.md).
+
+### Study a decision
+
+In an empty workspace, open **Focus → Study a fictional example**. Import the
+700 fictional hands and compare the same two periods by opener. Select a row to
+inspect all opportunities or just the cases. Pin a decision to compare two hands.
+Choose **Practice** to answer before revealing your recorded play. A local goal,
+your answers and the repeat queue stay in this workspace. A coach can exchange a
+[reusable assignment](docs/specs/STUDY.md) without a database.
+
+### Build the desktop app
+
+Finish **Run from source** above first. In the repository root on the target OS
+run `npm run dist:mac`, `npm run dist:win` or `npm run dist:linux`. On Windows
+use `npm.cmd` in PowerShell. These commands check the bundled backend and
+create local artifacts under `release/`. They do not publish a release.
+
+Open the packaged app from a persistent location. It uses its own application
+data directory, independently of the development profile. Back up an existing
+database before opening it in an alpha build. The development server and
+`make electron-dev` cannot provide the client command. For Linux MCP use
+[the unpacked app](docs/specs/STUDY-API.md#linux-installation). The mounted
+AppImage supports local review without client connections.
+
+### Mimir MCP 2.0
+
+**Your poker database. Any question. Any AI.**
+
+In the installed app, open **Settings → Connections → Manage connections**.
+Check the database name and turn on **MCP server**. This enables read-only
+queries for all local clients under your account, including new hands, cash
+and tournaments. Clients can send names, cards and results to their providers.
+Check your room's rules. Try the fictional sample first.
+
+Click **Codex**, **Claude Desktop**, **Claude Code** or **Cursor** to add
+Mimir to that client's settings. For other clients copy the configuration.
+Restart the client, then ask a new chat to call `connect` and compare your
+results by position. **Turn off MCP** stops access for every client.
+
+Try “Pick a flop where I face a bet. Call show in quiz mode and wait for my
+answer.” Mimir opens the replay before your decision. Choose **Reveal played
+action** to see what you did. The assistant can still request results using SQL.
+
+[Setup guide](https://mimirpoker.com/docs#mcp) · [MCP tools, SQL examples and Python](docs/specs/STUDY-API.md)
 
 ## Hand histories
 
@@ -121,6 +172,7 @@ Imports and analysis use a local DuckDB database. The browser or Electron profil
 
 | Action | What leaves your computer |
 |---|---|
+| Enable MCP | All local clients under your account can query the selected workspace until you turn MCP off. Providers can retain earlier answers. |
 | Use **Share hand** | Copying is local. All names, including yours, are replaced unless you opt in. Anyone with the URL can decode the hand, cards, bets and results. Links never expire and cannot be revoked. The new viewer reads `#d=…` in the browser. The fragment stays out of the initial HTTP request but the page can read it. Older `?d=…` links send the hand to the website and preview services. |
 | Send **Feedback** | The service receives your message, optional email, source, language and form duration. It limits requests by IP and can forward messages to the developer via Telegram. Technical details are off by default. If enabled, review the preview for app and OS information, language, counts, screen and up to ten error codes. |
 | Open a prefilled GitHub report | GitHub can receive the app version, stat name, displayed value and counts in the URL before you submit the issue. |
@@ -159,9 +211,8 @@ Copyright © 2025-2026 Anton Safonov.
 
 The project code is licensed under the [GNU Affero General Public License v3.0 only](LICENSE) (`AGPL-3.0-only`). See [NOTICE](NOTICE) for third-party components and their licenses.
 
-**Artwork rights remain unverified.** The mascot and wordmark use an AI-generated placeholder.
-Confirm permission to redistribute the artwork or replace it and regenerate the derived icons
-before distribution. See [asset sources and licensing notes](docs/specs/ASSETS.md) for details,
+The maintainer confirms permission to distribute the AI-generated artwork
+and derived icons with Mimir Poker. See [asset sources and licensing notes](docs/specs/ASSETS.md) for details,
 including the separate SVG mark, fonts and sample data.
 
 ## Trademarks

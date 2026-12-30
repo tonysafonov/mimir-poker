@@ -1,10 +1,15 @@
 {
-  "buildCommand": "npm run build:landing",
+  "buildCommand": "node scripts/stage-demo.mjs && MIMIR_LIVE_DEMO=${MIMIR_LIVE_DEMO:-1} npm run build:landing",
   "outputDirectory": "dist-landing",
   "framework": null,
   "functions": {
     "api/og-image.ts": {
       "includeFiles": "node_modules/{harfbuzzjs/*.wasm,harfbuzzjs/LICENSE,satori/yoga.wasm,@resvg/resvg-wasm/index_bg.wasm,@fontsource/inter/files/inter-*-600-normal.woff,@fontsource/inter/LICENSE}"
+    },
+    "api/demo.py": {
+      "includeFiles": "{api/demo.py,demo-runtime/app/**/*.py,demo-data/sample.gz,pyproject.toml,uv.lock}",
+      "excludeFiles": "**",
+      "maxDuration": 30
     }
   },
   "redirects": [
@@ -29,6 +34,26 @@
       ],
       "destination": "https://mimirpoker.com/:path*",
       "permanent": true
+    },
+    {
+      "source": "/stats",
+      "destination": "/docs/stats",
+      "permanent": true
+    },
+    {
+      "source": "/stats/:slug",
+      "destination": "/docs/stats/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/ru/stats",
+      "destination": "/ru/docs/stats",
+      "permanent": true
+    },
+    {
+      "source": "/ru/stats/:slug",
+      "destination": "/ru/docs/stats/:slug",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -48,8 +73,32 @@
       "destination": "/index.html"
     },
     {
+      "source": "/docs",
+      "destination": "/docs.html"
+    },
+    {
+      "source": "/ru/docs",
+      "destination": "/docs-ru.html"
+    },
+    {
       "source": "/ru",
       "destination": "/ru.html"
+    },
+    {
+      "source": "/docs/stats",
+      "destination": "/docs/stats.html"
+    },
+    {
+      "source": "/docs/stats/:slug",
+      "destination": "/docs/stats/:slug.html"
+    },
+    {
+      "source": "/ru/docs/stats",
+      "destination": "/ru/docs/stats.html"
+    },
+    {
+      "source": "/ru/docs/stats/:slug",
+      "destination": "/ru/docs/stats/:slug.html"
     }
   ]
 }

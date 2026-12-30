@@ -3,7 +3,7 @@
  * tournaments and hidden money in bb, always with the unit). One hand is one row: a hand that holds
  * two records of a side shows under the first and names the other. Pure.
  */
-import { signedGrouped, signedUsdGrouped } from '@/lib/format';
+import { stakesCurrency, signedGrouped, signedMoneyGrouped } from '@/lib/format';
 import type { CareerRecord, MadeHand, RecordKind } from './types';
 import { t } from '@/lib/i18n';
 
@@ -23,7 +23,7 @@ export function recordAmount(r: CareerRecord, hideMoney: boolean): RecordAmount 
   const bb = luck ? r.won_bb - r.ev_bb : r.won_bb;
   const money = r.won === null || (luck && r.ev === null) ? null : luck ? r.won - (r.ev as number) : r.won;
   if (money === null || hideMoney) return { value: bb, text: `${signedGrouped(bb, 1)} bb${suffix}`, detail: null };
-  return { value: money, text: `${signedUsdGrouped(money)}${suffix}`, detail: `${signedGrouped(bb, 1)} bb` };
+  return { value: money, text: `${signedMoneyGrouped(money, stakesCurrency(r.stakes))}${suffix}`, detail: `${signedGrouped(bb, 1)} bb` };
 }
 
 const LABELS: Record<RecordKind, string> = {

@@ -228,7 +228,7 @@ export default function HandDrawer({
 
                   {/* Result first, then the streets in words, then the players */}
                   <div className="mb-2">
-                    <HandResultLine wonBb={heroWonBb} evBb={evBb} isCashout={!!owner?.is_cashout} bbAmount={hand.bb_amount} chips={isChipStakes(hand.stakes)} large />
+                    <HandResultLine wonBb={heroWonBb} evBb={evBb} isCashout={!!owner?.is_cashout} bbAmount={hand.bb_amount} stakes={hand.stakes} chips={isChipStakes(hand.stakes)} large />
                   </div>
                   <HandActionsDisplay actions={displayHand!.actions} board={displayHand!.board} extraBoards={displayHand!.extra_boards} owner={owner} />
                   <div className="mt-3 mb-4">

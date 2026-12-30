@@ -114,8 +114,8 @@ test('resolveModernRoute: the Ranges tab stored before it moved into the spot op
   assert.equal(resolveModernRoute('/explore/ranges'), '/explore/spots');
 });
 
-test('resolveModernRoute: anything else opens Home, an old screen route and the hidden Focus too', () => {
-  for (const bad of [null, undefined, '', '/', '/reports', '/databases', '/explore', '/focus', '/focus/x', '//evil.example']) {
+test('resolveModernRoute: anything else opens Home, including off-rail study screens', () => {
+  for (const bad of [null, undefined, '', '/', '/reports', '/databases', '/explore', '/training/practice', '/training/spot', '/focus/x', '//evil.example']) {
     assert.equal(resolveModernRoute(bad), MODERN_HOME, String(bad));
   }
 });

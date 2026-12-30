@@ -16,7 +16,7 @@
  */
 
 import type { H2NUnits } from './h2n-format';
-import { t } from '@/lib/i18n';
+import { t } from './i18n';
 
 // ── Tones ──────────────────────────────────────────────────────────
 
@@ -67,7 +67,7 @@ export type GeneralColumn =
 
 /**
  * - `action`: counted from action rows (cases / opportunities). Clicking opens the stat popup.
- * - `expression`: arithmetic over other stats. Clicking only highlights the cell.
+ * - `expression`: arithmetic over other stats. On the Stats tab, opens Open Stats.
  */
 export type GeneralCellKind = 'action' | 'expression';
 

@@ -240,7 +240,7 @@ def test_spot_chain_graph_sampled_points_equal_full_series(fresh, bench_db):
 
 def test_graph_empty_and_errors(fresh):
     e = _graph(fresh, chain="[]", stakes="no such stakes")
-    assert e == {"points": [], "sessions": [], "variance": None, "hands": 0}
+    assert e == {"currency": "USD", "points": [], "sessions": [], "variance": None, "hands": 0}
     assert fresh.get("/api/reports/graph", params={"chain": "[{}]"}).status_code == 422
     assert fresh.get("/api/reports/graph", params={"chain": "[]", "player_id": 10**9}
                      ).status_code == 404

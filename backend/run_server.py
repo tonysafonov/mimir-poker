@@ -19,6 +19,10 @@ import argparse  # noqa: E402
 def self_check():
     """Check the packaged equity engine, DuckDB and time zones."""
     from app.equity import calculate_headsup_equity
+    from app.tournament_summaries import _reader_modules
+
+    # Rebuilds resolve summary parsers dynamically, including on restored databases.
+    _reader_modules()
 
     equity = calculate_headsup_equity(("Ah", "Ad"), ("Kh", "Kd"), ["2c", "7d", "9s"])
     if not 0.85 < equity < 0.95:
@@ -114,6 +118,10 @@ def pool_check(path: str, workers: int, limit: int = 2000, batch: int = 250):
 
 
 def main():
+    if sys.argv[1:2] and sys.argv[1] in ("mcp", "api"):
+        from app.platform.helper import main as helper
+        helper(sys.argv[1:])
+        return
     parser = argparse.ArgumentParser(description="Mimir Poker backend server")
     parser.add_argument("--port", type=int, default=4243)
     parser.add_argument("--host", type=str, default="127.0.0.1")

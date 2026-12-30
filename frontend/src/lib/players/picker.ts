@@ -7,6 +7,7 @@ import type { AliasTarget, PlayerTarget } from './types';
 
 /** Hand2Note's money columns of the dialog (backend PlayerSummary; null for the other session type). */
 export interface PickerMoney {
+  currency?: string | null;
   /** Cash: Won EV (money), bb/100 EV, Won from Hero (money). */
   won_ev: number | null;
   bb100_ev: number | null;
@@ -82,7 +83,7 @@ export function pickerRows(
     rows.push({
       key: `p:${p.id}`, kind: 'player', name: p.username, playerCount: null, room: roomName(p.site), hands: p.hands,
       vpip: p.vpip, pfr: p.pfr, last_seen: p.last_seen, hero: p.hero, marker: p.marker ?? null,
-      won_ev: p.won_ev ?? null, bb100_ev: p.bb100_ev ?? null, won_from_hero: p.won_from_hero ?? null,
+      currency: p.currency, won_ev: p.won_ev ?? null, bb100_ev: p.bb100_ev ?? null, won_from_hero: p.won_from_hero ?? null,
       tournaments: p.tournaments ?? null, chip_ev_t: p.chip_ev_t ?? null,
       target: { kind: 'player', id: p.id, username: p.username, site: p.site },
     });

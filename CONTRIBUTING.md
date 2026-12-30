@@ -31,6 +31,14 @@ Use Node.js 24.15 or later in the 24.x series, npm and uv with Python 3.12. The 
 Keep `OHM_DATA_DIR` set to a dedicated development folder. The [API docs](http://localhost:4242/docs)
 are available while the backend is running.
 
+## Browser smoke test
+
+After setup, run `node scripts/review-smoke.mjs` with Google Chrome installed.
+This launches an isolated headless browser, Vite and the backend on unused
+loopback ports. It checks the fictional import, Stats, marking and replay,
+backup and restore, and the Russian interface. It creates and removes its own
+temporary data directory. No running development server is needed.
+
 ## Sample data
 
 The welcome screen's **Use sample data** loads the first 2,000 of the 20,000 fictional

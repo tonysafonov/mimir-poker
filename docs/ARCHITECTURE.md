@@ -54,8 +54,8 @@ applies to one earlier build and sample.
   `app://ohm/` and forwards API calls to a local backend on a free port.
   The [build script](../scripts/build_backend.py) packages the [Python entry point](../backend/run_server.py).
   The root [package.json](../package.json) sets the application version.
-- **Website.** The [demo](../frontend/landing/demo/) answers requests from
-  [recorded responses](../backend/tools/record_landing_demo.py) on fictional hands.
-  Changes to requests or response shapes may require [recording the demo again](../CONTRIBUTING.md#sample-data).
+- **Website.** The [hosted demo](WEB-DEMO.md) sends read requests to a separate FastAPI app over a fixed
+  synthetic snapshot. The no-server build uses [recorded responses](../backend/tools/record_landing_demo.py)
+  and may require [recording again](../CONTRIBUTING.md#sample-data) when request shapes change.
   See [Privacy & network](../README.md#privacy--network) for the separate share,
   feedback and update flows.

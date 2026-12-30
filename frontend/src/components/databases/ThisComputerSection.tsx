@@ -7,7 +7,7 @@ import { useImport } from '@/contexts/ImportContext';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { deleteStorageBackup, getSystemInfo, systemInfoQueryKey } from '@/lib/config/api';
 import type { StorageBackup } from '@/lib/config/types';
-import { backupAgeDays, OLD_BACKUP_DAYS, readLastBackup, writeLastBackup, type LastBackup } from '@/lib/databases/last-backup';
+import { backupAgeDays, OLD_BACKUP_DAYS, type LastBackup } from '@/lib/databases/last-backup';
 import { getElectronAPI } from '@/lib/electron';
 import { bytes, formatDateTime, grouped, handCount, plural } from '@/lib/format';
 import { storageSegments } from '@/lib/databases/data-screen';
@@ -17,7 +17,6 @@ import { t } from '@/lib/i18n';
 import ConfirmDialog from './ConfirmDialog';
 import InfoTip from '@/components/configuration/InfoTip';
 
-const storage = () => (typeof localStorage === 'undefined' ? null : localStorage);
 const errText = (e: unknown) => (e instanceof Error && e.message ? e.message : t('Unknown error'));
 
 /** "today", "yesterday", "12 days ago". */
@@ -28,7 +27,9 @@ function ageText(days: number): string {
 }
 
 function LastBackupText({ last }: { last: LastBackup | null }) {
+  if (!getElectronAPI()?.onBackupSaved) return <span>{t('Check your browser downloads for the backup file.')}</span>;
   if (!last) return <span className="text-muted-foreground">{t('never on this computer')}</span>;
+  if (!last.confirmed) return <span title={last.file}>{t('Previous download unconfirmed. Check the file.')}</span>;
   const days = backupAgeDays(last.at, new Date());
   return (
     <span title={last.file || undefined}>
@@ -56,12 +57,11 @@ function Row({ label, children, action }: { label: string; children: React.React
  */
 export default function ThisComputerSection() {
   const queryClient = useQueryClient();
-  const { phase, exportDatabase, importDatabase, startRebuild } = useImport();
+  const { phase, lastBackup, exportDatabase, importDatabase, startRebuild } = useImport();
   const { totalHands } = useWorkspace();
   const { data, isError } = useQuery({ queryKey: systemInfoQueryKey, queryFn: getSystemInfo, retry: false });
   const openFolder = getElectronAPI()?.openDataFolder;
   const fileRef = useRef<HTMLInputElement>(null);
-  const [last, setLast] = useState<LastBackup | null>(() => readLastBackup(storage()));
   const [backingUp, setBackingUp] = useState(false);
   const [restoring, setRestoring] = useState<File | null>(null);
   const [deleting, setDeleting] = useState<StorageBackup | null>(null);
@@ -89,10 +89,7 @@ export default function ThisComputerSection() {
   const backUp = async () => {
     setBackingUp(true);
     try {
-      const { file, bytes: size } = await exportDatabase();
-      const record = { at: new Date().toISOString(), bytes: size, file };
-      writeLastBackup(storage(), record);
-      setLast(record);
+      await exportDatabase();
     } catch (e) {
       toast.error(t('Backup failed'), { description: errText(e) });
     } finally {
@@ -190,7 +187,7 @@ export default function ThisComputerSection() {
           </>
         )}
       >
-        <LastBackupText last={last} />
+        <LastBackupText last={lastBackup} />
       </Row>
       <Row
         label={t('Statistics')}

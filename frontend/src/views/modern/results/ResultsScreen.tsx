@@ -6,6 +6,7 @@
  * "Where it comes from" adds Rake and Rake bb/100 and a Total line; rakeback and payouts are the Money tab's.
  * Models: lib/results/ (answer, tournament, breakdown, money-columns); blocks: components/results/.
  */
+import { OpenStatsLink } from '@/components/stats/OpenStatsLink';
 import { useCallback, useMemo, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Navigate, useSearchParams } from 'react-router-dom';
@@ -19,7 +20,7 @@ import GraphGear from '@/components/results/GraphGear';
 import TournamentCurveChart from '@/components/home/TournamentCurveChart';
 import ForcedAnteComparison from '@/components/focus/tournament/ForcedAnteComparison';
 import { useGraphPrefs } from '@/hooks/useGraphPrefs';
-import { graphLines, graphUnit, type GraphPrefs } from '@/lib/results/graph-prefs';
+import { cashUnit, graphLines, graphUnit, type GraphPrefs } from '@/lib/results/graph-prefs';
 import { graphHands } from '@/components/results/graph-hands';
 import { useCompare } from '@/components/reports/compare-context';
 import { Button } from '@/components/ui/button';
@@ -84,11 +85,12 @@ function GraphError({ error }: { error: Error }) {
 const NoHands = () => <p className="py-gutter text-center text-sm text-muted-foreground">{t('No hands match this filter.')}</p>;
 
 /** Cash: the answer in the graph's unit, the curve, the comparison band (bb) or why not (money). */
-function CashResult({ query, unit }: { query: ReportQuery; unit: AnswerUnit }) {
+function CashResult({ query, unit: preference }: { query: ReportQuery; unit: AnswerUnit }) {
   const { checkpoints } = useWorkspace();
   const { band, note, source } = useCompareBand();
   const { data, isPending, isError, error } = useQuery(reportGraphQuery(query));
   const { prefs, set } = useGraphPrefs();
+  const unit = cashUnit(preference, data?.currency);
   const lines = useMemo(() => graphLines(prefs, false), [prefs]);
   const toggle = useLineToggle(set, prefs);
   const totals = useMemo(() => (data ? graphTotals(data.points, graphHands(data)) : null), [data]);
@@ -103,10 +105,11 @@ function CashResult({ query, unit }: { query: ReportQuery; unit: AnswerUnit }) {
     { key: 'rate', ...answer.rate },
     ...(answer.cards ? [{ key: 'cards', ...answer.cards }] : []),
   ];
-  const moneyBand = band !== null && unit === 'usd';
+  const moneyBand = band !== null && unit !== 'bb';
   return (
     <div className="flex flex-col gap-2">
-      <ResultsAnswer figures={figures} sample={answer.sample} aside={<GraphGear prefs={prefs} set={set} tournament={false} />} />
+      <ResultsAnswer figures={figures} sample={answer.sample} aside={<div className="flex items-center gap-2"><OpenStatsLink id="reports.bb100" /><GraphGear prefs={prefs} set={set} tournament={false} units={data.currency !== null} /></div>} />
+      {data.currency === null && <Note>{t('These hands use different currencies. Totals are shown in bb.')}</Note>}
       {(note || moneyBand) && (
         <div className="flex flex-wrap items-center gap-2">
           {note && <Note>{note}</Note>}
@@ -147,7 +150,7 @@ function TournamentMoney({ query }: { query: ReportQuery }) {
   else if (answer.block) {
     money = (
       <div className="flex flex-col gap-2">
-        <ResultsAnswer figures={answer.figures} sample={answer.sample} />
+        <ResultsAnswer figures={answer.figures} sample={answer.sample} aside={<OpenStatsLink id="reports.roi" />} />
         {answer.results && <Note>{answer.results}</Note>}
         {source && <Note>{t('{source}: compared on the hand graph below, not on the tournament money.', { source })}</Note>}
         {answer.curve ? <TournamentCurveChart curve={answer.curve} height={CHART_HEIGHT} hideMoney={false} />

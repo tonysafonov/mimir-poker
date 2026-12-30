@@ -29,7 +29,7 @@ import RailFeedback from '@/components/shell/RailFeedback';
 import { useImport } from '@/contexts/ImportContext';
 import { BUSY_TITLE } from '@/lib/import-ui';
 import { hashDialogState } from '@/lib/hash-dialog';
-import { FOCUS_PATH, SPOT_REVIEW_PATH, modernRailSections, type ModernTab, type ModernTabId } from '@/lib/screens';
+import { FOCUS_PATH, PRACTICE_PATH, SPOT_REVIEW_PATH, modernRailSections, type ModernTab, type ModernTabId } from '@/lib/screens';
 import { cn } from '@/lib/utils';
 import { t } from '@/lib/i18n';
 import RailPlayer from './RailPlayer';
@@ -132,7 +132,7 @@ export default function ModernRail() {
   const { phase, setShowImportOverlay } = useImport();
   const on = (path: string) => pathname === path || pathname.startsWith(path + '/');
   // Spot Review opens from Focus and has no rail item of its own
-  const lit = (tab: ModernTab) => on(tab.path) || (tab.path === FOCUS_PATH && on(SPOT_REVIEW_PATH));
+  const lit = (tab: ModernTab) => on(tab.path) || (tab.path === FOCUS_PATH && (on(SPOT_REVIEW_PATH) || on(PRACTICE_PATH)));
 
   return (
     <Sidebar variant="inset" collapsible="icon" aria-label={t('Main')}>
@@ -156,7 +156,7 @@ export default function ModernRail() {
             </SidebarMenu>
           </SidebarGroup>
         ))}
-        <SidebarGroup className="py-1">
+        {!document.documentElement.hasAttribute('data-demo') && <SidebarGroup className="py-1">
           <SidebarSeparator className="mx-0 mb-2" />
           <SidebarMenu className="gap-0.5">
             <SidebarMenuItem>
@@ -173,13 +173,12 @@ export default function ModernRail() {
             <RailLink to="/databases" label={t('Data')} icon={Database} active={on('/databases')} />
             <RailLink to="/configuration" label={t('Settings')} icon={Settings} active={on('/configuration')} />
           </SidebarMenu>
-        </SidebarGroup>
+        </SidebarGroup>}
       </SidebarContent>
 
       <SidebarFooter className="gap-2">
         <RailStatus />
-        <RailFeedback />
-        <RailWorkspace />
+        {!document.documentElement.hasAttribute('data-demo') && <><RailFeedback /><RailWorkspace /></>}
         <RailVersion />
       </SidebarFooter>
       <SidebarRail />

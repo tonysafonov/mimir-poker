@@ -13,7 +13,7 @@
 import { useMemo } from 'react';
 import { Pin } from 'lucide-react';
 import { createDataGridColumns, DataGrid, type DataGridColumnDef, type GridSorting } from '@/components/ui/data-grid';
-import { moneyClass, signedUsd } from '@/lib/format';
+import { moneyClass, signedMoneyGrouped } from '@/lib/format';
 import { classDot } from '@/lib/players/class-colors';
 import { formatReportValue, NO_VALUE } from '@/lib/reports/format-value';
 import { compareSplitValues, splitSortValue } from '@/lib/reports/split-grid';
@@ -50,7 +50,7 @@ const SORT_ICON_W = 16;
 
 function valueText(c: SplitColumn, values: OpponentRow['values']): string {
   const v = values[c.id];
-  if (c.format === 'money') return v === null || v === undefined ? NO_VALUE : signedUsd(v);
+  if (c.format === 'money') return v === null || v === undefined ? NO_VALUE : signedMoneyGrouped(v, c.currency ?? undefined);
   if (c.winnings && c.format === 'chips' && typeof v === 'number') return signedChipsCell(v, formatReportValue(v, 'chips'));
   return formatReportValue(v, c.format, c.sample ? (values[c.sample] ?? null) : null);
 }

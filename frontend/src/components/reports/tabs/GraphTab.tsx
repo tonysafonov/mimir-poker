@@ -11,7 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { fixed, handCount, moneyClass, signedBb } from '@/lib/format';
 import { useGraphPrefs } from '@/hooks/useGraphPrefs';
-import { graphLines, graphUnit } from '@/lib/results/graph-prefs';
+import { cashUnit, graphLines, graphUnit } from '@/lib/results/graph-prefs';
 import { placeMarks, type GraphMarkInput } from '@/lib/results/graph-marks';
 
 /**
@@ -66,12 +66,16 @@ export default function GraphTab({ query, footer = true, band, marks, onMark, ac
   }
   if (!summary) return <p className="p-4 text-sm text-muted-foreground">{t('No hands match this page.')}</p>;
 
+  const mixed = !tournament && data.currency === null;
+  const shownUnit = tournament ? unit ?? graphUnit(prefs, true)
+    : cashUnit(unit === 'bb' ? 'bb' : prefs.unit, data.currency);
   return (
     <div className="flex flex-col gap-1 p-2">
+      {mixed && <p className="text-xs text-muted-foreground">{t('These hands use different currencies. Totals are shown in bb.')}</p>}
       <div className="flex justify-end">
-        <GraphGear prefs={prefs} set={set} tournament={tournament} />
+        <GraphGear prefs={prefs} set={set} tournament={tournament} units={!mixed && !unit} />
       </div>
-      <ResultsChart points={data.points} sessions={data.sessions} variance={data.variance} unit={unit ?? graphUnit(prefs, tournament)} lines={lines} checkpoints={checkpoints} band={band} height={height} marks={placed} onMark={onMark} activeMark={activeMark} markLabels={markLabels} />
+      <ResultsChart points={data.points} sessions={data.sessions} variance={data.variance} unit={shownUnit} lines={lines} checkpoints={checkpoints} band={band} height={height} marks={placed} onMark={onMark} activeMark={activeMark} markLabels={markLabels} />
       {footer && <div className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 px-2 text-xs text-muted-foreground">
         <span>{handCount(summary.hands)}</span>
         <span>

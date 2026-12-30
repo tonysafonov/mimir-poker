@@ -1,11 +1,15 @@
 /** The bridge `electron/preload.js` exposes as `window.electronAPI` (absent in the browser). */
 export interface ElectronAPI {
+  onMimirReplay?: (callback: (reference: ReplayRef) => void) => () => void;
   platform: string;
+  setupStudyClient?: (client: 'codex' | 'claude-desktop' | 'claude-code' | 'cursor') => Promise<string>;
+  studyCommand?: () => Promise<string | { reason: 'appimage' } | null>;
   /** process.arch: arm64, x64 (the feedback form's technical info). */
   arch?: string;
   isElectron?: boolean;
   getAppVersion?: () => Promise<string>;
   openDataFolder?: () => Promise<void>;
+  onBackupSaved?: (cb: (backup: { file: string; bytes: number }) => void) => () => void;
   /** Manual metadata lookup. null means there is no newer release. */
   checkForUpdates?: () => Promise<ReleaseInfo | null>;
   /** Native folder dialog; the chosen absolute path, or null when cancelled. */
@@ -17,6 +21,8 @@ export interface ElectronAPI {
   /** Help › Send Feedback… was chosen; returns the unsubscribe function. */
   onOpenFeedback?: (cb: () => void) => () => void;
 }
+
+export type ReplayRef = { token: string; workspace_id: number };
 
 export interface ReleaseInfo {
   version: string;

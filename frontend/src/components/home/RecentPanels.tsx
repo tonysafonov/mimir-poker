@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Panel, PanelHeader } from '@/components/ui/panel';
 import { Skeleton } from '@/components/ui/skeleton';
 import { chartColors } from '@/lib/chart-theme';
-import { bb100, duration, formatSessionDate, grouped, moneyClass, signedGrouped, signedUsdGrouped, toneClass, winningsTone } from '@/lib/format';
+import { bb100, duration, formatSessionDate, grouped, moneyClass, signedGrouped, signedMoneyGrouped, toneClass, winningsTone } from '@/lib/format';
 import { statOf } from '@/lib/home/card';
 import { RECENT_DAYS, recentQuery, sessionQuery } from '@/lib/home/recent';
 import { TOO_FEW_HINT, TOO_FEW_WORD, handsText, tournamentsText, winRateReading } from '@/lib/home/sample';
@@ -34,7 +34,7 @@ const SPARK_HEIGHT = 56;
 /** The session's running result, no axes: its shape, not its scale. */
 function SessionCurve({ query, hideMoney }: { query: ReportQuery; hideMoney: boolean }) {
   const graph = useQuery(reportGraphQuery(query));
-  const key = hideMoney || query.session_type === 'tournament' ? 'cumulative_bb' : 'cumulative_usd';
+  const key = hideMoney || graph.data?.currency === null || query.session_type === 'tournament' ? 'cumulative_bb' : 'cumulative_usd';
   if (!graph.data) return <Skeleton className="w-full" style={{ height: SPARK_HEIGHT }} />;
   const data = [{ [key]: 0 }, ...graph.data.points];
   return (
@@ -62,7 +62,7 @@ export function LastSessionPanel({ row, loading, type, query, hideMoney, onRevie
 }) {
   const curveQuery = useMemo(() => (row ? sessionQuery(query, row) : null), [query, row]);
   const tournament = type === 'tournament';
-  const money = !hideMoney && !tournament;
+  const money = !hideMoney && !tournament && row?.won != null;
   return (
     <Panel aria-label={t('Last session')}>
       <PanelHeader
@@ -81,7 +81,7 @@ export function LastSessionPanel({ row, loading, type, query, hideMoney, onRevie
             <div className="grid items-end gap-x-6 gap-y-2 @lg:grid-cols-[auto_minmax(0,1fr)]">
               <div className="flex flex-col gap-0.5">
                 <span className={cn('text-2xl leading-tight font-semibold', toneClass(winningsTone(money ? row.won : row.won_bb)))}>
-                  {money ? signedUsdGrouped(row.won) : `${signedGrouped(row.won_bb, 1)} bb`}
+                  {money && row.won !== null ? signedMoneyGrouped(row.won, row.currency ?? undefined) : `${signedGrouped(row.won_bb, 1)} bb`}
                 </span>
                 <span className="text-xs text-muted-foreground">
                   {[

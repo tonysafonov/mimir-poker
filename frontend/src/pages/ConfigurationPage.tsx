@@ -11,6 +11,7 @@ import { Navigate, useLocation, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import ConnectionsSection from '@/components/configuration/ConnectionsSection';
 import OptionRow from '@/components/configuration/OptionRow';
 import LanguageSection from '@/components/configuration/LanguageSection';
 import InterfaceScaleSection from '@/components/configuration/InterfaceScaleSection';
@@ -125,6 +126,7 @@ export default function ConfigurationPage() {
       <div id={settingsRowId('sessions')}><OtherSection /></div>
       <RegularRow />
       <ClocksRow />
+      <ConnectionsSection />
       <div className="mt-4" id={settingsRowId('updates')}><UpdatesSection /></div>
       <div id={settingsRowId('about')}><AboutSection /></div>
     </div>

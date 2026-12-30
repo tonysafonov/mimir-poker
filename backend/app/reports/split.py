@@ -131,7 +131,7 @@ from app.reports.chain import (
     SeqSource,
     FAST_FOLD, LIMIT_BB_SQL, POS_SQL, STACK_BB_SQL, is_chip_stakes,
     case_filter, case_row_filter, case_rows_join, iter_case_seqs, iter_records, stack_caption,
-    stakes_caption,
+    stakes_caption, report_currency,
 )
 from app.sessions_h2n import (EMPTY_TIME, SLOT_SECONDS, TimeStats, epoch_s, hand_slots,
                               merge_all, time_stats)
@@ -1498,9 +1498,10 @@ def plain_split(db, res: Resolution, typ: str, hv: dict | None = None
 
     rows: list[dict] = []
     if typ == "results":
+        currency = report_currency(db, res) if _session(res) == "cash" else None
         for k in sorted(groups, key=lambda k: (k[3], not k[1], k[2] or 0)):
             stakes, fast, tsize, bb = k
-            parts = [stakes_caption(bb, stakes or "")]
+            parts = [stakes_caption(bb, stakes or "", currency)]
             if tsize:
                 parts.append(f"{tsize}-max")
             if fast:
@@ -2629,6 +2630,22 @@ def _split(db, res: Resolution, typ: str, hv: dict | None = None) -> dict:
         summary = _no_time(summary) if summary is not None else None
     out = {"type": typ, "entry_header": ENTRY_HEADERS[typ], "columns": columns_, "rows": rows,
            "summary": summary, "total_hands": res.report_hands}
+    if _session(res) == "cash":
+        currency = out["currency"] = report_currency(db, res)
+        amounts = {c["id"] for c in columns_ if c["format"] == "money"}
+        out["columns"] = [{**c, "currency": currency} if c["id"] in amounts else c for c in columns_]
+        if currency is None:
+            # A single display unit for the full grid, including its summary. Do not
+            # mutate the cached row values shared with action and sizing reports.
+            def bb_only(values):
+                return {k: None if k in amounts else v for k, v in values.items()}
+
+            out["rows"] = [
+                {**r, "values": bb_only(r["values"]),
+                 **({"money": {**r["money"], "rake": None, "jackpot": None}} if r.get("money") else {})}
+                for r in rows]
+            if summary is not None:
+                out["summary"] = bb_only(summary)
     if any(c["id"] == "rakeback" for c in columns_):
         out["_money"] = {"pids": list(res.target.ids) if res.target is not None else []}
     if children:

@@ -10,7 +10,7 @@
  * Mimir Poker's own reading: nothing here has a Hand2Note number to match. The recipe's numbers
  * are the Sessions recipe's (Hand2Note's session summary).
  */
-import { duration, fixed, grouped, handCount, moneyTone, signedUsd, usd } from '@/lib/format';
+import { duration, fixed, grouped, handCount, moneyTone, signedMoneyGrouped, moneyGrouped } from '@/lib/format';
 import type { SpotStat } from '@/lib/reports/types';
 import { amountText, rangeHint, rateText, rateTone, type AnswerTone } from '@/lib/results/answer';
 import type { SessionRow } from '@/lib/sessions/types';
@@ -35,7 +35,7 @@ export interface SessionHeader {
 }
 
 export interface SessionHeaderInput {
-  row: Pick<SessionRow, 'won' | 'won_ev' | 'won_bb' | 'won_ev_bb' | 'hands' | 'duration_s'>;
+  row: Pick<SessionRow, 'currency' | 'won' | 'won_ev' | 'won_bb' | 'won_ev_bb' | 'hands' | 'duration_s'>;
   /**
    * The session recipe's stats when they count the whole session (no filter narrows it); null
    * while loading or when a filter narrows it: the hands per hour, tables and rake then stay out.
@@ -54,12 +54,13 @@ const statValue = (stats: readonly SpotStat[] | null, id: string): number | null
   return v === null || v === undefined || !Number.isFinite(v) ? null : v;
 };
 
-function amountFigure(id: 'result' | 'ev_result', money: number, bb: number, hideMoney: boolean): Omit<HeaderFigure, 'caption' | 'hint'> {
-  if (hideMoney) return { id, text: amountText(bb, 'bb'), sub: null, tone: moneyTone(bb, 1) };
-  return { id, text: signedUsd(money), sub: amountText(bb, 'bb'), tone: moneyTone(money) };
+function amountFigure(id: 'result' | 'ev_result', money: number | null, bb: number, currency: string | null): Omit<HeaderFigure, 'caption' | 'hint'> {
+  if (currency === null || money === null) return { id, text: amountText(bb, 'bb'), sub: null, tone: moneyTone(bb, 1) };
+  return { id, text: signedMoneyGrouped(money, currency), sub: amountText(bb, 'bb'), tone: moneyTone(money) };
 }
 
 export function sessionHeader({ row, recipe, range, hideMoney }: SessionHeaderInput): SessionHeader {
+  const currency = hideMoney || row.currency === null ? null : row.currency ?? 'USD';
   const hands = Math.max(row.hands, 0);
   const state = spotSampleState(hands);
   const rate = hands > 0 ? (row.won_bb / hands) * 100 : 0;
@@ -67,12 +68,12 @@ export function sessionHeader({ row, recipe, range, hideMoney }: SessionHeaderIn
   const shownRange: [number, number] | null = hands > 0 && range ? [range[0], range[1]] : null;
   const figures: HeaderFigure[] = [
     {
-      ...amountFigure('result', row.won, row.won_bb, hideMoney),
+      ...amountFigure('result', row.won, row.won_bb, currency),
       caption: t('Result'),
       hint: t('What the session won, after rake.'),
     },
     {
-      ...amountFigure('ev_result', row.won_ev, row.won_ev_bb, hideMoney),
+      ...amountFigure('ev_result', row.won_ev, row.won_ev_bb, currency),
       caption: t('All-in EV result'),
       hint: t('The result with every all-in at its equity. The difference from the result is the cards, not the play.'),
     },
@@ -104,8 +105,8 @@ export function sessionHeader({ row, recipe, range, hideMoney }: SessionHeaderIn
   const rakeRate = statValue(recipe, 'rake_bb100');
   if (rakeRate !== null) {
     const perHundred = t('{n} bb/100', { n: fixed(rakeRate, ONE_DIGIT) });
-    facts.push(rake !== null && !hideMoney
-      ? t('rake {amount} ({rate})', { amount: usd(rake), rate: perHundred })
+    facts.push(rake !== null && currency
+      ? t('rake {amount} ({rate})', { amount: moneyGrouped(rake, currency), rate: perHundred })
       : t('rake {rate}', { rate: perHundred }));
   }
   return { figures, facts };

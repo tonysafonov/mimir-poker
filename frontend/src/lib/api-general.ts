@@ -430,6 +430,54 @@ export interface HandRow {
   tags?: TagRef[];
 }
 
+/** The cell and counters always cover the full matrix scope. Only the hand list
+ * (rows and total) changes with the selected part of the calculation. */
+export interface CellAudit {
+  cell_id: string;
+  cell: GeneralCell;
+  hands: number;
+  counts: {
+    cases: number | null;
+    opps: number | null;
+    misses: number | null;
+    included: number;
+    excluded: number;
+  };
+  inputs: Record<string, number>;
+  reasons: Record<string, number>;
+  total: number;
+  offset: number;
+  limit: number;
+  rows: AuditHand[];
+}
+
+export interface AuditHand extends HandRow {
+  outcome: 'case' | 'miss' | 'excluded' | 'included';
+  reason: string | null;
+  decision: {
+    street: 'preflop' | 'flop' | 'turn' | 'river';
+    action: 'fold' | 'check' | 'call' | 'bet' | 'raise';
+  } | null;
+  inputs: Record<string, number>;
+}
+
+export type AuditSelection =
+  | { group: 'all'; hand_id?: string; component?: string }
+  | { group: 'excluded'; reason?: string }
+  | { group: 'cases' | 'opps' | 'misses' | 'included' };
+
+export async function getCellAudit(
+  cellId: string, params: GeneralFilterParams, selection: AuditSelection, offset: number, signal?: AbortSignal,
+): Promise<CellAudit> {
+  const sp = filterSearchParams(params);
+  for (const [key, value] of Object.entries(selection)) sp.set(key, value);
+  sp.set('offset', String(offset));
+  sp.set('limit', '25');
+  const res = await fetch(`${BASE}/general/cell/${encodeURIComponent(cellId)}/audit?${sp}`, { signal });
+  if (!res.ok) throw new Error(await errorText(res, t('Could not load the calculation.')));
+  return res.json();
+}
+
 export interface CellHands {
   cell_id: string;
   total: number;

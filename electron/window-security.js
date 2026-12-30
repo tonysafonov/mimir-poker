@@ -46,11 +46,16 @@ function externalLink(value, repoUrl) {
   }
   if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
   const page = url.origin + url.pathname;
+  if (url.origin === 'https://mimirpoker.com' && !url.search && !url.hash
+    && /^\/(?:ru\/)?stats\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(url.pathname)) return url.href;
   const tagPrefix = `${repoUrl}/releases/tag/`;
+  if ((page === 'https://mimirpoker.com/docs' || page === 'https://mimirpoker.com/ru/docs')
+    && !url.search && url.hash === '#mcp') return url.href;
   if (page === repoUrl || page === `${repoUrl}/issues` || page === `${repoUrl}/issues/new`
     || page === `${repoUrl}/releases`
     || (page.startsWith(tagPrefix) && /^v\d+\.\d+\.\d+$/.test(page.slice(tagPrefix.length)))
     || page === 'https://ggpoker.com/network/security-ecology-policy/'
+    || page === 'https://www.pokerstars.com/poker/room/prohibited/'
     || url.host === 't.me') return url.href;
   return null;
 }

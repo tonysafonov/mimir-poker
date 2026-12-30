@@ -1,5 +1,6 @@
 // The demo backend must patch fetch before any app module runs
 import './api';
+import { liveDemo } from './mode';
 import '../index.css';
 import { installLocale } from '@/lib/i18n';
 
@@ -12,6 +13,7 @@ import { installLocale } from '@/lib/i18n';
 const params = new URLSearchParams(window.location.search);
 
 async function boot() {
+  if (liveDemo) document.documentElement.setAttribute('data-live-demo', '');
   if (params.get('lang') === 'ru') {
     const { default: entries } = await import('@/lib/i18n/ru');
     installLocale('ru', entries);

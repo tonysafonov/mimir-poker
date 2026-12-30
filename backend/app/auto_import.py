@@ -740,7 +740,7 @@ def _import_resilient(db, per_file: list[tuple[str, list]], ws: int,
     touched = set() if touched is None else touched
 
     def run(hands: list) -> int:
-        r = import_hand_texts(db, hands, ws, full_finalize=False)
+        r = import_hand_texts(db, hands, ws, full_finalize=False, import_source="auto")
         touched.update(r["touched"])
         if tournament is not None:
             tournament[0] += r.get("tournament_hands", 0)

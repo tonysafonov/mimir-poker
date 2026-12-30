@@ -1,41 +1,59 @@
 /** The demo app: the real App in a MemoryRouter, loaded by main.tsx once the language is set. */
 import { Component, StrictMode, useEffect, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
+import { MemoryRouter, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import App from '@/App';
 import { startAnalytics } from '../analytics';
-import { GO_MESSAGE, MISS_MESSAGE, ROUTE_MESSAGE, TOUR } from './messages';
+import { liveDemo } from './mode';
+import { MISS_MESSAGE } from './messages';
 
 const recordRoute = startAnalytics();
-const START = new URLSearchParams(window.location.search).get('screen') ?? TOUR[0].path;
+const START = new URLSearchParams(window.location.search).get('screen') ?? '/home';
 
 function DemoRouter({ children }: { children: ReactNode }) {
-  return <MemoryRouter initialEntries={[START]}>{children}</MemoryRouter>;
+  return (
+    <MemoryRouter initialEntries={[START]}>
+      <RouteAnalytics />
+      <RecordedScreen>{children}</RecordedScreen>
+    </MemoryRouter>
+  );
 }
 
-/** Follows the landing's tour chips and reports every screen change back to it. */
-function TourBridge() {
-  const navigate = useNavigate();
+function RouteAnalytics() {
   const { pathname } = useLocation();
-
-  useEffect(() => {
-    const onMessage = (e: MessageEvent) => {
-      if (e.origin !== window.location.origin || e.data?.type !== GO_MESSAGE) return;
-      navigate(String(e.data.path));
-    };
-    window.addEventListener('message', onMessage);
-    return () => window.removeEventListener('message', onMessage);
-  }, [navigate]);
-
-  useEffect(() => {
-    recordRoute?.(pathname);
-    if (window.parent !== window) window.parent.postMessage({ type: ROUTE_MESSAGE, path: pathname }, window.location.origin);
-  }, [pathname]);
-
+  useEffect(() => { recordRoute?.(pathname); }, [pathname]);
   return null;
 }
 
 const RU = document.documentElement.lang === 'ru';
+
+// Never mount a live study, journal or grant dialog over the recorded API.
+function RecordedScreen({ children }: { children: ReactNode }) {
+  const { pathname, hash, key } = useLocation();
+  const navigate = useNavigate();
+  const study = pathname === '/focus' || pathname.startsWith('/training/');
+  const connections = pathname === '/configuration' && hash === '#connections';
+  if (liveDemo && (pathname.startsWith('/configuration') || pathname === '/databases' || pathname.startsWith('/design'))) {
+    return <Navigate to="/review" replace />;
+  }
+  if ((!study || liveDemo) && !connections) return children;
+  return (
+    <main className="grid h-svh place-items-center bg-background p-gutter text-center">
+      <section className="flex max-w-md flex-col items-center gap-3">
+        <h1 className="text-lg font-semibold">{RU ? 'Доступно в приложении' : 'Available in the desktop app'}</h1>
+        <p className="text-sm text-muted-foreground">
+          {connections
+            ? (RU ? 'Подключить ИИ к своей базе можно в настольном Mimir.' : 'Connect an AI assistant to your own database in the desktop app.')
+            : (RU ? 'Для тренировки и сохранения ответов нужна локальная база. В демо можно разобрать сессию или открыть раздачу.' : 'Practice and saved answers need a local database. In the demo you can review a session or replay a hand.')}
+        </p>
+        <button type="button" className="rounded-control border border-border px-3 py-2 hover:bg-overlay-hover"
+          onClick={() => key === 'default' ? navigate('/home', { replace: true }) : navigate(-1)}>
+          {RU ? 'Вернуться в демо' : 'Return to the demo'}
+        </button>
+      </section>
+    </main>
+  );
+}
 
 /**
  * A screen that breaks on the recording (a view nobody recorded, answered with a 404) shows a
@@ -81,9 +99,7 @@ class DemoBoundary extends Component<{ children: ReactNode }, { failed: boolean 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <DemoBoundary>
-      <App Router={DemoRouter}>
-        <TourBridge />
-      </App>
+      <App Router={DemoRouter} />
     </DemoBoundary>
   </StrictMode>,
 );

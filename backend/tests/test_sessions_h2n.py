@@ -237,7 +237,8 @@ def test_sessions_api_shape_and_values(synth):
     s2, s1 = j["sessions"]  # newest first
     assert set(s1) == {"id", "number", "start", "last_hand_at", "end", "duration_s", "is_live",
                        "hands", "won", "won_ev", "won_bb", "won_ev_bb", "tournaments",
-                       "chipev_t", "filter"}
+                       "chipev_t", "filter", "currency"}
+    assert s1["currency"] == s2["currency"] == j["summary"]["currency"] == "USD"
     assert s1["tournaments"] is None and s1["chipev_t"] is None   # cash rows
     assert (s1["number"], s2["number"]) == (1, 2)
     assert s1["start"] == "2026-10-16T23:55:00" and s1["last_hand_at"] == "2026-10-17T00:07:00"

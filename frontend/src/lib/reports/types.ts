@@ -253,6 +253,7 @@ export type ValueFormat =
  * `abbrev` is the bare action name ("Bet"), `caption` "<name> Next" (Hand2Note's hover title).
  */
 export interface SplitColumn {
+  currency?: string | null;
   id: string;
   caption: string; // full caption (header tooltip, column picker)
   abbrev?: string; // short header text
@@ -317,10 +318,11 @@ export interface SplitRow {
    * Poker's own, for Results' Rake, Rake bb/100, Jackpot fee and Won before rake columns. Absent in
    * responses recorded before the field.
    */
-  money?: { rake: number; rake_bb: number; jackpot: number; jackpot_bb: number };
+  money?: { rake: number | null; rake_bb: number; jackpot: number | null; jackpot_bb: number };
 }
 
 export interface SplitResponse {
+  currency?: string | null;
   type: SplitType;
   entry_header: string; // first column header, e.g. "Position", "Next Actions"
   columns: SplitColumn[];
@@ -398,6 +400,7 @@ export type SpotKind =
   | 'hero_mixed' | 'villain' | 'session' | 'table' | 'opponent';
 
 export interface SpotStat {
+  currency?: string | null;
   id: string;
   caption: string;
   value: number | null;
@@ -422,6 +425,7 @@ export interface SpotStat {
 }
 
 export interface SpotResponse {
+  currency?: string | null;
   hands: number; // hands matching the chain (cases at the hit point)
   kind: SpotKind;
   hit_label: string | null; // e.g. "Continuation Bet"

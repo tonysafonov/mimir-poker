@@ -429,6 +429,16 @@ def _vs_user_cell(ref: StatRef, vs: dict[tuple[str, str | None], Counts]) -> Gen
 # ── endpoint ─────────────────────────────────────────────────────────────
 
 
+def action_cell(cell: ActionCell, counts: Counts, vs: dict | None = None) -> GeneralCell:
+    """Shared wire format for a matcher row in the grid or its calculation."""
+    return GeneralCell(
+        kind="action", row=cell.ref.row, same_as=cell.same_as,
+        cases=counts.cases, opps=counts.opps, sample=counts.opps,
+        value=wire(action_value(counts.cases, counts.opps)),
+        vs_user=_vs_user_cell(cell.ref, vs) if vs is not None else None,
+    )
+
+
 def general_cells(counts: dict[StatRef, Counts], hands: int, bb100: float | None,
                   vs: dict | None = None, ids=None) -> dict[str, GeneralCell]:
     """The cells `ids` (default: every General cell) from the counters of one set of rows."""
@@ -441,13 +451,7 @@ def general_cells(counts: dict[StatRef, Counts], hands: int, bb100: float | None
             else:
                 cells[cid] = GeneralCell(kind="expression", value=bb100, sample=hands)
         elif isinstance(cell, ActionCell):
-            c = counts[cell.ref]
-            cells[cid] = GeneralCell(
-                kind="action", row=cell.ref.row, same_as=cell.same_as,
-                cases=c.cases, opps=c.opps, sample=c.opps,
-                value=wire(action_value(c.cases, c.opps)),
-                vs_user=_vs_user_cell(cell.ref, vs) if vs is not None else None,
-            )
+            cells[cid] = action_cell(cell, counts[cell.ref], vs)
         else:
             value, sample, inputs = evaluate_expr(cell, counts)
             cells[cid] = GeneralCell(kind="expression", value=wire(value),

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && npm run build:replay",
     "dev:landing": "vite --config vite.config.landing.ts",
     "build:landing": "vite build --config vite.config.landing.ts",
     "lint": "eslint . && node scripts/check-design.mjs && tsx scripts/check-i18n.ts",
@@ -14,7 +14,8 @@
     "lint:i18n": "tsx scripts/check-i18n.ts",
     "lint:i18n:update": "tsx scripts/check-i18n.ts --update",
     "test": "tsx --test tests/*.test.ts",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:replay": "node scripts/build-replay.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "5.2.8",

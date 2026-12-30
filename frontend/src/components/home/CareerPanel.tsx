@@ -15,7 +15,7 @@ import { useMoneyLedger } from '@/components/money/use-money';
 import { Panel, PanelHeader } from '@/components/ui/panel';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { bb100, formatMediumDate, grouped, moneyClass, moneyGrouped, signedGrouped, signedMoneyGrouped, signedUsdGrouped, usdGrouped } from '@/lib/format';
+import { bb100, fixed, formatMediumDate, grouped, moneyClass, moneyGrouped, signedGrouped, signedMoneyGrouped } from '@/lib/format';
 import { rakePaidOf } from '@/lib/money/ledger';
 import { MONEY_PATH } from '@/lib/money/paths';
 import { statOf } from '@/lib/home/card';
@@ -30,6 +30,7 @@ import { tournamentFocusQuery } from '@/lib/tournaments/api';
 import { roiReadingWords, roiText } from '@/lib/tournaments/focus';
 import { cn } from '@/lib/utils';
 import { t } from '@/lib/i18n';
+import { cashUnit } from '@/lib/results/graph-prefs';
 
 const CHART_LINES = new Set(['ev'] as const);
 
@@ -90,11 +91,11 @@ interface Props {
 /**
  * Under the career's Won, quiet, a link to the Money tab: the rake and jackpot fee paid and the rakeback
  * entered, only once
- * some is entered (the hero's Home; the money eye hides it). Dollars only: the main currency's block.
+ * some is entered (the hero's Home; the money eye hides it). Only the matching currency.
  */
-function RakebackLine({ query }: { query: ReportQuery }) {
+function RakebackLine({ query, currency }: { query: ReportQuery; currency: string }) {
   const { ledger } = useMoneyLedger(query, { window: null, withPayouts: true });
-  const b = ledger?.blocks[0];
+  const b = ledger?.blocks.find((block) => block.currency === currency);
   if (!b || b.rakebackEntries === 0) return null;
   return (
     <Link to={MONEY_PATH} className="w-fit text-xs text-muted-foreground tabular-nums underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring">
@@ -112,26 +113,30 @@ function CashCareer({ query, facts, hideMoney, height, milestones }: Omit<Props,
   const rate = statOf(spot.data, 'bb100');
   const ev = statOf(spot.data, 'ev_bb100');
   const points = graph.data?.points;
-  const wonBb = points?.length ? points[points.length - 1].cumulative_bb : null;
+  const last = points?.at(-1);
+  const wonBb = last?.cumulative_bb ?? null;
   // A thin sample keeps its numbers and says so; only a readable one wears a money colour
   const readable = winRateReading(facts.hands) === 'enough';
   const thin = readable ? undefined : <TooFew />;
-  const total = hideMoney
+  const mixed = graph.data?.currency === null || spot.data?.currency === null;
+  const currency = spot.data?.currency ?? graph.data?.currency ?? 'USD';
+  const total = hideMoney || mixed
     ? { label: t('Won'), value: wonBb === null ? '--' : `${signedGrouped(wonBb, 1)} bb`, tone: wonBb !== null && readable ? moneyClass(wonBb, 1) : undefined }
-    : { label: t('Won'), value: won === null ? '--' : signedUsdGrouped(won), tone: won !== null && readable ? moneyClass(won) : undefined };
+    : { label: t('Won'), value: won === null ? '--' : signedMoneyGrouped(won, currency), tone: won !== null && readable ? moneyClass(won) : undefined };
   return (
     <>
       <Headline label={total.label} value={total.value} tone={total.tone}>
         <Figure label="bb/100" value={rate === null ? '--' : bb100(rate)} tone={rate !== null && readable ? moneyClass(rate) : undefined} note={thin} />
         <Figure label="EV bb/100" value={ev === null ? '--' : bb100(ev)} />
       </Headline>
-      {milestones && !hideMoney && <RakebackLine query={query} />}
+      {mixed && <p className="text-xs text-muted-foreground">{t('These hands use different currencies. Totals are shown in bb.')}</p>}
+      {milestones && !hideMoney && !mixed && <RakebackLine query={query} currency={currency} />}
       {graph.data ? (
         <ResultsChart
           points={graph.data.points}
           sessions={[]}
           variance={null}
-          unit={hideMoney ? 'bb' : 'usd'}
+          unit={hideMoney || mixed ? 'bb' : cashUnit('usd', currency)}
           lines={CHART_LINES}
           checkpoints={marks}
           checkpointLabel={t('Milestones')}
@@ -141,7 +146,8 @@ function CashCareer({ query, facts, hideMoney, height, milestones }: Omit<Props,
       ) : <Skeleton className="w-full" style={{ height }} />}
       <dl className="flex flex-wrap gap-x-8 gap-y-2 border-t border-border-subtle pt-2">
         <Figure label={t('Hands')} value={grouped(facts.hands)} />
-        {!hideMoney && <Figure label={t('Rake paid')} value={rake === null ? '--' : usdGrouped(rake)} />}
+        {mixed && !hideMoney && last && <Figure label={t('Rake paid')} value={t('{bb} bb', { bb: fixed(last.cumulative_rake_bb + last.cumulative_jackpot_bb, 1) })} />}
+        {!hideMoney && !mixed && <Figure label={t('Rake paid')} value={rake === null ? '--' : moneyGrouped(rake, currency)} />}
       </dl>
     </>
   );

@@ -8,6 +8,63 @@ notes on GitHub are drafted from this file.
 The first release since v0.0.10 (February 2026). Open Holdem Manager, now Mimir Poker, grows from
 a GGPoker-only tracker into a tracker for six sites. One filter applies across views.
 
+### Mimir Open Stats
+
+- Inspect any cell of the Stats matrix. Check formula inputs, eligible
+  decisions, missed opportunities and exclusions, then replay a hand by ID.
+- Compare the sample with seven report filters, including continuation bets
+  in reraised pots. Search the English and Russian reference on the website
+  or open it offline in the app.
+
+### Player guide and setup
+
+- Search the English and Russian player guides with poker abbreviations or
+  questions. Jump to a stat definition, try the big blind example or copy
+  a session review prompt. The search runs locally in the browser.
+- Register Codex, Claude Desktop, Claude Code or Cursor in one click. For
+  other MCP clients, copy the configuration from Connections.
+
+### Session review and import checks
+
+- Data updates the last backup only after the desktop finishes saving it.
+  Cancelled downloads leave the previous record intact. Check older downloads
+  and browser downloads on disk before relying on them.
+- Keep results in big blinds when different cash currencies occur together.
+  The original currency is used on single-currency selections.
+- Restore keeps hands available for review but clears direct upload eligibility.
+  Reusing a comparison now reuses its decision index for page requests.
+- Record preflop heat maps for the website tour. Limit release attachments to
+  the expected installers, archives and checksums.
+
+- PokerStars cash stake labels keep EUR and GBP separate from USD. Existing
+  cash hands with a matching currency in the source header are relabelled
+  once. Reselect EUR or GBP in any saved filter that previously used dollar
+  stakes for these hands. Amounts and statistical counting rules are unchanged.
+
+- The welcome screen guides the first review and explains file exports. A new
+  end-to-end check imports the fictional sample, reviews a stat, marks and
+  replays a hand and restores the database.
+- Local study reports count direct big blind replies by opener across two
+  completed periods. Imported hands retain their ingestion path for access
+  checks. Earlier imports keep their unknown source.
+
+### Study and practice
+
+- A connected study client now receives `app_closed` when the desktop exits.
+  The helper stays available for a new connection.
+- Hide private drafts and reset card visibility in presentation mode.
+  Invalid chart imports leave the last valid selection intact. Exercises
+  keep their original spot identity and validate the chart at save time.
+- Count training candidates in one pass, draw a bounded sample and load
+  only selected decisions when returning to an exercise. The recorded tour
+  explains which workflows require the local app.
+
+- Focus and Spot Review link to a two-period comparison of big blind decisions in
+  six-max cash games. Review a pair of hands, save an exercise and repeat decisions
+  marked for review. Import and export an assignment without sharing hand histories.
+- The local journal keeps the exercise scope, optional chart, attempts and notes
+  in workspace backups. Clear it in the study screen before sharing a device.
+
 ### Privacy and data sources
 
 - Site operators can enable feedback in English and Russian. The optional email is for replies only.
@@ -22,7 +79,36 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
 - Replaced settlement, blind, hand strength and replay examples with purpose-built scenarios.
   No statistics rebuild is required for this change.
 
+### Mimir MCP 2.0
+
+- Reuse compressed action history after a clean restart and extend it on
+  the next query after an import. Turning off MCP clears the local cache.
+  No data migration or statistics rebuild is required.
+- Ask a connected client to open a hand at a specific decision with `show`.
+  Quiz mode keeps later cards, actions and outcomes out of the replay until
+  you choose to reveal. Compatible MCP Apps hosts can show a decision card.
+  Existing SQL access is unchanged.
+
+- Compress the data sent to each isolated query and load each table as a
+  single stream. More hand replays fit in the existing memory cache, so
+  follow-up questions can reuse them without rebuilding the action history.
+- Replace the study tools with `connect`, `describe` and `query` for read-only
+  DuckDB analytics. The Python SDK and JSON Lines API now use version 2. Restart
+  the client to refresh discovery.
+- One **MCP server** switch in Settings → Connections controls read access
+  for all local clients under your account. It starts off, ignores old
+  pairing keys and covers cash and tournaments in one workspace. Turning it
+  off discards pending responses and closes every session. See the
+  [privacy notice](frontend/landing/public/privacy.html#connections).
+
+- Explore [actions and decisions](docs/specs/STUDY-API.md) with pot sizes, effective
+  stacks, visible boards and call prices from the existing replay. Stored stats and
+  money calculations are unchanged. No database migration or rebuild is required.
+
 ### Building and contributing
+
+- Packaged builds include all tournament summary readers and check that they
+  load before distribution. This fixes rebuilds of databases containing summaries.
 
 - See the [project map](docs/ARCHITECTURE.md) and [asset notes](docs/specs/ASSETS.md).
 - A local landing preview can build from a source archive without Git.
@@ -138,7 +224,7 @@ a GGPoker-only tracker into a tracker for six sites. One filter applies across v
 These changes to hand reading and counting have not been checked against Hand2Note's output.
 
 - **iPoker is no longer read** (see Upgrading): its hands are kept apart, out of every number.
-- **Tournament results (visible once the tournament Focus is turned on in 0.2.0).** A tournament
+- **Tournament results in Focus.** A tournament
   summary's result wins over the result lines in hand texts; a tournament with fewer than 3
   entrants is not a Spin; a price made of fees only is not a freeroll; ROI is total net over
   total invested; EV in chips comes from the stored values. Not checked against Hand2Note's output.

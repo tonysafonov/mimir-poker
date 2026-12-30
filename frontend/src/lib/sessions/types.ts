@@ -37,8 +37,10 @@ export interface SessionRow {
   duration_s: number; // end − start
   is_live: boolean; // now − end ≤ max break (an end ahead of now is live too, as in Hand2Note)
   hands: number; // in-range hands
-  won: number; // hero net won in the hand currency ($), in-range hands
-  won_ev: number; // all-in EV adjusted
+  /** Null when cash currencies differ. Absent on tournaments and old USD recordings. */
+  currency?: string | null;
+  won: number | null; // hero net won in the hand currency, in-range hands
+  won_ev: number | null; // all-in EV adjusted
   won_bb: number;
   won_ev_bb: number;
   /** Tournament list: tournaments of the in-range hands (each id once); null for cash. */
@@ -52,8 +54,10 @@ export interface SessionRow {
 export interface SessionsSummary {
   hands: number;
   duration_s: number; // sum of the rows' spans
-  won: number;
-  won_ev: number;
+  /** Null when cash currencies differ. Absent on tournaments and old USD recordings. */
+  currency?: string | null;
+  won: number | null;
+  won_ev: number | null;
   won_bb: number;
   won_ev_bb: number;
   /** Tournament list: distinct tournaments of the listed sessions' in-range hands; else null. */

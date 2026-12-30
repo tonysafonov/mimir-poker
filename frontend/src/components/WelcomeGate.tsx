@@ -1,3 +1,5 @@
+import { Link, useLocation } from 'react-router-dom';
+import { FOCUS_PATH, MODERN_HOME, PRACTICE_PATH } from '@/lib/screens';
 import type { ReactNode } from 'react';
 import { FolderUp, Database, FlaskConical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -18,6 +20,8 @@ export default function WelcomeGate({ children }: { children: ReactNode }) {
   const { activeWorkspace, activeWorkspaceId } = useWorkspace();
   const { phase, progress, importKind, importWorkspaceId, importWasEmpty, openImport, startSampleImport } = useImport();
 
+  const { pathname, search } = useLocation();
+  const stats = pathname === '/explore/stats';
   const busy = phase !== 'idle';
   const busyTitle = busy ? BUSY_TITLE : undefined;
 
@@ -27,14 +31,15 @@ export default function WelcomeGate({ children }: { children: ReactNode }) {
     importingIntoActive: importWasEmpty && importWorkspaceId === activeWorkspaceId,
   });
 
-  if (state === 'content') return <>{children}</>;
+  // The formula and worked examples can be read before the first import.
+  if (state === 'content' || (state === 'welcome' && stats && new URLSearchParams(search).get('openStat'))) return <>{children}</>;
 
   return (
     <div className="mx-auto mt-12 flex flex-col items-center gap-4 text-center">
-      <img src={logoUrl} alt="" aria-hidden width={176} height={176} className="size-44" draggable={false} />
+      <img src={logoUrl} alt="" aria-hidden width={112} height={112} className="size-28" draggable={false} />
 
       {state === 'progress' ? (
-        <div className="flex min-w-[400px] flex-col gap-3">
+        <div className="flex w-full max-w-md flex-col gap-3">
           <p className="text-lg font-medium">{stageLabel(importKind)}</p>
           <Progress value={progressPct(progress)} className="h-2" />
           <p className="text-sm text-muted-foreground tabular-nums">{progressLine(progress) || t('Preparing…')}</p>
@@ -45,9 +50,14 @@ export default function WelcomeGate({ children }: { children: ReactNode }) {
             <h1 className="text-2xl font-semibold">{t('Welcome to Mimir Poker')}</h1>
             <p className="mt-1 text-sm text-highlight">{appDescription()}</p>
           </div>
-          <p className="text-muted-foreground">
+          <p className="max-w-lg text-muted-foreground">
             {t('Try the fictional sample or import permitted hand histories for local analysis.')}
           </p>
+          <ol className="flex max-w-xl flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            <li>{t('1. Choose a source')}</li>
+            <li>{t('2. Check your sessions in Review')}</li>
+            <li>{t('3. Open a hand to replay it')}</li>
+          </ol>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <Button disabled={busy} title={busyTitle} onClick={() => openImport('files')}>
               <FolderUp /> {t('Import hand histories')}
@@ -58,8 +68,18 @@ export default function WelcomeGate({ children }: { children: ReactNode }) {
             <Button variant="ghost" disabled={busy} title={busyTitle} onClick={() => void startSampleImport()}>
               <FlaskConical /> {t('Use sample data')}
             </Button>
+            {stats && !busy && <Button variant="outline" asChild>
+              <Link to="/explore/stats?openStat=summary.vpip.Total">{t('Open Stats')}</Link>
+            </Button>}
+            {(pathname === FOCUS_PATH || pathname === MODERN_HOME) && !busy && <Button variant="outline" asChild>
+              <Link to={PRACTICE_PATH} state={{ fromStudyLink: true }}>{t('Study a fictional example · 700 hands')}</Link>
+            </Button>}
           </div>
-          <p className="text-sm text-muted-foreground">{t('You can also drop {kinds} files anywhere.', { kinds: IMPORT_FILE_KINDS })}</p>
+          <div className="max-w-lg space-y-1 text-sm text-muted-foreground">
+            <p>{t('You can also drop {kinds} files anywhere.', { kinds: IMPORT_FILE_KINDS })}</p>
+            <p>{t('For PokerTracker 4 or Holdem Manager 3, export hand histories as text first.')}</p>
+            <p>{t('The sample opens in a separate workspace with 2,000 fictional hands.')}</p>
+          </div>
           <p className="max-w-md text-xs text-muted-foreground">
             {t('Keep the GGPoker client closed. Do not import hands from GGPoker tables or PokerCraft with this app or share GGPoker hands.')}
           </p>

@@ -1,3 +1,4 @@
+import { OpenStatsLink } from '@/components/stats/OpenStatsLink';
 import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { spotQuery } from '@/lib/reports/queries';
@@ -40,7 +41,7 @@ export function StatNumber({ stat }: { stat: SpotStat }) {
       value={stat.value}
       title={stat.value === null ? undefined : timeStatHint(stat.id)}
       sample={showsSample(stat.format) ? stat.sample : null}
-      text={formatSpotValue(stat.value, stat.format, stat.sample)}
+      text={formatSpotValue(stat.value, stat.format, stat.sample, stat.currency)}
       tone={tone ?? 'default'}
       sampleDot
     />
@@ -60,8 +61,10 @@ function Clickable({ stat, onOpenStat, selected, className, children }: {
   children: ReactNode;
 }) {
   const title = statHover(stat);
-  if (!stat.filter) return <div className={className} title={title}>{children}</div>;
-  return (
+  // Street is part of a report request. The rule itself is shared across streets.
+  const [kind, , action] = stat.id.split(':');
+  const id = action && (kind === 'next' || kind === 'faced') ? kind + '.' + action : 'reports.' + stat.id;
+  const content = !stat.filter ? <div className={className} title={title}>{children}</div> : (
     <button
       type="button"
       title={t('Open {title}', { title })}
@@ -72,6 +75,10 @@ function Clickable({ stat, onOpenStat, selected, className, children }: {
       {children}
     </button>
   );
+  return <div className="flex min-w-0 items-center gap-1">
+    {content}
+    <OpenStatsLink id={id} caption={stat.caption} />
+  </div>;
 }
 
 /** One headline group: the main stat, then its sub-stats (the large numbers above the grid). */

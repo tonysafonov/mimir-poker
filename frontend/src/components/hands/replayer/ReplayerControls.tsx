@@ -1,4 +1,5 @@
 import { t } from '@/lib/i18n';
+import { cashSymbol, stakesCurrency } from '@/lib/format';
 import { useEffect, useCallback, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
@@ -16,6 +17,7 @@ interface ReplayerControlsProps {
   streetLabel: string;
   streetStarts: { step: number; label: string; street: StreetKey }[];
   showBb: boolean;
+  stakes?: string;
   onTogglePlay: () => void;
   onStepForward: () => void;
   onStepBack: () => void;
@@ -77,6 +79,7 @@ export default function ReplayerControls({
   streetLabel,
   streetStarts,
   showBb,
+  stakes,
   onTogglePlay,
   onStepForward,
   onStepBack,
@@ -170,7 +173,7 @@ export default function ReplayerControls({
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           <ControlButton label={t('Start')} keys="Home" onClick={onGoToStart}>
             <SkipBack />
           </ControlButton>
@@ -221,7 +224,7 @@ export default function ReplayerControls({
 
           <ToggleGroup type="single" size="sm" value={showBb ? 'bb' : 'usd'} onValueChange={(v) => v && onSetShowBb(v === 'bb')} aria-label={t('Amounts in')}>
             <ToggleGroupItem value="bb" aria-label={t('Big blinds')} className="px-2 text-xs">BB</ToggleGroupItem>
-            <ToggleGroupItem value="usd" aria-label={t('Dollars')} className="px-2 text-xs">$</ToggleGroupItem>
+            <ToggleGroupItem value="usd" aria-label={stakesCurrency(stakes)} className="px-2 text-xs">{cashSymbol(stakesCurrency(stakes))}</ToggleGroupItem>
           </ToggleGroup>
         </div>
       </div>

@@ -88,7 +88,7 @@ export default function HandReader({ hand: h, playerId, tournament, mode, onMode
             </DropdownMenu>
           </div>
         </div>
-        <HandResultLine wonBb={h.won_bb} evBb={h.all_in_ev_bb} isCashout={!!owner?.is_cashout} bbAmount={h.bb_amount} chips={tournament} large />
+        <HandResultLine wonBb={h.won_bb} evBb={h.all_in_ev_bb} isCashout={!!owner?.is_cashout} bbAmount={h.bb_amount} stakes={h.stakes} chips={tournament} large />
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-2">
         {detail.isError ? (

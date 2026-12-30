@@ -1,4 +1,5 @@
 /**
+ * Offline fallback only. Deployed builds use live.ts.
  * The demo's backend: `fetch('/api/...')` answered from the responses recorded on the synthetic
  * 20k-hand fixture (backend/tools/record_landing_demo.py → public/demo/). Imported first in
  * demo/main.tsx, before any app module.
@@ -10,6 +11,8 @@
  * - Writes (mark a hand, save a dashboard) succeed and change nothing.
  * - Anything else is a 404, logged in dev as a line for demo/extra-requests.txt.
  */
+import { liveDemo } from './mode';
+import { live } from './live';
 import { requestKeys, digest } from './request-key';
 import { MISS_MESSAGE } from './messages';
 import { PERSONAL_RANGES_KEY } from '../../src/lib/statistics/range-storage';
@@ -83,6 +86,10 @@ async function answer(url: URL, init?: RequestInit): Promise<Response> {
   const method = (init?.method ?? 'GET').toUpperCase();
   const body = parseBody(init);
 
+  if (url.pathname.startsWith('/api/study/') || url.pathname.startsWith('/api/platform/')) {
+    return json({ detail: document.documentElement.lang === 'ru' ? 'Доступно в приложении' : 'Available in the desktop app' }, 404);
+  }
+
   if (url.pathname === '/api/system/info') {
     return json({ data_dir: '', db_path: '', db_size_bytes: 0, storage_backups: [] });
   }
@@ -105,7 +112,7 @@ async function answer(url: URL, init?: RequestInit): Promise<Response> {
       console.info(`[demo] not recorded${near ? ' (nearest shown)' : ''}: ${line}`);
     }
     tellLanding(near ? 'nearest' : 'missing', url.pathname);
-    if (!near) return json({ detail: 'Not part of the demo' }, 404);
+    if (!near) return json({ detail: document.documentElement.lang === 'ru' ? 'Нет записи в демо' : 'Not part of the demo' }, 404);
     hash = near;
   }
   const r = await originalFetch(`/demo/r/${hash}.json`);
@@ -120,7 +127,7 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Res
     return originalFetch(input, init);
   }
   const req = input instanceof Request && !init ? { method: input.method, body: await input.clone().text() || undefined } : init;
-  return answer(url, req);
+  return liveDemo ? live(url, req) : answer(url, req);
 };
 
 // A fresh demo every visit: the app keeps its screen state (filters, last screen)
