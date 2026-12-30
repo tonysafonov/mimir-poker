@@ -5,6 +5,11 @@ if (process.isMainFrame) contextBridge.exposeInMainWorld('electronAPI', {
   arch: process.arch,
   isElectron: true,
 
+  onMimirReplay: callback => {
+    const listener = (_event, ref) => callback(ref);
+    ipcRenderer.on('mimir-replay', listener);
+    return () => ipcRenderer.removeListener('mimir-replay', listener);
+  },
   studyCommand: () => ipcRenderer.invoke('study-command'),
   setupStudyClient: client => ipcRenderer.invoke('setup-study-client', client),
 

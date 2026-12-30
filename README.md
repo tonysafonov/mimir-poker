@@ -137,7 +137,11 @@ Mimir to that client's settings. For other clients copy the configuration.
 Restart the client, then ask a new chat to call `connect` and compare your
 results by position. **Turn off MCP** stops access for every client.
 
-[Setup guide](https://mimirpoker.com/docs#mcp) · [Three tools, SQL examples and Python](docs/specs/STUDY-API.md)
+Try “Pick a flop where I face a bet. Call show in quiz mode and wait for my
+answer.” Mimir opens the replay before your decision. Choose **Reveal played
+action** to see what you did. The assistant can still request results using SQL.
+
+[Setup guide](https://mimirpoker.com/docs#mcp) · [MCP tools, SQL examples and Python](docs/specs/STUDY-API.md)
 
 ## Hand histories
 

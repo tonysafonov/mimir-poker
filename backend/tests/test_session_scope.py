@@ -57,6 +57,7 @@ READS = {
     "api/stats.py": 5,
     "api/study_practice.py": 4,  # scope_sql for cash hands and hero, hp_cash for sequence and opener
     "api/study.py": 1,  # sample import checks the whole workspace for emptiness
+    "platform/replay.py": 2,  # single-hand reads through a scoped MCP selection
     "platform/workspace.py": 6,  # cash/tournament selected explicitly for all hand data
     "platform/decisions.py": 2,  # joins only inside the scoped snapshot
     "study.py": 5,  # six-max cash scope and sequence / opener seats

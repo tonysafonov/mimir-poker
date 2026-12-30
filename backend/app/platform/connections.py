@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import tempfile
 from threading import Lock
+from secrets import token_urlsafe
 import time
 
 from pydantic import ValidationError
@@ -32,7 +33,10 @@ class Snapshot:
 
 
 def operation(snapshot, method, req):
-    if method == 'connect':
+    if method == 'show':
+        from .replay import project
+        value = project(snapshot.scope, req)
+    elif method == 'connect':
         value = dict(connected=True, **snapshot.scope, expires_at=0)
     else:
         from .workspace import read
@@ -58,11 +62,13 @@ class Connections:
             self.selection = None
         self.lock = Lock()
         self.sessions = {}
+        self.pending_replay = None
         self.activity = []
 
     def _clear(self):
         self.selection = None
         self.sessions.clear()
+        self.pending_replay = None
         self.activity.clear()
 
     def _current(self, db):
@@ -125,6 +131,22 @@ class Connections:
             self.sessions.pop(channel, None)
             return {}
 
+    def replay(self, token, workspace_id, reveal):
+        from .replay import project
+        db = app_db.get_read_cursor()
+        with self.lock:
+            current = self.pending_replay
+            if not current or current[0] != token or self._current(db) is None:
+                raise Denied('access_ended')
+            _, snapshot, request = current
+        if workspace_id != snapshot.scope['workspace_id'] or revision(db) != snapshot.revision:
+            raise Denied('data_changed')
+        result = project(snapshot.scope, request, desktop=True, reveal=reveal)
+        with self.lock:
+            if current is not self.pending_replay or self._current(db) is None or revision(db) != snapshot.revision:
+                raise Denied('access_ended')
+        return result
+
     def call(self, channel, method, params):
         if method not in TOOLS:
             raise Denied('invalid_request')
@@ -162,5 +184,10 @@ class Connections:
                     raise Denied('access_ended')
                 if status == 'ok':
                     session.session_type = game
+                    if method == 'show' and req.surface == 'desktop':
+                        # Only the Electron broker gets the one active desktop reference.
+                        token = token_urlsafe(24)
+                        self.pending_replay = (token, snapshot, req)
+                        result['_desktop'] = dict(token=token, workspace_id=scope['workspace_id'])
                 self.activity = [dict(method=method, time=int(time.time()), status=status),
                                  *self.activity[:19]]

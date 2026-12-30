@@ -48,7 +48,7 @@ function backendRequest(port, session, broker) {
 
 // Per-user rendezvous. The single-use process secret also gates Windows named pipes, whose
 // default ACLs may allow another user to connect. No direct socket access implies approval.
-function startBroker(request, home = os.homedir()) {
+function startBroker(request, home = os.homedir(), showReplay) {
   const dir = path.join(home, '.mimir-poker');
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   const info = fs.lstatSync(dir);
@@ -98,6 +98,11 @@ function startBroker(request, home = os.homedir()) {
           if (typeof method !== 'string' || !params || Array.isArray(params) ||
             typeof params !== 'object') return socket.destroy();
           answer = await request('call', { channel, method, params }, controller.signal);
+          // Never forward a local replay reference over stdio.
+          if (method === 'show' && answer.result?._desktop) {
+            const { _desktop, ...frame } = answer.result;
+            answer = !socket.destroyed && showReplay?.(_desktop) ? { result: frame } : failure('desktop_unavailable');
+          }
           if (answer.error?.code === 'access_ended') return socket.end(JSON.stringify(answer) + '\n');
         }
         const line = JSON.stringify(answer) + '\n';

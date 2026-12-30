@@ -57,7 +57,7 @@ def enable(client):
 def test_manifest_matches_models():
     path = Path(platform.__file__).parent.parent / 'platform' / 'tools.json'
     assert json.loads(path.read_text()) == manifest()
-    assert [t['name'] for t in manifest()] == ['connect', 'describe', 'query']
+    assert [t['name'] for t in manifest()] == ['show', 'connect', 'describe', 'query']
 
 
 def test_cash_catalog_and_queries(client, scope):
@@ -262,3 +262,73 @@ def test_native_setup_is_independent_of_access(client, monkeypatch, tmp_path):
     enable(client)
     assert client.post(url, json={'client': 'codex'}, headers=BROKER).json()['result']['configured']
     assert call(client)['result']['connected']
+
+
+def test_quiz_scope_no_spoilers_and_reveal(client, scope):
+    enable(client)
+    hid, idx = query(client, """SELECT hand_id, action_index FROM decisions
+        WHERE street='flop' AND is_hero AND action='check' AND previous_street_line LIKE '%C'
+        ORDER BY hand_id LIMIT 1""")['result']['rows'][0]
+    args = dict(hand_id=hid, before_action=idx, mode='quiz')
+    show = call(client, 'show', args)['result']
+    ref = show.pop('_desktop')
+    assert show['street'] == 'flop' and len(show['board']) == 3 and len(show['cards']) == 2
+    assert len(show['history']) == idx - 1
+    assert not any(a['street'] == 'flop' for a in show['history'])
+    assert 'SampleHero' not in str(show) and 'won_bb' not in str(show)
+
+    def read(**more):
+        return client.post(BASE + 'replay', json={**ref, **more}).json()
+
+    assert 'error' in read(workspace_id=2)
+    quiz = read()['result']
+    assert quiz['quiz'] and quiz['step'] == idx - 2  # two posts, one street transition
+    hand = quiz['hand']
+    assert not hand['board']['turn'] and not hand['board']['river']
+    assert not hand['raw_text'] and not hand['note'] and not hand['extra_boards']
+    assert all(not p['won_bb'] and (p['is_hero'] or not p['card1']) for p in hand['players'])
+    assert len(hand['actions']) == idx - 1
+    revealed = read(reveal=True)['result']
+    assert not revealed['quiz'] and revealed['hand']['actions'][idx - 1]['action'] == 'check'
+    assert call(client, 'show', {**args, 'surface': 'inline'})['result'] == {**show, 'surface': 'inline'}
+    assert 'error' in call(client, 'show', {**args, 'hand_id': 'absent'})
+    for index in (0, 1, idx + 1, 9000, None):
+        assert 'error' in call(client, 'show', {**args, 'before_action': index})
+    call(client, 'connect', {'session_type': 'tournament'})
+    assert 'error' in call(client, 'show', args)
+    switch(client, False)
+    assert 'error' in read(reveal=True)
+
+
+def test_different_answers_give_identical_frames_and_stale_replays_fail(client, scope):
+    from app.study_sample import sample_hands
+    enable(client)
+    # Same BB cards and same BTN open, followed by a fold and a re-raise.
+    hands = sample_hands()
+    frames = []
+    for i in (2, 16):
+        args = dict(hand_id=hands[i][0], before_action=8, mode='quiz')
+        frame = call(client, 'show', args)['result']
+        reference = frame.pop('_desktop')
+        assert frame['board'] == [] and frame['to_call_bb'] == 1.5
+        frames.append((frame, reference))
+    assert frames[0][0] == frames[1][0]
+    assert 'error' in client.post(BASE + 'replay', json=frames[0][1]).json()
+    client.patch('/api/app-settings', json={'day_start_hour': 5})
+    assert 'error' in client.post(BASE + 'replay', json={**reference, 'reveal': True}).json()
+
+
+def test_show_start_and_first_action_on_turn(client, scope):
+    from app.study_sample import sample_hands
+    enable(client)
+    hid = sample_hands()[202][0]
+    frame = call(client, 'show', dict(hand_id=hid))['result']
+    assert frame['street'] == 'preflop' and len(frame['history']) == 2
+    assert frame['board'] == []
+    hid, idx = query(client, """SELECT hand_id, min(action_index) FROM decisions
+        WHERE street='turn' GROUP BY hand_id ORDER BY hand_id LIMIT 1""")['result']['rows'][0]
+    frame = call(client, 'show', dict(hand_id=hid, before_action=idx))['result']
+    assert len(frame['board']) == 4 and frame['history'][-1]['street'] == 'flop'
+    full = client.post(BASE + 'replay', json=frame['_desktop']).json()['result']
+    assert full['step'] == idx - 1  # two posts excluded, flop and turn added
+    assert full['hand']['actions'][idx - 1]['street'] == 'turn'

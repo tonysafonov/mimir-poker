@@ -5,6 +5,7 @@
  * and the active saved spots that the shared blocks read through their contexts.
  */
 import { useCallback, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import McpReplay from '@/components/hands/McpReplay';
 import TagManagerHost from '@/components/marked/TagManager';
 import BackendStartNotice from '@/components/shell/BackendStartNotice';
 import { ConnectionIndicator } from '@/components/configuration/ConnectionsSection';
@@ -70,6 +71,7 @@ export default function ModernShell({ children }: { children: ReactNode }) {
       <LastRouteTracker />
       <TagManagerHost />
       <FeedbackHost />
+      {!document.documentElement.hasAttribute('data-demo') && <McpReplay key={activeWorkspaceId} />}
       <SidebarProvider open={railOpen} onOpenChange={setRailOpen} style={RAIL_STYLE} className="h-(--app-h) min-h-0 overflow-hidden bg-background">
         <ModernFilterProvider key={activeWorkspaceId} workspaceId={activeWorkspaceId}>
           <ModernCompareProvider>

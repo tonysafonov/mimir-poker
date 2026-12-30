@@ -52,7 +52,11 @@ export default function HandReplayer({
   keyScope,
   evBb,
   seatFacts,
+  partial,
+  initialStep,
 }: {
+  partial?: boolean;
+  initialStep?: number;
   hand: HandDetail;
   /** Quick-replay mode: starts playing, one step per QUICK_REPLAY_STEP_MS, no document-level keys, no action log; any control stops it. */
   quick?: boolean;
@@ -69,7 +73,7 @@ export default function HandReplayer({
   seatFacts?: boolean;
 }) {
   const [showBb, setShowBb] = useState(true);
-  const replayer = useReplayerState(hand, quick ? { autoPlay: true, stepMs: QUICK_REPLAY_STEP_MS } : undefined);
+  const replayer = useReplayerState(hand, quick ? { autoPlay: true, stepMs: QUICK_REPLAY_STEP_MS } : { partial, initialStep });
   // Any manual control stops the auto-play first, then does its own thing
   const manual = <A extends unknown[]>(fn: (...args: A) => void) => (...args: A) => {
     if (quick) {
@@ -123,7 +127,7 @@ export default function HandReplayer({
         )}
       </div>
 
-      <ReplayerControls
+      {replayer.snapshots.length > 1 && <ReplayerControls
         currentStep={replayer.currentStep}
         totalSteps={replayer.snapshots.length - 1}
         isPlaying={replayer.isPlaying}
@@ -146,7 +150,7 @@ export default function HandReplayer({
         autoFocusPlay={quick && keyboard === true}
         keyboard={quick ? keyboard === true : true}
         keyScope={quick ? keyScope : undefined}
-      />
+      />}
 
       {!quick && (
         <ReplayerLog

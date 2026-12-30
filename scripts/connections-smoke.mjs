@@ -23,9 +23,13 @@ export async function connectionsSmoke(page, base, evidence, brokerToken) {
   });
   // Simulate only the packaged registration bridge. No real client config is touched.
   await page.addInitScript(() => {
-    if (location.hash !== '#connections') return;
+    if (location.hash !== '#connections' && !location.pathname.endsWith('/training/practice')) return;
     window.testRegistrations = [];
     window.electronAPI = {
+      onMimirReplay: listener => {
+        window.triggerReplay = listener;
+        return () => { delete window.triggerReplay; };
+      },
       studyCommand: async () => '/example/ohm-backend',
       setupStudyClient: async id => { window.testRegistrations.push(id); return 'configured'; },
     };
@@ -53,6 +57,36 @@ export async function connectionsSmoke(page, base, evidence, brokerToken) {
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
     await page.goto(base + '/training/practice');
+    await page.setViewportSize({ width: 900, height: 600 });
+    await page.getByRole('checkbox', { name: 'Presentation mode' }).waitFor();
+    const target = await call('query', { sql: "SELECT hand_id, action_index FROM decisions WHERE is_hero AND street='flop' AND facing_action='bet' ORDER BY hand_id LIMIT 1" });
+    const [hand_id, before_action] = target.result.rows[0];
+    const show = async mode => {
+      const answer = await call('show', { hand_id, before_action, mode });
+      await page.evaluate(reference => window.triggerReplay(reference), answer.result._desktop);
+    };
+    await page.setViewportSize({ width: 1100, height: 950 });
+    await show('quiz');
+    const quiz = page.getByRole('dialog', { name: 'How would you play?' });
+    await quiz.getByRole('button', { name: 'Reveal played action' }).waitFor();
+    await page.keyboard.press('End');
+    await quiz.getByText('BTN bets 2 bb', { exact: true }).waitFor();
+    assert.equal(await quiz.getByText('Hero folds', { exact: true }).count(), 0);
+    await quiz.getByRole('textbox').fill('My private answer');
+    if (evidence) await page.screenshot({ path: join(evidence, 'mcp-quiz.png'), animations: 'disabled' });
+    await quiz.getByRole('button', { name: 'Reveal played action' }).click();
+    const replay = page.getByRole('dialog', { name: 'Hand replay' });
+    await replay.getByText('Hero folds', { exact: true }).waitFor();
+    await replay.getByText(/My private answer/).waitFor();
+    await page.keyboard.press('Escape');
+    await replay.waitFor({ state: 'hidden' });
+    await show('replay');
+    await replay.getByText('BTN bets 2 bb', { exact: true }).waitFor();
+    assert.equal(await replay.getByText(/My private answer/).count(), 0);
+    await page.keyboard.press('ArrowRight');
+    await replay.getByText('Hero folds', { exact: true }).waitFor();
+    await page.keyboard.press('Escape');
+    await replay.waitFor({ state: 'hidden' });
     await page.setViewportSize({ width: 900, height: 600 });
     await page.getByRole('checkbox', { name: 'Presentation mode' }).click();
     const access = page.getByRole('link', { name: /MCP is on/ });

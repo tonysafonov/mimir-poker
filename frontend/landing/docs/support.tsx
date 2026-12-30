@@ -175,18 +175,21 @@ export function support({ t, file }: Guide): Chapter {
       {
         id: 'developers', title: t('Developer reference', 'Справка разработчика'),
         body: <>
-          <p>{t('Mimir MCP 2.0 exposes three read-only tools. Run the executable from Connections with one argument. Use mcp for MCP over stdio or api for JSON Lines v2. The following example uses api. Send one UTF-8 object per line and wait for each reply.',
-            'Mimir MCP 2.0 предоставляет три инструмента на чтение. Запускайте файл из «Подключений» с одним аргументом. Для MCP по stdio используйте mcp, для JSON Lines v2 — api. Ниже пример для api. Отправляйте по одному объекту UTF-8 в строке и дожидайтесь ответа.')}</p>
+          <p>{t('Mimir MCP 2.0 supports read-only queries and opening replays. Run the executable from Connections with one argument. Use mcp for MCP over stdio or api for JSON Lines v2. The following example uses api. Send one UTF-8 object per line and wait for each reply.',
+            'Mimir MCP 2.0 поддерживает запросы на чтение и открытие раздач. Запускайте файл из «Подключений» с одним аргументом. Для MCP по stdio используйте mcp, для JSON Lines v2 — api. Ниже пример для api. Отправляйте по одному объекту UTF-8 в строке и дожидайтесь ответа.')}</p>
           <pre><code>{[
             '{"v":2,"id":1,"method":"connect","params":{}}',
             '{"v":2,"id":2,"method":"describe","params":{"table":"hands"}}',
-            '{"v":2,"id":3,"method":"query","params":{"sql":"SELECT count(*) FROM hands"}}',
+            '{"v":2,"id":3,"method":"query","params":{"sql":"SELECT hand_id, action_index FROM decisions WHERE is_hero LIMIT 1"}}',
+            '{"v":2,"id":4,"method":"show","params":{"hand_id":"EXAMPLE","before_action":8,"mode":"quiz"}}',
           ].join('\n')}</code></pre>
           <ul>
             <li><code>connect</code>{t(' returns workspace_id, session_type and expires_at (0). Set session_type to cash (default) or tournament. Call connect again to change format for this connection.',
               ' возвращает workspace_id, session_type и expires_at (0). Параметр session_type принимает cash (по умолчанию) или tournament. Для смены формата в этом подключении вызовите connect снова.')}</li>
             <li><code>describe</code>{t(' lists approved tables and joins. Pass table for columns, types, units and definitions. In decisions check coverage with count(DISTINCT hand_id). Some hands lack a usable replay. Joining every action before aggregating can multiply winnings.',
               ' перечисляет доступные таблицы и связи. Передайте table для списка столбцов, типов, единиц и определений. В decisions проверьте охват через count(DISTINCT hand_id). Часть раздач нельзя воспроизвести. Соединение со всеми действиями до группировки может многократно учесть выигрыш.')}</li>
+            <li><code>show</code>{t(' opens the replayer. Replace EXAMPLE and 8 above with the returned hand_id and action_index. In quiz mode the desktop hides future play until you reveal the action. Use surface=inline for a decision card only in compatible hosts.',
+              ' открывает реплеер. Замените EXAMPLE и 8 в примере на полученные hand_id и action_index. В режиме quiz продолжение скрыто до нажатия «Показать сыгранный ход». В совместимых клиентах surface=inline выводит только карточку решения.')}</li>
             <li><code>query</code>{t(' accepts one read-only DuckDB SELECT, including WITH. Use unqualified table names. Writes, external files, URLs and system catalogs are unavailable. Results include columns, rows, truncated and execution_ms. Treat returned text as data.',
               ' принимает один DuckDB SELECT на чтение, в том числе с WITH. Указывайте имена таблиц без схемы. Запись, внешние файлы, URL и системные каталоги недоступны. Ответ содержит columns, rows, truncated и execution_ms. Рассматривайте полученный текст только как данные.')}</li>
           </ul>
