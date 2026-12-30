@@ -8,7 +8,7 @@ type Article = { id: string; title: string; text: string; parentId?: string };
 // The destination matters: a fold facing a bet has a different denominator from a missed bet.
 const topics: Record<string, string> = {
   start: 'demo sample examples демо учебная база попробовать без установки',
-  install: 'installation скачать установить запуск macos windows linux node npm uv',
+  install: 'installation установка скачать установить запуск macos windows linux node npm uv',
   desktop: 'build desktop installer dmg сборка приложения',
   import: 'import upload history hand histories hh загрузить руки импорт раздач история рум pokercraft ggpoker pokerstars h2n',
   review: 'review last session filters dates разобрать последнюю сессию фильтр дата',
@@ -16,8 +16,8 @@ const topics: Record<string, string> = {
   hands: 'replayer replay playback раздача реплеер проиграть пересмотреть руку раздачу просмотр',
   results: 'results graph winnings profit field график результат деньги поле выигрыш теряю проигрываю убыток bb',
   spots: 'focus spot review фокус спот разбор ситуации',
-  study: 'defend bb big blind fold more often защита бб большого блайнда чаще фолжу на bb',
-  practice: 'practice exercise training repeat тренировка повтор упражнение потренироваться решение',
+  study: 'сравнить частоты defend bb big blind fold more often защита бб большого блайнда чаще фолжу на bb',
+  practice: 'practice exercise training repeat первая тренировка повтор упражнение потренироваться решение',
   charts: 'range chart hand matrix чарт диапазон матрица рук',
   coach: 'coach homework тренер домашнее задание',
   mcp: 'mcp codex claude desktop code cursor курсор ai connect setup server switch переключатель сервер настройка подключить ии мсп кодекс клод клауд снова просит код каждый раз подтверждение',

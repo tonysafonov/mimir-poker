@@ -2,12 +2,13 @@
 import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
-  ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, CodeXml, Copy, FileCheck2, Globe,
-  History, Minus, Moon, Search, Sun,
+  ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, CodeXml, Copy, FileCheck2,
+  History, Minus,
 } from 'lucide-react';
 import { openStats } from '../../src/lib/open-stats/catalog';
 import type { OpenStat } from '../../src/lib/open-stats/types';
-import { DOCS_URL, PAGE_URL, STATS_URL, type Lang } from '../i18n';
+import { DocsFrame } from '../docs/guide';
+import { DOCS_URL, STATS_URL, type Lang } from '../i18n';
 import { searchTerms } from '../../src/lib/open-stats/search';
 import { tally } from './tally';
 
@@ -24,11 +25,11 @@ const origin = 'https://mimirpoker.com';
 function Catalog({ site }: { site: Site }) {
   const { all, lang, t } = site;
   const sections = new Map(all.map(s => [s.section, s.group]));
-  const search = t('Search stats', 'Поиск статов');
   return <>
     <div className="intro">
       <div>
-        <h1>Mimir Open Stats</h1>
+        <div className="crumb"><a href={DOCS_URL[lang]}>{t('Docs', 'Справка')}</a><ChevronRight size={15} />{t('Reference', 'Справочник')}</div>
+        <h1>{t('Stat calculations', 'Расчёт статов')}</h1>
         <p>{t('Pick a stat and a column to see the formula, replay examples and check which decisions count.',
           'Выберите стат и столбец. Посмотрите формулу и разберите на примерах, какие решения входят в выборку.')}</p>
       </div>
@@ -43,11 +44,6 @@ function Catalog({ site }: { site: Site }) {
       </a>
     </div>
     <div className="interactive filters">
-      <label><Search size={20} />
-        <input type="search" id="filter" aria-label={search} autoComplete="off" spellCheck={false}
-          placeholder={t('VPIP, 3bet BTN, cbet', 'ВПИП, 3бет BTN, контбет')} />
-        <kbd>/</kbd>
-      </label>
       <div className="groups" role="group" aria-label={t('Group', 'Группа')}>
         <button data-filter="" aria-pressed="true">{t('All', 'Все')}</button>
         {[...sections].map(([section, name]) => <button key={section} data-filter={section} aria-pressed="false">{name}</button>)}
@@ -55,7 +51,6 @@ function Catalog({ site }: { site: Site }) {
       <div className="results"><span role="status" aria-atomic="true">{t('Matches', 'Найдено')} <b>{all.length}</b> / {all.length}</span>
         <button id="reset" hidden>{t('Clear filters', 'Сбросить фильтры')}</button>
       </div>
-      <p id="empty" hidden>{t('No matches. Try a shorter name or another group.', 'Совпадений нет. Сократите запрос или выберите другую группу.')}</p>
     </div>
     {[...sections].map(([section, name]) => {
       const cells = all.filter(s => s.section === section);
@@ -127,8 +122,11 @@ function Detail({ site, stat }: { site: Site; stat: OpenStat }) {
   const variants = all.filter(s => s.rowId === stat.rowId);
   const related = stat.related.flatMap(id => all.filter(s => s.id === id && s.rowId !== stat.rowId));
   return <>
-    <div className="crumb"><a href={root}>Mimir Open Stats</a><ChevronRight size={15} />{stat.group}</div>
+    <div className="crumb"><a href={DOCS_URL[lang]}>{t('Docs', 'Справка')}</a><ChevronRight size={15} /><a href={root}>{t('Stat calculations', 'Расчёт статов')}</a><ChevronRight size={15} />{stat.group}</div>
     <h1>{stat.title}</h1>
+    {stat.kind !== 'reference' && <a className="short-version" href={DOCS_URL[lang] + (stat.rowId === 'postflop.cbet' ? '#cbet' : '#stat-' + stat.rowId.replace(/[._]/g, '-'))}>
+      {t('Read the short definition', 'Короткое объяснение в словаре')} <ArrowRight size={15} />
+    </a>}
     {variants.length > 1 && <nav className="columns variants" aria-label={t('Column', 'Столбец')}>
       {variants.map(s => <a key={s.id} href={root + '/' + s.slug} aria-current={s.id === stat.id ? 'page' : undefined}>{s.column}</a>)}
     </nav>}
@@ -141,7 +139,7 @@ function Detail({ site, stat }: { site: Site; stat: OpenStat }) {
           <dl>
             {stat.numerator && <><dt>{t('Numerator', 'Числитель')}</dt><dd>{stat.numerator}</dd></>}
             {stat.denominator && <><dt>{t('Denominator', 'Знаменатель')}</dt><dd>{stat.denominator}</dd></>}
-            <dt>{t('Sample', 'Выборка')}</dt><dd>{stat.sample}</dd>
+            {stat.sample !== stat.denominator && <><dt>{t('Sample', 'Выборка')}</dt><dd>{stat.sample}</dd></>}
           </dl>
         </div>
         {stat.notes.length > 0 && <>
@@ -187,7 +185,6 @@ function Detail({ site, stat }: { site: Site; stat: OpenStat }) {
 
 function renderPage(template: string, site: Site, stat?: OpenStat) {
   const { lang, source, version, t } = site;
-  const other = lang === 'en' ? 'ru' : 'en';
   const suffix = stat ? '/' + stat.slug : '';
   const head = renderToStaticMarkup(<>
     <title>{(stat ? stat.title + ' · ' : '') + 'Mimir Open Stats · Mimir Poker'}</title>
@@ -198,28 +195,11 @@ function renderPage(template: string, site: Site, stat?: OpenStat) {
     <link rel="alternate" hrefLang="ru" href={origin + STATS_URL.ru + suffix} />
   </>);
   const body = renderToStaticMarkup(<>
-    <a className="skip" href="#stats">{t('Skip to stats', 'К статам')}</a>
-    <header>
-      <nav aria-label={t('Main', 'Главное меню')}>
-        <a href={PAGE_URL[lang]} className="logo"><img src="/favicon.svg" alt="" width="29" height="29" />Mimir Poker</a>
-        <a className="brand" href={STATS_URL[lang]}>Open Stats</a>
-        <a className="docs-link" href={DOCS_URL[lang]}>{t('Docs', 'Справка')}</a>
-        <a href={STATS_URL[other] + suffix} hrefLang={other} lang={other} aria-label={t('Русский', 'English')}>
-          <Globe size={16} />{other.toUpperCase()}
-        </a>
-        <button id="theme" aria-label={t('Dark mode', 'Тёмная тема')}><Sun size={17} /><Moon size={17} /></button>
-      </nav>
-    </header>
-    <main id="stats" tabIndex={-1}>
+    <DocsFrame lang={lang} source={source} version={version} statPath={suffix}>
+      <div id="stats">
       {stat ? <Detail site={site} stat={stat} /> : <Catalog site={site} />}
-      <footer>
-        <span>Mimir Poker {version}</span>
-        <a href={STATS_URL[lang]}>Mimir Open Stats</a>
-        <a href={DOCS_URL[lang] + '#stats'}>{t('Review hands', 'Разбор раздач')}</a>
-        <a href={source}>{t('Source code', 'Исходный код')}</a>
-        <a href="#stats">{t('Back to top', 'Наверх')} ↑</a>
-      </footer>
-    </main>
+      </div>
+    </DocsFrame>
   </>);
   return template.replace('lang="en"', 'lang="' + lang + '"')
     .replace('<!--stats-head-->', () => head).replace('<!--stats-body-->', () => body);

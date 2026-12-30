@@ -3,10 +3,9 @@ import { MimirMark } from '@/components/brand/MimirMark';
 import { TELEGRAM_CHANNEL_URL } from '@/lib/community';
 import { REPO_URL } from '@/lib/electron';
 import { cn } from '@/lib/utils';
-import { DOCS_URL, LANG, PAGE_URL, STATS_URL, tr, type Lang } from '../i18n';
+import { DOCS_URL, LANG, PAGE_URL, tr, type Lang } from '../i18n';
 
 const LINKS = [
-  { href: STATS_URL[LANG], label: 'Open Stats' },
   { href: '#migrate', label: tr('Switch', 'Переезд') },
   { href: '#tour', label: tr('Live demo', 'Демо') },
   { href: '#feedback', label: tr('Feedback', 'Обратная связь') },

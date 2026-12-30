@@ -24,13 +24,17 @@ export function terminology({ t, ru, demo }: Guide): Chapter {
     if (!counts) throw new Error('Missing stat definition for ' + key);
     return <div key={key}>
       <h3 id={'stat-' + key.replace(/[._]/g, '-')}>{title}</h3>
-      <p>{definition(counts, ru)}</p>
-      {notes.length > 0 && <ul>{notes.map(note => <li key={note}>{definition(note, ru)}</li>)}</ul>}
+      {key !== 'postflop.cbet' && <p>{definition(counts, ru)}</p>}
       <p className="stat-links">
+        {pages.length > 1 && <span>{t('How it’s calculated', 'Как считается')}</span>}
         {pages.map(s => <a key={s.id} href={STATS_URL[lang] + '/' + s.slug} aria-label={'Mimir Open Stats · ' + s.title}>
-          {pages.length === 1 ? 'Mimir Open Stats' : s.column}
+          {pages.length === 1 ? t('How it’s calculated', 'Как считается') : s.column}
         </a>)}
       </p>
+      {notes.length > 0 && <details>
+        <summary>{t('When the sample changes', 'Когда меняется выборка')}</summary>
+        <ul>{notes.map(note => <li key={note}>{definition(note, ru)}</li>)}</ul>
+      </details>}
     </div>;
   }
 
@@ -99,8 +103,11 @@ export function terminology({ t, ru, demo }: Guide): Chapter {
         body: <>
           <p>{t('A continuation bet is a bet by the preflop aggressor. The C-Bet row in Stats looks at single-raised pots (SRP).',
             'Контбет (конбет, кбет, C-Bet) — продолженная ставка префлоп-агрессора. Строка C-Bet в «Статистике» охватывает банки с одним рейзом на префлопе (SRP).')}</p>
-          {stat('postflop.cbet', t('C-Bet · Flop, turn and river', 'C-Bet · Флоп, тёрн и ривер'))}
-          <h3>{t('What goes into the denominator?', 'Что входит в знаменатель?')}</h3>
+          <p>{t('You raise on the button and the big blind calls. They check the flop. Your bet now is a c-bet. If they bet first, you cannot make one.',
+            'Вы открылись с баттона, большой блайнд заколлировал и прочекал флоп. Если вы поставите, это контбет. Если большой блайнд поставит первым, возможности для контбета у вас уже нет.')}</p>
+          <p><a href="#vs-cbet">{t('How to read Fold to C-Bet', 'Как читать фолд на контбет')}</a> · <a href="#missed-cbet">{t('What if I check?', 'А если я чекну?')}</a></p>
+          {stat('postflop.cbet', t('Check a street', 'Проверить по улицам'))}
+          <details><summary>{t('Which flops count? Three examples', 'Какие флопы входят в выборку? Три примера')}</summary>
           <p>{t('You open on the button and the BB calls. Compare three flops with chips left to bet.', 'Вы открылись с баттона, BB заколлировал. В каждом из трёх примеров у вас остались фишки для ставки.')}</p>
           <table>
             <thead><tr><th scope="col">{t('Flop action', 'Действия на флопе')}</th><th scope="col">{t('Bets', 'Ставки')}</th><th scope="col">{t('Chances', 'Возможности')}</th></tr></thead>
@@ -111,10 +118,11 @@ export function terminology({ t, ru, demo }: Guide): Chapter {
             </tbody>
           </table>
           <p><strong>{t('Flop C-Bet = 1 ÷ 2 × 100 = 50%.', 'Контбет флопа = 1 ÷ 2 × 100 = 50%.')}</strong> {t('A lead by the BB removes the chance. If every flop starts this way, you see a dash.', 'Донк BB исключает возможность контбета. Если так начинался каждый флоп, увидите прочерк.')}</p>
+          </details>
           <h3>{t('Second and third barrels', 'Второй и третий баррель')}</h3>
           <p>{t('Your earlier bets must each get a call and no raise. Checking back the flop breaks the sequence even if you bet the turn.',
             'Каждую вашу предыдущую ставку должен кто-то заколлировать, без рейзов. Чек вдогонку на флопе прерывает серию, даже если вы поставите на тёрне.')}</p>
-          <p><a href="#vs-cbet">{t('Fold to C-Bet', 'Фолд на контбет')}</a> · <a href="#missed-cbet">{t('Missed C-Bet', 'Пропущенный контбет')}</a> · <a href={demo}>{t('Open demo Stats', 'Открыть демо статистики')}</a></p>
+          <p><a href={demo}>{t('Open demo Stats', 'Открыть демо статистики')}</a></p>
         </>,
       },
       {

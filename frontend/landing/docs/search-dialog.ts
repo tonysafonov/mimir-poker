@@ -1,31 +1,36 @@
-import { createSearch } from './search';
-import { LANG } from '../i18n';
+import { unifiedSearch, type SearchIndex } from './unified-search';
+import { LANG, DOCS_URL } from '../i18n';
 
-// textContent also works on hidden articles, but joins neighbouring paragraphs.
-function plainText(element: HTMLElement) {
-  const copy = element.cloneNode(true) as HTMLElement;
-  for (const block of copy.querySelectorAll('p, li, th, td, h3, h4, div, summary, pre, aside, blockquote')) {
-    block.append(block.matches('h3, h4, summary') ? '. ' : ' ');
-  }
-  return copy.textContent.replace(/\s+/g, ' ').trim();
-}
-
-export function initSearch(sections: HTMLElement[], closeMenu: () => void) {
+export function initSearch(closeMenu: () => void) {
   const dialog = document.querySelector<HTMLDialogElement>('#search')!;
   const input = dialog.querySelector('input')!;
-  const empty = dialog.querySelector<HTMLElement>('[role=status]')!;
+  const empty = dialog.querySelector<HTMLElement>('[role=status]:not(.search-state)')!;
   const hits = dialog.querySelector<HTMLElement>('#hits')!;
   const find = document.querySelector<HTMLButtonElement>('.find')!;
   if (/Mac|iPad|iPhone/.test(navigator.platform)) find.querySelector('kbd')!.textContent = '⌘ K';
 
-  const search = createSearch(sections.flatMap(section => {
-    const title = section.querySelector('h2')!.textContent;
-    const text = plainText(section.querySelector<HTMLElement>('.body')!);
-    const stats = Array.from(section.querySelectorAll<HTMLElement>('h3[id^="stat-"]'), heading => ({
-      id: heading.id, title: heading.textContent, text: plainText(heading.parentElement!), parentId: section.id,
-    }));
-    return [{ id: section.id, title, text }, ...stats];
-  }), LANG);
+  const message = dialog.querySelector<HTMLElement>('.search-state')!;
+  let search: ReturnType<typeof unifiedSearch> | undefined;
+  let pending: Promise<void> | undefined;
+  function load() {
+    if (search || pending) return;
+    message.hidden = false;
+    message.textContent = LANG === 'ru' ? 'Загрузка справочника…' : 'Loading documentation…';
+    pending = fetch(DOCS_URL[LANG] + '/search-index.json')
+      .then(r => {
+        if (!r.ok) throw new Error('Index unavailable');
+        return r.json() as Promise<SearchIndex>;
+      })
+      .then(index => {
+        search = unifiedSearch(index, LANG);
+        message.hidden = true;
+        update();
+      })
+      .catch(() => {
+        message.textContent = LANG === 'ru' ? 'Не удалось загрузить поиск. Попробуйте открыть его ещё раз.' : 'Could not load search. Reopen to retry.';
+      })
+      .finally(() => { pending = undefined; });
+  }
 
   let active = 0;
   function select(index: number) {
@@ -40,18 +45,22 @@ export function initSearch(sections: HTMLElement[], closeMenu: () => void) {
   }
 
   function update() {
+    if (!search) return;
     const results = search(input.value.trim());
     active = 0;
     input.removeAttribute('aria-activedescendant');
     empty.hidden = results.length !== 0;
-    hits.replaceChildren(...results.map(({ id, title, snippet }) => {
+    hits.replaceChildren(...results.map(({ href, group, title, snippet }, i) => {
       const link = document.createElement('a');
-      link.id = 'result-' + id;
-      link.href = '#' + id;
+      link.id = 'result-' + i;
+      link.href = href;
       link.tabIndex = -1;
       link.setAttribute('role', 'option');
       link.setAttribute('aria-selected', 'false');
-      link.textContent = title;
+      const category = document.createElement('span');
+      category.textContent = group;
+      category.className = 'hit-group';
+      link.append(category, title);
       if (snippet) {
         const context = document.createElement('small');
         context.textContent = snippet;
@@ -68,6 +77,7 @@ export function initSearch(sections: HTMLElement[], closeMenu: () => void) {
     dialog.showModal();
     input.value = '';
     input.focus();
+    load();
     update();
   };
   dialog.querySelector('button')!.onclick = () => dialog.close();
@@ -83,7 +93,9 @@ export function initSearch(sections: HTMLElement[], closeMenu: () => void) {
       select(active + (event.key === 'ArrowUp' ? -1 : 1));
     } else if (event.key === 'Enter') {
       event.preventDefault();
-      (hits.children[active] as HTMLAnchorElement | undefined)?.click();
+      const open = () => { if (dialog.open) (hits.children[active] as HTMLAnchorElement | undefined)?.click(); };
+      if (pending) void pending.then(open);
+      else open();
     } else if (event.key === 'Escape') {
       event.preventDefault();
       dialog.close();

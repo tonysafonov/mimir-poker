@@ -13,6 +13,6 @@ export const tr = <T,>(en: T, ru: T): T => (LANG === 'ru' ? ru : en);
 /** The landing page in each language. */
 export const PAGE_URL: Record<Lang, string> = { en: '/', ru: '/ru' };
 
-export const STATS_URL: Record<Lang, string> = { en: '/stats', ru: '/ru/stats' };
+export const STATS_URL: Record<Lang, string> = { en: '/docs/stats', ru: '/ru/docs/stats' };
 
 export const DOCS_URL: Record<Lang, string> = { en: '/docs', ru: '/ru/docs' };

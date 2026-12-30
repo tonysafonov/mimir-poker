@@ -1,74 +1,22 @@
 import { tr } from '../i18n';
 import { tally } from './tally';
-import { statTokens, rankTerms } from '../../src/lib/open-stats/search';
-import { initTheme } from '../docs/theme';
+import '../docs/navigation';
 
-function catalog(input: HTMLInputElement) {
+function catalog() {
   const groups = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
-  const reset = document.querySelector<HTMLButtonElement>('#reset')!;
-  const index = Array.from(document.querySelectorAll<HTMLElement>('[data-section]'), group => ({
-    group,
-    rows: Array.from(group.querySelectorAll<HTMLElement>('.stat-row'), row => ({
-      row,
-      label: row.querySelector('a')!,
-      cells: Array.from(row.querySelectorAll<HTMLAnchorElement>('[data-terms]'), link => ({
-        link, terms: link.dataset.terms!.split(' '),
-      })),
-    })),
-  }));
-  let section = '';
-  function update() {
-    const words = statTokens(input.value.slice(0, 240), true);
+  const reset = document.getElementById('reset')!;
+  function update(key: string) {
     let total = 0;
-    for (const button of groups) button.setAttribute('aria-pressed', String(button.dataset.filter === section));
-    for (const { group, rows } of index) {
-      const start = total;
-      if (!section || group.dataset.section === section) {
-        // A search for "3bet BTN" should open 3-Bet, ahead of Fold to 3-Bet.
-        const order = [];
-        for (const { row, label, cells } of rows) {
-          let rank = Infinity;
-          row.hidden = true;
-          for (const { link, terms } of cells) {
-            const score = rankTerms(terms, words);
-            link.hidden = !Number.isFinite(score);
-            if (link.hidden) continue;
-            rank = Math.min(rank, score);
-            if (row.hidden) label.href = link.href;
-            row.hidden = false;
-            total++;
-          }
-          order.push({ row, rank });
-        }
-        group.append(...order.sort((a, b) => a.rank - b.rank).map(item => item.row));
-      }
-      group.hidden = start === total;
+    for (const button of groups) button.setAttribute('aria-pressed', String(button.dataset.filter === key));
+    for (const section of document.querySelectorAll<HTMLElement>('[data-section]')) {
+      section.hidden = !!key && section.dataset.section !== key;
+      if (!section.hidden) total += section.querySelectorAll('[data-terms]').length;
     }
     document.querySelector('.results b')!.textContent = String(total);
-    document.getElementById('empty')!.hidden = total !== 0;
-    reset.hidden = !section && !input.value;
+    reset.hidden = !key;
   }
-
-  for (const button of groups) button.onclick = () => { section = button.dataset.filter!; update(); };
-  reset.onclick = () => {
-    input.value = section = '';
-    update();
-    input.focus();
-  };
-  input.oninput = update;
-  input.onkeydown = event => {
-    if (event.key === 'Enter' && !event.isComposing) {
-      document.querySelector<HTMLAnchorElement>('[data-section]:not([hidden]) [data-terms]:not([hidden])')?.click();
-    }
-  };
-  document.addEventListener('keydown', event => {
-    if (event.defaultPrevented || event.altKey || event.isComposing || event.target === input) return;
-    if (event.metaKey || event.ctrlKey ? event.code !== 'KeyK' : event.key !== '/') return;
-    event.preventDefault();
-    input.focus();
-    input.select();
-  });
-  update();
+  for (const button of groups) button.onclick = () => update(button.dataset.filter!);
+  reset.onclick = () => { update(''); groups[0].focus(); };
 }
 
 function updateTally() {
@@ -98,9 +46,7 @@ function playback(example: HTMLElement) {
   return () => show(steps.length - 1);
 }
 
-initTheme();
-const input = document.querySelector<HTMLInputElement>('#filter');
-if (input) catalog(input);
+if (document.querySelector('.filters')) catalog();
 const examples = Array.from(document.querySelectorAll<HTMLElement>('.example'), playback);
 const reveal = document.getElementById('reveal');
 if (reveal) reveal.onclick = () => examples.forEach(showResult => showResult());
@@ -116,4 +62,3 @@ if (copy) copy.onclick = async () => {
     status.textContent = tr('Copy the selected text manually.', 'Скопируйте выделенный текст вручную.');
   }
 };
-document.documentElement.classList.add('enhanced');

@@ -44,7 +44,7 @@ for (const lang of ['en', 'ru'] as const) {
       assert.ok(html.includes('/blob/' + revision + '/docs/specs/' + spec));
       assert.ok(html.includes('/commits/' + revision + '/docs/specs/' + spec));
       assert.equal([...html.matchAll(/class="example"/g)].length, stat.examples.length);
-      for (const [, link] of html.matchAll(/<a href="(\/(?:ru\/)?stats\/[^"]+)"/g)) assert.ok(routes.has(link), link);
+      for (const [, link] of html.matchAll(/<a href="(\/(?:ru\/)?docs\/stats\/[^"]+)"/g)) assert.ok(routes.has(link), link);
     }
   });
 

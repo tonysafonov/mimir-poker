@@ -1,6 +1,4 @@
 /* The docs and Open Stats share typography, navigation, theme and tokens. */
-.open-stats header nav, #stats { max-width: 71rem; margin: auto; padding-inline: var(--gutter); }
-.docs-link { margin-left: auto; }
 #stats h1 { font-size: clamp(2rem, 4vw, 2.875rem); letter-spacing: -.05em; line-height: 1.12; }
 #stats h2 { font-size: 1.375rem; margin-block: 2rem .75rem; }
 .intro, .reading { display: grid; grid-template-columns: 1fr minmax(16rem, 32%); gap: 6%; }
@@ -23,19 +21,6 @@
 .miniature b { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* Directory */
-.filters label {
-  display: flex;
-  gap: .875rem;
-  align-items: center;
-  padding: .875rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: .625rem;
-  color: var(--mut);
-  box-shadow: 0 2px 7px #183b7c09;
-}
-.filters input { min-width: 0; flex: 1; outline: none; font-size: 1rem; color: var(--tx); }
-.filters label:focus-within { border-color: var(--accent); box-shadow: 0 0 0 .1875rem var(--soft); }
-.filters input::placeholder { color: var(--mut); }
 .groups, .columns { display: flex; flex-wrap: wrap; gap: .375rem; }
 .groups { margin-block: 1rem; }
 .groups button, .columns a, .steps button {
@@ -52,7 +37,6 @@
 .groups [aria-pressed=true], .columns [aria-current] { background: var(--soft); border-color: transparent; color: var(--accent); }
 .results { min-height: 1.875rem; font-size: var(--small); color: var(--mut); font-variant-numeric: tabular-nums; }
 .results button { color: var(--accent); }
-#empty { margin: 2rem 0; }
 #stats [data-section] h2 { margin: 1.375rem 0 .5rem; font-size: 1.125rem; }
 .stat-row {
   display: flex;
@@ -68,7 +52,7 @@
 
 /* A single stat */
 .variants { margin-top: 1.25rem; }
-.reading { margin-top: 1.5rem; align-items: start; }
+.reading { grid-template-columns: minmax(0,1fr) minmax(12rem,25%); margin-top: 1.5rem; align-items: start; }
 .reading article { min-width: 0; }
 .formula, .verify { background: var(--dim); margin-top: 1.375rem; }
 #stats .formula h2, #stats aside h2 { margin: 0 0 .5rem; font-size: 1rem; }
@@ -109,7 +93,7 @@
 .verify .interactive { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; font-size: var(--small); }
 .open-stats [hidden] { display: none; }
 
-@media (max-width: 52rem) {
+@media (max-width: 72rem) {
   .reading { display: block; }
   .reading aside { border: 0; padding: 0; margin-top: 2rem; }
   .intro { gap: 1.25rem; }
@@ -118,7 +102,7 @@
 }
 @media (max-width: 40rem) {
   .intro { display: block; margin: 0 0 1.25rem; }
-  .preview, .filters kbd { display: none; }
+  .preview { display: none; }
   .groups button, .stat-row .columns a { padding: .4375rem .625rem; min-width: 2.375rem; }
   .stat-row:has(.columns a:nth-child(2)) { flex-direction: column; align-items: start; gap: .25rem; }
   .formula, .example, .verify { padding: 1rem; }
@@ -128,3 +112,7 @@
   .formula p { font-size: 1.0625rem; }
   .steps button { font-size: var(--small); padding-inline: .4375rem; }
 }
+
+#stats .crumb { flex-wrap: wrap; }
+.short-version { display: inline-flex; align-items: center; gap: .4rem; font-size: var(--body); margin-top: .9rem; color: var(--accent); }
+.short-version:hover { text-decoration: underline; }

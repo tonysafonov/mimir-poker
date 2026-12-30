@@ -52,6 +52,7 @@ export function Overview({ t }: Props): React.ReactElement {
         <p>{t('Pick a session, find a close decision and replay the hand to see where the pot grew.',
           'Выберите сессию, найдите спорную раздачу и посмотрите в реплеере, где изменился банк.')}</p>
         <a className="primary" href="#review">{t('Start reviewing', 'Начать разбор')} <ArrowRight size={17} /></a>
+        <a className="start-demo" href="#start">{t('No hands yet?', 'Пока нет своих рук?')}</a>
       </div>
       <img src="/docs/cards.svg" width="360" height="245" alt="" />
     </div>

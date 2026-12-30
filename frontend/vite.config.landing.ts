@@ -5,6 +5,7 @@ import path from 'path'
 import { existsSync, readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { bundledPackages } from './scripts/bundled-packages'
+import { buildIndex } from './landing/docs/build-index'
 import { statsPages } from './landing/stats/pages'
 import { renderGuide } from './landing/docs/guide'
 import { REPO_URL } from './src/lib/electron'
@@ -32,14 +33,28 @@ const pages = new Map([['/ru', '/ru.html'], ['/docs', '/docs.html'], ['/ru/docs'
 
 function landingPages(source: string): Plugin {
   const stats = statsPages(source, rootPkg.version)
+  const indexes = new Map([['/docs/search-index.json', JSON.stringify(buildIndex('en'))],
+    ['/ru/docs/search-index.json', JSON.stringify(buildIndex('ru'))]])
   const route = (preview: boolean): Connect.NextHandleFunction => (req, res, next) => {
     const url = req.url ?? ''
     const pathname = url.split('?')[0]
     const key = pathname.replace(/\/$/, '')
+    const index = indexes.get(key)
+    if (index && !preview) {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8')
+      res.end(index)
+      return
+    }
+    const old = key.match(/^\/(ru\/)?stats(?:\/([a-z0-9-]+))?$/)
+    if (old) {
+      res.writeHead(308, { Location: '/' + (old[1] ?? '') + 'docs/stats' + (old[2] ? '/' + old[2] : '') + url.slice(pathname.length) })
+      res.end()
+      return
+    }
     const page = pages.get(key)
     if (page) req.url = page + url.slice(pathname.length)
     else if (stats.has(key)) req.url = (preview ? key + '.html' : '/stats.html') + url.slice(pathname.length)
-    else if (/^\/(?:ru\/)?stats\/[^.]+$/.test(key)) {
+    else if (/^\/(?:ru\/)?docs\/stats\/[^.]+$/.test(key)) {
       res.statusCode = 404
       res.end('Not found')
       return
@@ -61,16 +76,19 @@ function landingPages(source: string): Plugin {
         const entry = bundle['stats.html']
         if (entry?.type !== 'asset' || typeof entry.source !== 'string') this.error('Missing stats template')
         const template = entry.source
-        for (const [route, render] of stats) {
-          if (route === '/stats') entry.source = render(template)
-          else this.emitFile({ type: 'asset', fileName: route.slice(1) + '.html', source: render(template) })
+        for (const [route, data] of indexes) {
+          this.emitFile({ type: 'asset', fileName: route.slice(1), source: data })
         }
+        for (const [route, render] of stats) {
+          this.emitFile({ type: 'asset', fileName: route.slice(1) + '.html', source: render(template) })
+        }
+        delete bundle['stats.html']
       },
     },
     transformIndexHtml(html, { filename, server, originalUrl }) {
       if (server && html.includes('<!--stats-body-->')) {
         const key = originalUrl?.split('?')[0].replace(/\/$/, '') ?? ''
-        return (stats.get(key) ?? stats.get('/stats')!)(html)
+        return (stats.get(key) ?? stats.get('/docs/stats')!)(html)
       }
       if (!html.includes('<!--guide-->')) return
       const lang = filename.endsWith('docs-ru.html') ? 'ru' : 'en'
