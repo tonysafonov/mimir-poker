@@ -15,7 +15,7 @@ export default function LandingApp() {
       <Nav />
       <main>
         <HeroSection />
-        <div className="flex flex-col gap-20 pb-20 sm:gap-28 sm:pb-28">
+        <div className="landing-chapters">
           <TourSection />
           <BarrelSection />
           <CommunitySection />

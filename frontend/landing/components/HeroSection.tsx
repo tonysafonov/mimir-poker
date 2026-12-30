@@ -30,7 +30,7 @@ export default function HeroSection() {
 
   return (
     <section id="top" className="relative overflow-hidden">
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-14 pb-20 sm:px-8 md:grid-cols-12 lg:gap-8 lg:pt-20 lg:pb-20">
+      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:px-8 md:grid-cols-12 lg:gap-8 lg:py-24">
         <div className="flex flex-col gap-5 md:col-span-6">
           <p className="text-sm font-medium text-highlight">{tr('Alpha', 'Альфа')} · v{__APP_VERSION__}</p>
           <h1 className="brand-display hero-title">Mimir Poker</h1>

@@ -115,7 +115,14 @@ export default function SessionRibbon(p: SessionRibbonProps) {
   // The open session stays in view (picked with ‹ ›, opened on arrival, or from another tab)
   useEffect(() => {
     if (p.selectedId === null) return;
-    listRef.current?.querySelector(`[data-session-id="${p.selectedId}"]`)?.scrollIntoView({ block: 'nearest' });
+    const list = listRef.current;
+    const row = list?.querySelector(`[data-session-id="${p.selectedId}"]`);
+    if (!list || !row) return;
+    // Scroll only the session list. scrollIntoView also scrolls the landing page around an embedded demo.
+    const bounds = list.getBoundingClientRect();
+    const item = row.getBoundingClientRect();
+    if (item.top < bounds.top) list.scrollTop += item.top - bounds.top;
+    else if (item.bottom > bounds.bottom) list.scrollTop += item.bottom - bounds.bottom;
   }, [p.selectedId, p.rows]);
 
   const { rows, selectedId, onSelect } = p;

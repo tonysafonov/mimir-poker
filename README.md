@@ -30,9 +30,9 @@ make landing
 ```
 
 In Windows PowerShell use `npm.cmd ci --prefix frontend` and `npm.cmd run dev:landing --prefix frontend`.
-Open the local URL printed by Vite and choose **Try the replay**. Pick a river
-action or open a hand under **3-Bet**. **Open full demo** launches the tracker in
-a separate tab. Append `/ru` to the site origin for Russian.
+Open the local URL printed by Vite and choose **Try the demo**. Explore a session
+in **Review** or choose **Replay** to try a river decision. On phones, the replay
+opens first. Append `/ru` to the site origin for Russian.
 
 The four screens use [recorded responses](CONTRIBUTING.md#sample-data) from 20,000 fictional hands.
 Some filters and details are unavailable or show the closest recording. Changes reset

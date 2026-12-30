@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import { DOCS_URL, LANG, PAGE_URL, tr, type Lang } from '../i18n';
 
 const LINKS = [
-  { href: '#tour', label: tr('Replay', 'Реплеер') },
+  { href: '#tour', label: tr('Demo', 'Демо') },
   { href: '#parity', label: tr('Stats', 'Статистика') },
   { href: '#barrel-case', label: tr('AI review', 'Разбор с ИИ') },
   { href: '#migrate', label: tr('Import', 'Импорт') },

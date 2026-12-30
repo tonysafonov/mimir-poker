@@ -30,7 +30,14 @@ try {
     const tour = page.locator('#tour');
     const stats = page.locator('#parity');
     const choice = tour.getByRole('button', { name: /^(Fold|Фолд)$/ });
-    await choice.waitFor();
+    const embedded = tour.frameLocator('iframe');
+    await embedded.getByRole('heading', { name: /^(Sessions|Сессии)$/ }).first().waitFor();
+    await page.waitForLoadState('networkidle');
+    assert.equal(await page.evaluate(() => window.scrollY), 0, 'Loading Review must not skip the hero');
+    await tour.scrollIntoViewIfNeeded();
+    await tour.getByRole('button', { name: /^(Stats|Статистика)$/ }).click();
+    await embedded.getByRole('button', { name: /831 (of|из) 7[, ]379/ }).waitFor();
+    await tour.getByRole('button', { name: /^(Replay|Реплеер)$/ }).click();
     await choice.click();
     await tour.getByText(/Your choice|Твой выбор/).waitFor();
     await tour.getByRole('button', { name: /Next hand|Следующая раздача/ }).click();

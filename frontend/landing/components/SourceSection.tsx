@@ -7,8 +7,8 @@ export default function SourceSection() {
     <div className="mx-auto flex max-w-2xl flex-col items-center gap-5 px-5 py-16 text-center">
       <MimirMark className="size-12" />
       <h2 className="brand-title">Mimir Poker</h2>
-      <p className="brand-lede">{tr('The alpha runs from source on Windows, macOS and Linux. You can try the replay right here.',
-        'Альфа пока запускается из исходников на Windows, macOS и Linux. Реплеер можно попробовать прямо здесь.')}</p>
+      <p className="brand-lede">{tr('The alpha runs from source on Windows, macOS and Linux. Try the demo right here.',
+        'Альфа пока запускается из исходников на Windows, macOS и Linux. Демо можно попробовать прямо здесь.')}</p>
       <SourceButtons centered />
       <details className="landing-details text-left">
         <summary>{tr('Upgrading? Back up first.', 'Обновляешься? Сначала сделай копию базы.')}</summary>
