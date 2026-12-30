@@ -125,7 +125,8 @@ a tab (Databases, Settings, Extras) take only the tokens.
 | `--ease-out-expo`, `--motion-base` 300ms, `--motion-slow` 600ms, `--motion-deal` 1200ms | Motion beyond `--motion-fast` |
 | `--glow-eye`, `--glow-panel`, `--glow-cta` | The only glows: all from the eye or its blue |
 
-Home's panels are `Panel` / `IconChip` too; its own `home.css` keeps only the light behind the screen.
+Home and Review share the backdrop and panel lighting in `brand.css`. The shell’s
+`usePanelLight` hook updates reflections without rendering the screens again.
 
 ## Shared primitives
 

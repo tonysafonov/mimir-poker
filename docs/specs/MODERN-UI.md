@@ -224,8 +224,8 @@ checked against Hand2Note: our own screen.
   of column (`@4xl`), one above the other before; the career; the highs and the lows, side by side
   from 768px (`@3xl`); the shelf). Under 1024px the profile column goes on top, card and highlight
   side by side from 768px. A short window (`max-height: 1100px`, `useShortScreen`) draws a 210px
-  curve instead of 300. Panels are the brand layer's `Panel` / `IconChip`; `home.css` keeps only
-  the light behind the screen.
+  curve instead of 300. Home uses the shared `Panel` and `IconChip` components and the same
+  backdrop as Review. The lighting rules live in `frontend/src/brand.css`.
 - **Last session** (`LastSessionPanel`, `lib/home/recent.ts`): the newest row of Review's sessions
   list for the type (same request as Review without a date step): date, length, "live" while it
   runs; the result large (cash in money with the bb under it, tournaments and hidden money in bb:
