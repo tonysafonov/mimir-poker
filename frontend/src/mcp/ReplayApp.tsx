@@ -44,13 +44,14 @@ function reveal(token: string, callback: (view?: Timeline) => void) {
 function Quiz({ state, choose }: { state: ReplayerState; choose: (answer: string) => void }) {
   const { high, call, canBet, min, max } = quizLimits(state.snapshots);
   const [size, setSize] = useState(String(min));
+  const hero = state.current.players.find(p => p.isHero);
   const raise = high > 0 ? t('Raise to') : t('Bet');
   const valid = Number(size) >= min && Number(size) <= max;
   if (state.currentStep !== state.snapshots.length - 1) {
     return <Button variant="secondary" onClick={state.goToEnd}>{t('Back to decision')}</Button>;
   }
   return <div className="space-y-2 rounded-card border bg-surface-sunken p-3">
-    <strong className="text-sm">{t('Your move')}</strong>
+    <strong className="text-sm">{hero?.position} · {t('Your move')}</strong>
     <div className="flex flex-wrap items-center gap-2">
       {call > 0 && <Button variant="outline" onClick={() => choose(t('Fold'))}>{t('Fold')}</Button>}
       <Button variant="secondary" onClick={() => choose(call ? t('Call') + ' ' + amount(call) : t('Check'))}>
@@ -61,7 +62,7 @@ function Quiz({ state, choose }: { state: ReplayerState; choose: (answer: string
         <label className="flex items-center gap-1 text-xs">
           <input type="number" aria-label={t('Size in bb')} min={min} max={max} step="any" value={size}
             className="w-24 rounded-control border bg-background px-2 py-1.5 text-sm"
-            onChange={e => setSize(e.target.value)} /> bb
+            onChange={e => setSize(e.target.value)} /> {'bb'}
         </label>
         <Button variant="outline" onClick={() => choose(t('all-in') + ' ' + amount(max))}>{t('all-in')} · {amount(max)}</Button>
       </>}
@@ -76,12 +77,12 @@ function Replay({ initial }: { initial: Timeline }) {
   const [status, setStatus] = useState<'idle' | 'busy' | 'failed'>('idle');
   return <main className="mx-auto max-w-3xl space-y-2 p-3">
     <header className="flex flex-wrap items-center justify-between gap-1 text-sm">
-      <strong>{'Mimir Poker'} · {view.quiz ? t('Your move') : t('Replay')}</strong>
+      <strong>{'Mimir Poker'} · {view.quiz ? t('Practice decision') : t('Replay')}</strong>
       {view.quiz && <span className="text-muted-foreground">{view.position} · {t('Effective stack')} {amount(view.effective_stack_bb)}</span>}
     </header>
     <HandReplayer key={String(view.quiz)} hand={view.hand} partial={view.quiz} seatFacts={false}
       initialStep={view.step + (initial.quiz && !view.quiz ? 1 : 0)}
-      decision={state => answer ? <div className="flex flex-wrap items-center gap-2 rounded-card border p-2 text-sm">
+      decision={state => (answer ? <div className="flex flex-wrap items-center gap-2 rounded-card border p-2 text-sm">
         <strong>{t('Your choice')} · {answer}</strong>
         {view.quiz && <>
           <Button variant="ghost" disabled={status === 'busy'} onClick={() => choose('')}>{t('Change choice')}</Button>
@@ -94,7 +95,7 @@ function Replay({ initial }: { initial: Timeline }) {
           }}>{status === 'busy' ? '…' : t('Show played move')}</Button>}
           {status === 'failed' && <span role="alert">{t('Cannot reveal here. Request a new replay in chat.')}</span>}
         </>}
-      </div> : view.quiz ? <Quiz state={state} choose={choose} /> : null} />
+      </div> : view.quiz ? <Quiz state={state} choose={choose} /> : null)} />
   </main>;
 }
 

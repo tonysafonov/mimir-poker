@@ -3,6 +3,7 @@ import type { Dictionary } from '..';
 const entries: Dictionary = {
   'Raise to': 'Рейз до',
   'Back to decision': 'К решению',
+  'Practice decision': 'Тренировка',
   'Your move': 'Ваш ход',
   'Size in bb': 'Размер в бб',
   'Your choice': 'Ваш выбор',
