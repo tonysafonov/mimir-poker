@@ -13,8 +13,8 @@ export function gettingStarted({ t, source, demo }: Guide): Chapter {
             'Mimir Poker помогает разбирать сыгранные сессии на своём компьютере. Для работы не нужны аккаунт, интернет или помощник. HUD для игры за столом нет.')}</p>
           <ul>
             <li><a href={demo}>{t('Open Stats in the browser', 'Открыть «Статистику» в браузере')}</a>
-              {t(' · 20,000 fictional hands. Click a 3-Bet value. The four demo screens use recorded answers. Some filters use the nearest recording and changes reset on reload.',
-                ' · 20 000 вымышленных раздач. Нажмите на значение 3-Bet. Четыре экрана демо показывают заранее записанные ответы. Для некоторых фильтров берётся ближайший вариант, при перезагрузке изменения сбрасываются.')}</li>
+              {t(' · 20,000 fictional hands. Click a 3-Bet value. The website calculates filters on sample cash hands. Reloading clears your edits.',
+                ' · 20 000 вымышленных раздач. Нажмите на значение 3-Bet. На сайте фильтры применяются к учебным кэш-раздачам. При перезагрузке изменения сбрасываются.')}</li>
             <li><a href="#install">{t('Run the app', 'Запустить приложение')}</a>
               {t(' · 2,000 fictional hands. On the welcome screen choose Use sample data. A separate database opens. Try marking a hand in Review, then find it in Hands.',
                 ' · 2 000 вымышленных раздач. На первом экране нажмите «Взять тестовые данные». Откроется отдельная база. Отметьте раздачу в «Разборе» и найдите её в «Раздачах».')}</li>

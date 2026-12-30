@@ -76,7 +76,7 @@ export default function ScopePicker({ workspaceId, reportScope, initial = report
   const exampleScope = allowSample && options.data?.sample_scope;
   const suggested = outside && selected && (!exampleScope || key(selected) !== key(exampleScope)) ? availableWindows(selected, now) : null;
   const blocked = (includeShoves || !!unsupported.length) && !accepted;
-  const createExample = allowSample && !hideIdentity && !exampleScope && (
+  const createExample = !document.documentElement.hasAttribute('data-demo') && allowSample && !hideIdentity && !exampleScope && (
     <div className="space-y-2 border-t pt-3">
       <p>{t('The 700-hand study example needs an empty database. You can open a new one and confirm the import there.')}</p>
       <Button variant="outline" disabled={newWorkspace.isPending} onClick={() => newWorkspace.mutate()}>{t('Create a database for the example')}</Button>

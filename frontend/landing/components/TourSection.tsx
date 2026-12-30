@@ -6,6 +6,7 @@ import { loadTour, type TourData } from './tourData';
 import RiverReplay from './RiverReplay';
 import ShowcaseFrame from './ShowcaseFrame';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { liveDemo } from '../demo/mode';
 import StatsSection from './StatsSection';
 
 export default function TourSection() {
@@ -47,7 +48,7 @@ export default function TourSection() {
       {!mobile && <div id="tour-panel" inert={showHand}
         className={showHand ? 'invisible absolute inset-x-0 top-0 h-0 overflow-hidden' : 'mx-auto w-[94%] max-w-[1440px]'}>
         <ShowcaseFrame screen="/review" still={tr('/demo/review.webp', '/demo/review-ru.webp')}
-          caption={tr('Explore the sample database. Some filters and actions are limited.', 'Это учебная база. Часть фильтров и действий недоступна.')}
+          caption={liveDemo ? tr('20,000 sample hands. Changes last until you reload.', '20 000 учебных рук. Изменения сбросятся при перезагрузке.') : tr('Explore the sample database. Some filters and actions are limited.', 'Это учебная база. Часть фильтров и действий недоступна.')}
           alt={tr('Mimir Poker demo', 'Демо Mimir Poker')} />
       </div>}
       {(mobile || showHand) && <div className="landing-width">

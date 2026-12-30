@@ -102,7 +102,9 @@ export default defineConfig(({ command }) => {
   return {
     root: path.resolve(__dirname, 'landing'),
     base: '/',
+    server: { proxy: process.env.MIMIR_DEMO_TARGET ? { '/api/demo': process.env.MIMIR_DEMO_TARGET } : undefined },
     define: {
+      __DEMO_API__: Boolean(process.env.MIMIR_DEMO_TARGET || process.env.MIMIR_LIVE_DEMO === '1'),
       __APP_VERSION__: JSON.stringify(rootPkg.version),
       __LANDING_SOURCE__: JSON.stringify(source),
     },

@@ -227,7 +227,7 @@ export default function StatsScreen() {
   // The recorded website tour has no audit responses. Only the catalog key
   // belongs in navigation history, never an individual hand lookup.
   const [search, setSearch] = useSearchParams();
-  const canAudit = !GENERAL_FORCE_MOCK && !data?.mock && !document.documentElement.hasAttribute('data-demo');
+  const canAudit = !GENERAL_FORCE_MOCK && !data?.mock && !document.documentElement.matches('[data-demo]:not([data-live-demo])');
   const audit = canAudit ? search.get('openStat') : null;
   const origin = useRef<HTMLElement | null>(null);
   useEffect(() => {

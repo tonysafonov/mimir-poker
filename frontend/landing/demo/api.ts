@@ -1,4 +1,5 @@
 /**
+ * Offline fallback only. Deployed builds use live.ts.
  * The demo's backend: `fetch('/api/...')` answered from the responses recorded on the synthetic
  * 20k-hand fixture (backend/tools/record_landing_demo.py → public/demo/). Imported first in
  * demo/main.tsx, before any app module.
@@ -10,6 +11,8 @@
  * - Writes (mark a hand, save a dashboard) succeed and change nothing.
  * - Anything else is a 404, logged in dev as a line for demo/extra-requests.txt.
  */
+import { liveDemo } from './mode';
+import { live } from './live';
 import { requestKeys, digest } from './request-key';
 import { MISS_MESSAGE } from './messages';
 import { PERSONAL_RANGES_KEY } from '../../src/lib/statistics/range-storage';
@@ -124,7 +127,7 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Res
     return originalFetch(input, init);
   }
   const req = input instanceof Request && !init ? { method: input.method, body: await input.clone().text() || undefined } : init;
-  return answer(url, req);
+  return liveDemo ? live(url, req) : answer(url, req);
 };
 
 // A fresh demo every visit: the app keeps its screen state (filters, last screen)

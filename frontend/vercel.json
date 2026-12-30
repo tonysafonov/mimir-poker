@@ -1,10 +1,15 @@
 {
-  "buildCommand": "npm run build:landing",
+  "buildCommand": "node scripts/stage-demo.mjs && MIMIR_LIVE_DEMO=${MIMIR_LIVE_DEMO:-1} npm run build:landing",
   "outputDirectory": "dist-landing",
   "framework": null,
   "functions": {
     "api/og-image.ts": {
       "includeFiles": "node_modules/{harfbuzzjs/*.wasm,harfbuzzjs/LICENSE,satori/yoga.wasm,@resvg/resvg-wasm/index_bg.wasm,@fontsource/inter/files/inter-*-600-normal.woff,@fontsource/inter/LICENSE}"
+    },
+    "api/demo.py": {
+      "includeFiles": "{demo-runtime/**,demo-data/sample.gz}",
+      "excludeFiles": "{node_modules/**,dist-landing/**,landing/**,src/**,tests/**,public/**}",
+      "maxDuration": 30
     }
   },
   "redirects": [

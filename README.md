@@ -34,9 +34,10 @@ Open the local URL printed by Vite and choose **Try the demo**. Use the tracker 
 explore the recorded screens. Open a hand from the stat examples below the demo
 to try a river decision. On phones, the replay opens first. Append `/ru` to the site origin for Russian.
 
-The four screens use [recorded responses](CONTRIBUTING.md#sample-data) from 20,000 fictional hands.
-Some filters and details are unavailable or show the closest recording. Changes reset
-on restart. To calculate your own results, run the app below.
+The hosted demo queries 20,000 fictional cash hands through a read-only FastAPI service.
+Notes, marks, saved spots and practice answers reset on reload. Imports and external connections
+are disabled. The frontend-only local build uses recorded responses with limited filters.
+See [live demo setup](docs/WEB-DEMO.md) for the two-process version.
 
 ## Run from source
 

@@ -6,7 +6,7 @@ import { SESSION_LINK } from '@/lib/modern/filter';
 
 export function OpenStatsLink({ id, caption }: { id: string; caption?: string }) {
   const navigate = useNavigate();
-  if (document.documentElement.hasAttribute('data-demo')) return null;
+  if (document.documentElement.matches('[data-demo]:not([data-live-demo])')) return null;
   const label = caption ? t('Open Stats') + ' · ' + caption : t('Open Stats');
   return (
     <button

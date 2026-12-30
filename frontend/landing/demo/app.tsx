@@ -1,9 +1,10 @@
 /** The demo app: the real App in a MemoryRouter, loaded by main.tsx once the language is set. */
 import { Component, StrictMode, useEffect, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
+import { MemoryRouter, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import App from '@/App';
 import { startAnalytics } from '../analytics';
+import { liveDemo } from './mode';
 import { MISS_MESSAGE } from './messages';
 
 const recordRoute = startAnalytics();
@@ -32,7 +33,10 @@ function RecordedScreen({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const study = pathname === '/focus' || pathname.startsWith('/training/');
   const connections = pathname === '/configuration' && hash === '#connections';
-  if (!study && !connections) return children;
+  if (liveDemo && (pathname.startsWith('/configuration') || pathname === '/databases' || pathname.startsWith('/design'))) {
+    return <Navigate to="/review" replace />;
+  }
+  if ((!study || liveDemo) && !connections) return children;
   return (
     <main className="grid h-svh place-items-center bg-background p-gutter text-center">
       <section className="flex max-w-md flex-col items-center gap-3">

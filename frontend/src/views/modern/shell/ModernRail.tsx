@@ -156,7 +156,7 @@ export default function ModernRail() {
             </SidebarMenu>
           </SidebarGroup>
         ))}
-        <SidebarGroup className="py-1">
+        {!document.documentElement.hasAttribute('data-demo') && <SidebarGroup className="py-1">
           <SidebarSeparator className="mx-0 mb-2" />
           <SidebarMenu className="gap-0.5">
             <SidebarMenuItem>
@@ -173,13 +173,12 @@ export default function ModernRail() {
             <RailLink to="/databases" label={t('Data')} icon={Database} active={on('/databases')} />
             <RailLink to="/configuration" label={t('Settings')} icon={Settings} active={on('/configuration')} />
           </SidebarMenu>
-        </SidebarGroup>
+        </SidebarGroup>}
       </SidebarContent>
 
       <SidebarFooter className="gap-2">
         <RailStatus />
-        <RailFeedback />
-        <RailWorkspace />
+        {!document.documentElement.hasAttribute('data-demo') && <><RailFeedback /><RailWorkspace /></>}
         <RailVersion />
       </SidebarFooter>
       <SidebarRail />

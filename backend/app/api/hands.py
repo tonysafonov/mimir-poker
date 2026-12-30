@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Query, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-from typing import Optional
+from typing import Callable, Optional
+from contextvars import ContextVar
 import math
 import re
 from types import SimpleNamespace
@@ -20,6 +21,16 @@ from app.action_parser import parse_actions_from_raw
 from app.stat_registry import STAT_REGISTRY
 
 router = APIRouter()
+
+# Optional per-request view of marks for the public sample. The desktop uses its stored marks.
+mark_overlay: ContextVar[Callable | None] = ContextVar("mark_overlay", default=None)
+
+
+def _hand_cursor():
+    cursor = get_read_cursor()
+    if prepare := mark_overlay.get():
+        prepare(cursor)
+    return cursor
 
 
 
@@ -345,7 +356,7 @@ def list_hands(
     known_pockets_only: bool = Query(False, description="Hand list option: only hands with the row player's cards known"),
     postflop_only: bool = Query(False, description="Hand list option: only hands the row player saw the flop in"),
 ):
-    db = get_read_cursor()
+    db = _hand_cursor()
     f = _list_filters(
         db, position=position, stakes=stakes, result=result, marked=marked, tag_ids=tag_ids,
         date_from=date_from, date_to=date_to, search=search, stat_flag=stat_flag,
@@ -547,7 +558,7 @@ def biggest_calls(
     it for a session's "Biggest calls" (frontend lib/review/brief.ts); the rows themselves come
     from the hand list (`hand_ids`). Only hands with a call of the subject are parsed: money put
     in preflop (VPIP) or a flop / turn / river call."""
-    db = get_read_cursor()
+    db = _hand_cursor()
     f = _list_filters(
         db, position=None, stakes=None, result=None, marked=None, tag_ids=None,
         date_from=None, date_to=None, search=None, stat_flag=None, stat_key=None,
@@ -814,7 +825,7 @@ def export_hands(
 @router.get("/hands/{hand_id}", response_model=HandDetail)
 def get_hand(hand_id: str, workspace_id: int = Query(1),
              player_id: Optional[int] = Query(None, description="Whose mark/tags to return; defaults to the hero")):
-    db = get_read_cursor()
+    db = _hand_cursor()
     hero_id = get_hero_player_id(db, workspace_id)
     hero_username = get_hero_username(db, workspace_id)
 

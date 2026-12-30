@@ -122,8 +122,7 @@ export default function App({ Router = BrowserRouter, children }: AppProps) {
           </Routes>
           </Suspense>
         </Shell>
-        <ImportOverlay />
-        <DragDropOverlay />
+        {!document.documentElement.hasAttribute('data-demo') && <><ImportOverlay /><DragDropOverlay /></>}
         <Toaster position="bottom-right" offset={{ bottom: 40, right: 16 }} />
         {children}
       </ImportProvider>
